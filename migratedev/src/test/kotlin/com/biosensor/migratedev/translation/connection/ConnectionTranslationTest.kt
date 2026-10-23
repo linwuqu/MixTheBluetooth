@@ -119,8 +119,9 @@ class ConnectionTranslationTest {
             }
         }
 
+    /** 扫描到上次连接的那台也不能替用户做主:多台 BT24 时自动连接正是连错设备的来源。 */
     @Test
-    fun `binding and scan streams submit one automatic connection`() =
+    fun `binding and scan streams never auto connect`() =
         runTest {
             Dispatchers.setMain(
                 StandardTestDispatcher(testScheduler)
@@ -150,24 +151,71 @@ class ConnectionTranslationTest {
 
                 port.devices.emit(device)
                 advanceUntilIdle()
+                port.binding.value = BindingSnapshot.Found(device.id)
+                advanceUntilIdle()
+
                 assertEquals(emptyList<ConnectionEffect>(), port.commands)
+                assertEquals(
+                    ConnectionPhase.Scanning,
+                    translation.uiState.value.phase
+                )
 
-                port.binding.value = BindingSnapshot.Found(device.id)
+                // 用户点选后才下发连接
+                translation.submit(ConnectionIntent.SelectDevice(device.id))
                 advanceUntilIdle()
-
-                val connect = ConnectionEffect.ConnectDevice(device.id)
-                assertEquals(listOf(connect), port.commands)
-
-                port.devices.emit(device.copy(rssi = -41))
-                port.binding.value = BindingSnapshot.Found(device.id)
-                advanceUntilIdle()
-                assertEquals(listOf(connect), port.commands)
+                assertEquals(
+                    listOf(ConnectionEffect.ConnectDevice(device.id)),
+                    port.commands
+                )
             } finally {
                 store.clear()
                 advanceUntilIdle()
                 Dispatchers.resetMain()
             }
         }
+
+    @Test
+    fun `remembered device is listed first and marked as last connected`() = runTest {
+        Dispatchers.setMain(StandardTestDispatcher(testScheduler))
+        val store = ViewModelStore()
+        val port = RecordingConnectionPort()
+        val remembered = BluetoothDeviceInfo(
+            id = "AA:BB:CC:DD:EE:FF", name = "BT24-S", isBle = true, rssi = -80
+        )
+        val other = BluetoothDeviceInfo(
+            id = "11:22:33:44:55:66", name = "BT24-M", isBle = true, rssi = -40
+        )
+        try {
+            val translation = ViewModelProvider(
+                store,
+                ConnectionTranslation.factory(userId = "user-1", port = port)
+            )[ConnectionTranslation::class.java]
+
+            translation.submit(ConnectionIntent.BecameVisible)
+            translation.submit(ConnectionIntent.BluetoothAccessGranted)
+            advanceUntilIdle()
+            port.binding.value = BindingSnapshot.Found(remembered.id)
+            advanceUntilIdle()
+
+            // 信号更弱也排第一:上次连接是主排序键,信号强度只在其后
+            port.devices.emit(remembered)
+            port.devices.emit(other)
+            advanceUntilIdle()
+
+            val devices = translation.uiState.value.devices
+            assertEquals(
+                listOf(remembered.id, other.id),
+                devices.map { it.id }
+            )
+            assertEquals(true, devices[0].isRemembered)
+            assertEquals(false, devices[1].isRemembered)
+            assertEquals(emptyList<ConnectionEffect>(), port.commands)
+        } finally {
+            store.clear()
+            advanceUntilIdle()
+            Dispatchers.resetMain()
+        }
+    }
 
     @Test
     fun `manual selection uses the same connection command`() = runTest {

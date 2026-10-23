@@ -4,6 +4,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -11,6 +12,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -25,6 +28,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -102,138 +106,159 @@ fun CgmScreen(
         )
     }
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(20.dp)
-    ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Text("缓存明文流", style = MaterialTheme.typography.headlineSmall)
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                // 常驻入口：有周期时是「更换贴片」，没周期时是唯一起点
-                TextButton(
-                    onClick = onScanPatch,
-                    enabled = !commandRunning,
-                ) {
-                    Text(if (patch.activeUse == null) "扫码绑定" else "更换贴片")
-                }
-                CgmConnectionIndicator(state.connectionStatus)
-            }
-        }
+    val listState = rememberLazyListState()
+    val scrollScope = rememberCoroutineScope()
 
-        // 读库失败：不显示「请先绑定」，那是骗用户去绑一枚可能已经绑过的
-        if (patch.sessionError != null) {
-            PatchBanner(
-                text = "读取贴片信息失败：${patch.sessionError}",
-                error = true,
-            )
-        }
-        if (patchLocked) {
-            PatchBanner(
-                text = "未绑定贴片，命令暂不可用",
-                error = false,
-                actionLabel = "去扫码",
-                onAction = {
-                    dialogDismissed = false
-                    onScanPatch()
+    // 整个页面只有一个滚动容器:头部、页签、数据一起滚,不再出现“只有下半截能滚”。
+    // 数据行仍是 LazyColumn 条目,18k+ 行按需组合,不会一次性铺开。
+    LazyColumn(
+        modifier = Modifier.fillMaxSize(),
+        state = listState,
+        contentPadding = PaddingValues(20.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        item(key = "header") {
+            Column {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text("缓存明文流", style = MaterialTheme.typography.headlineSmall)
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        // 常驻入口：有周期时是「更换贴片」，没周期时是唯一起点
+                        TextButton(
+                            onClick = onScanPatch,
+                            enabled = !commandRunning,
+                        ) {
+                            Text(if (patch.activeUse == null) "扫码绑定" else "更换贴片")
+                        }
+                        CgmConnectionIndicator(state.connectionStatus)
+                    }
                 }
-            )
-        }
-        // 贴片域的事故（解析失败 / 写库失败 / 归档失败）在这里出声，不挤进 CgmStatusArea
-        if (patch.message != null) {
-            Text(
-                text = patch.message,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.error
-            )
-        }
-        // 过期/超限：常驻提醒，不阻断命令
-        if (patch.warning != null) {
-            PatchBanner(
-                text = patch.warning,
-                error = true,
-                actionLabel = "更换贴片",
-                onAction = onScanPatch,
-            )
-        }
-        // 只有 activeUse 存在才出现贴片卡：贴片必须在扫描以后出现
-        patch.activeUse?.let { use ->
-            Spacer(Modifier.height(8.dp))
-            PatchCard(
-                use = use,
-                warning = patch.warning,
-                onReplace = onScanPatch,
-                onRebuild = onRebuild,
-            )
-        }
-        if (patch.archiving) {
-            Text(
-                "正在整理贴片数据，请稍候",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-        }
-        Spacer(Modifier.height(12.dp))
-        Box {
-            CgmCommandBar(
-                onRead = onRead,
-                onForceStopRead = onForceStopRead,
-                onUpload = onUpload,
-                onSyncTime = onSyncTime,
-                onDelete = onDelete,
-                readEnabled = !commandDisabled && !patch.archiving,
-                uploadEnabled = !commandDisabled && !patch.archiving,
-                shortEnabled = !commandDisabled,
-            )
-            // 禁用按钮不回调点击：透明层把「点命令」变成「弹绑定窗」
-            if (patchLocked) {
-                Box(
-                    Modifier
-                        .matchParentSize()
-                        .clickable { dialogDismissed = false }
-                )
+
+                // 读库失败：不显示「请先绑定」，那是骗用户去绑一枚可能已经绑过的
+                if (patch.sessionError != null) {
+                    PatchBanner(
+                        text = "读取贴片信息失败：${patch.sessionError}",
+                        error = true,
+                    )
+                }
+                if (patchLocked) {
+                    PatchBanner(
+                        text = "未绑定贴片，命令暂不可用",
+                        error = false,
+                        actionLabel = "去扫码",
+                        onAction = {
+                            dialogDismissed = false
+                            onScanPatch()
+                        }
+                    )
+                }
+                // 贴片域的事故（解析失败 / 写库失败 / 归档失败）在这里出声，不挤进 CgmStatusArea
+                if (patch.message != null) {
+                    Text(
+                        text = patch.message,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.error
+                    )
+                }
+                // 过期/超限：常驻提醒，不阻断命令
+                if (patch.warning != null) {
+                    PatchBanner(
+                        text = patch.warning,
+                        error = true,
+                        actionLabel = "更换贴片",
+                        onAction = onScanPatch,
+                    )
+                }
+                // 只有 activeUse 存在才出现贴片卡：贴片必须在扫描以后出现
+                patch.activeUse?.let { use ->
+                    Spacer(Modifier.height(8.dp))
+                    PatchCard(
+                        use = use,
+                        warning = patch.warning,
+                        onReplace = onScanPatch,
+                        onRebuild = onRebuild,
+                    )
+                }
+                if (patch.archiving) {
+                    Text(
+                        "正在整理贴片数据，请稍候",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+                Spacer(Modifier.height(12.dp))
+                Box {
+                    CgmCommandBar(
+                        onRead = onRead,
+                        onForceStopRead = onForceStopRead,
+                        onUpload = onUpload,
+                        onSyncTime = onSyncTime,
+                        onDelete = onDelete,
+                        readEnabled = !commandDisabled && !patch.archiving,
+                        uploadEnabled = !commandDisabled && !patch.archiving,
+                        shortEnabled = !commandDisabled,
+                    )
+                    // 禁用按钮不回调点击：透明层把「点命令」变成「弹绑定窗」
+                    if (patchLocked) {
+                        Box(
+                            Modifier
+                                .matchParentSize()
+                                .clickable { dialogDismissed = false }
+                        )
+                    }
+                }
+                Spacer(Modifier.height(8.dp))
+                CgmStatusArea(state)
             }
         }
-        Spacer(Modifier.height(12.dp))
-        CgmStatusArea(state)
-        Spacer(Modifier.height(12.dp))
-        TabRow(selectedTabIndex = tab.ordinal) {
-            CgmScreenTab.entries.forEach { entry ->
-                Tab(
-                    selected = entry == tab,
-                    onClick = { tab = entry },
-                    text = { Text(entry.title) }
-                )
+        item(key = "tabs") {
+            TabRow(selectedTabIndex = tab.ordinal) {
+                CgmScreenTab.entries.forEach { entry ->
+                    Tab(
+                        selected = entry == tab,
+                        onClick = { tab = entry },
+                        text = { Text(entry.title) }
+                    )
+                }
             }
         }
         when (tab) {
-            CgmScreenTab.CACHE -> CgmDataBoard(
-                modifier = Modifier.weight(1f),   // 看板吃剩余高度，列表滚动在自身内
-                state = state
-            )
-            CgmScreenTab.RESULT -> CgmResultPanel(
+            // 数据看板把条目直接加进这个滚动容器,下标从头部 + 页签之后算起
+            CgmScreenTab.CACHE -> cgmDataBoardItems(
                 state = state,
-                activeUse = patch.activeUse,
-                onUpload = onUpload,
-                modifier = Modifier.weight(1f)
+                listState = listState,
+                scrollScope = scrollScope,
+                firstItemIndex = CACHE_CONTENT_START_INDEX,
             )
-            CgmScreenTab.HISTORY -> PatchHistoryPanel(
-                history = patch.history,
-                measurements = patch.measurements,
-                onQuery = onQueryHistory,
-                onExpand = onExpandUse,
-                modifier = Modifier.weight(1f),
-            )
+
+            CgmScreenTab.RESULT -> item(key = "result") {
+                CgmResultPanel(
+                    state = state,
+                    activeUse = patch.activeUse,
+                    onUpload = onUpload,
+                )
+            }
+
+            CgmScreenTab.HISTORY -> item(key = "history") {
+                PatchHistoryPanel(
+                    history = patch.history,
+                    measurements = patch.measurements,
+                    onQuery = onQueryHistory,
+                    onExpand = onExpandUse,
+                )
+            }
         }
     }
 }
+
+/** 根列表里缓存数据看板之前的条目数:头部 + 页签。 */
+private const val CACHE_CONTENT_START_INDEX = 2
 
 @Composable
 private fun PatchBanner(

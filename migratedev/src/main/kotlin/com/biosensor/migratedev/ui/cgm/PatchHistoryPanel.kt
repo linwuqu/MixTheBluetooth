@@ -5,8 +5,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilterChip
@@ -50,8 +48,9 @@ fun PatchHistoryPanel(
     var fromText by remember { mutableStateOf(today.atStartOfDay().format(TEXT_FORMAT)) }
     var toText by remember { mutableStateOf(today.atTime(LocalTime.MAX).format(TEXT_FORMAT)) }
 
+    // 滚动由 CgmScreen 的根 LazyColumn 统一负责(条目内不能再套同方向滚动)
     Column(
-        modifier = modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
+        modifier = modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         Text(

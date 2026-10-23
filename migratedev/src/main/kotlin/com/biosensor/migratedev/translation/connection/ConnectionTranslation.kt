@@ -14,6 +14,7 @@ import com.biosensor.migratedev.translation.Translation
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -90,8 +91,9 @@ class ConnectionTranslation private constructor(
     private val binding = MutableStateFlow<BindingSnapshot>(BindingSnapshot.Loading)
     private val devices = MutableStateFlow<List<BluetoothDeviceInfo>>(emptyList())
     private val discovered = linkedMapOf<String, BluetoothDeviceInfo>()
+    /** 扫描回调合并信号:SDK 对每个广告包都回调一次,列表只需按固定节奏取快照。 */
+    private val scanUiTicks = Channel<Unit>(Channel.CONFLATED)
     private var scanActive = false
-    private var autoConnectConsumed = false
     private var logoutStarted = false
     /** 断线重连进行中(Reconnect intent 置位,Connected/Failed 复位):用于区分初次连接失败与重连失败。 */
     private var reconnecting = false
@@ -138,18 +140,23 @@ class ConnectionTranslation private constructor(
         }.distinctUntilChanged().flatMapLatest { request ->
             if (request.enabled) scanFlow() else emptyFlow()
         }.collect { device ->
+            // 同一设备的信息没变就不必再刷新:一台设备每秒会广播好几次
+            if (discovered[device.id] == device) return@collect
             discovered[device.id] = device
-            devices.value = discovered.values.toList()
+            scanUiTicks.trySend(Unit)
         }
     }
 
-    private val autoConnectCollection: Job = viewModelScope.launch {
-        combine(binding, devices) { currentBinding, currentDevices ->
-            (currentBinding as? BindingSnapshot.Found)?.deviceId?.takeIf { id ->
-                currentDevices.any { it.id == id }
-            }
-        }.distinctUntilChanged().collect { deviceId ->
-            if (deviceId != null) requestConnection(deviceId, automatic = true)
+    /**
+     * 扫描开始/刷新时回调很密(每台设备每秒多次广告),逐条 setState 会在主线程连续重组列表,
+     * 这正是刚开始扫描时掉帧的来源。这里合并成固定节奏的快照刷新:中间只保留最新状态,
+     * 列表晚 150ms 出现,换来的是一帧只重组一次。
+     */
+    private val scanUiCollection: Job = viewModelScope.launch {
+        while (true) {
+            scanUiTicks.receive()
+            devices.value = discovered.values.toList()
+            delay(SCAN_UI_REFRESH_INTERVAL_MILLIS)
         }
     }
 
@@ -170,9 +177,8 @@ class ConnectionTranslation private constructor(
                 if (!scanActive) scanRestart.value += 1
             }
 
-            is ConnectionIntent.SelectDevice -> requestConnection(
-                intent.deviceId, automatic = false
-            )
+            // 扫描到的设备不自动连接:由用户点选,避免多台 BT24 时连到上次那台
+            is ConnectionIntent.SelectDevice -> requestConnection(intent.deviceId)
 
             ConnectionIntent.BecameVisible -> visible.value = true
             ConnectionIntent.BecameHidden -> visible.value = false
@@ -205,7 +211,8 @@ class ConnectionTranslation private constructor(
     override fun onCleared() {
         bindingCollection.cancel()
         scanCollection.cancel()
-        autoConnectCollection.cancel()
+        scanUiCollection.cancel()
+        scanUiTicks.close()
         reconnectRetryJob?.cancel()
         orchestrator.close()
     }
@@ -223,17 +230,10 @@ class ConnectionTranslation private constructor(
         )
     }
 
-    private fun requestConnection(
-        deviceId: String, automatic: Boolean
-    ) {
+    private fun requestConnection(deviceId: String) {
         if (logoutStarted) return
-        if (automatic) {
-            if (autoConnectConsumed) return
-            autoConnectConsumed = true
-        } else {
-            if (deviceId !in discovered) return
-            autoConnectConsumed = true
-        }
+        // 只接受扫描表里的设备:防止点到已经消失的旧条目
+        if (deviceId !in discovered) return
         orchestrator.dispatch(ConnectionEvent.ConnectRequested(deviceId))
     }
 
@@ -270,8 +270,8 @@ class ConnectionTranslation private constructor(
         }
         // 断线(Connected → ConnectionFailed)→ 默认自动重连,不静默失败:
         // 覆盖两条路径——连接域自己收到断线(主动断开/连接期消费者存活),或 Reconnect intent
-        // 补发的断线信号(消费权转移后 Cgm 域上报,见 submit)。绕过 requestConnection 守卫:
-        // 设备可能不在 discovered,自动重连是重复动作不受 autoConnectConsumed 一次性限制
+        // 补发的断线信号(消费权转移后 Cgm 域上报,见 submit)。重连走 requestReconnect,
+        // 不经过 requestConnection 的“必须在扫描表里”守卫:设备可能已不在 discovered。
         if (previous is ConnectionState.Connected && current is ConnectionState.ConnectionFailed) {
             if (!logoutStarted) {
                 reconnecting = true
@@ -318,6 +318,9 @@ class ConnectionTranslation private constructor(
     companion object {
         private const val RECONNECT_ATTEMPT_LIMIT = 8
         private const val RECONNECT_RETRY_DELAY_MILLIS = 1_500L
+
+        /** 扫描列表最短刷新间隔:≈7 帧/秒,比广告包稀疏得多,肉眼仍算实时。 */
+        private const val SCAN_UI_REFRESH_INTERVAL_MILLIS = 150L
 
         /**
          * 重连的连接超时。首次连接给 15s(设备可能刚上电),重连是对已知设备重试,

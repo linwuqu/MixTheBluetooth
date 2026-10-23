@@ -4,14 +4,11 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
@@ -55,7 +52,9 @@ fun CgmResultPanel(
     modifier: Modifier = Modifier
 ) {
     val result = state.result
-    Column(modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+    // 滚动由 CgmScreen 的根 LazyColumn 统一负责,这里只铺内容;
+    // 若在 Lazy 条目里再套 verticalScroll,会因高度无界直接抛测量异常。
+    Column(modifier.fillMaxWidth()) {
         // 标题由页签给,这里只留一行概览
         if (result != null) {
             // 点数据实算:后端的 point_count 实测给过 0,和下面画出来的曲线对不上会很难看
