@@ -33,7 +33,11 @@ object CgmShortDecision : DecisionCore<CgmShortState, CgmShortEvent, CgmShortEff
             // purpose 不匹配:串行下不会发生,防御性忽略
             is CgmShortState.WaitingAck ->
                 if (current.session.id == event.sessionId && current.purpose == event.purpose) {
-                    Transition(CgmShortState.Done(current.session, current.purpose))
+                    Transition(
+                        CgmShortState.Done(
+                            current.session, current.purpose, event.atMillis
+                        )
+                    )
                 } else Transition(current)
             else -> Transition(current)
         }

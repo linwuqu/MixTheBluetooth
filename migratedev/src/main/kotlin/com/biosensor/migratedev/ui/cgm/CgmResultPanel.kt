@@ -27,7 +27,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.biosensor.migratedev.decisioncore.cgm.CgmReadPhase
-import com.biosensor.migratedev.decisioncore.patch.PatchBinding
+import com.biosensor.migratedev.decisioncore.patch.PatchInfo
+import com.biosensor.migratedev.decisioncore.patch.PatchUse
 import com.biosensor.migratedev.decisioncore.upload.CgmResult
 import com.biosensor.migratedev.decisioncore.upload.PredictionStats
 import com.biosensor.migratedev.decisioncore.upload.ResultPoint
@@ -49,7 +50,7 @@ import java.util.Locale
 @Composable
 fun CgmResultPanel(
     state: CgmUiState,
-    bindings: List<PatchBinding>,
+    activeUse: PatchUse?,
     onUpload: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -80,7 +81,7 @@ fun CgmResultPanel(
         val index = selected.coerceIn(0, summaries.lastIndex)
         UnitPicker(summaries, index) { selected = it }
         Spacer(Modifier.height(8.dp))
-        UnitNumbers(summaries[index], bindings)
+        UnitNumbers(summaries[index], activeUse)
         Spacer(Modifier.height(12.dp))
         CgmGlucoseChart(points = result.units[index].points)
         Spacer(Modifier.height(8.dp))
@@ -144,7 +145,7 @@ private fun UnitPicker(
 }
 
 @Composable
-private fun UnitNumbers(summary: CgmUnitSummary, bindings: List<PatchBinding>) {
+private fun UnitNumbers(summary: CgmUnitSummary, activeUse: PatchUse?) {
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Row(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -154,7 +155,7 @@ private fun UnitNumbers(summary: CgmUnitSummary, bindings: List<PatchBinding>) {
                 summary.title ?: "单元 ${summary.unit}",
                 style = MaterialTheme.typography.titleSmall
             )
-            PatchBadge(bindings)
+            PatchBadge(activeUse)
         }
         Row(horizontalArrangement = Arrangement.spacedBy(24.dp)) {
             Figure("平均", summary.mean?.let(::formatValue) ?: "—")
@@ -227,14 +228,23 @@ private fun CgmResultPanelPreview() {
                     )
                 )
             ),
-            bindings = listOf(
-                PatchBinding(
+            activeUse = PatchUse(
+                useId = "preview-use",
+                info = PatchInfo(
                     patchId = "550e8400-e29b-41d4-a716-446655440000",
-                    modelId = 1, lotNo = "DEMO-260701",
-                    manufacturedOn = "2026-07-01", expiresOn = "2027-07-01",
-                    maxUseMinutes = 120, calibrationRef = "DEMO-CAL",
-                    rawCode = "", boundAtMillis = 0
-                )
+                    schemaVersion = 1,
+                    modelId = 1,
+                    lotNo = "DEMO-260701",
+                    manufacturedOn = java.time.LocalDate.parse("2026-07-01"),
+                    expiresOn = java.time.LocalDate.parse("2027-07-01"),
+                    maxUseMinutes = 120,
+                    calibrationRef = "DEMO-CAL",
+                    manufacturer = "DEMO-VENDOR",
+                ),
+                userId = "u1",
+                deviceId = "AA:01",
+                boundAtMillis = 0,
+                archivePath = "cgm/patches/preview.txt",
             ),
             onUpload = {}
         )

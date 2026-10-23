@@ -1,0 +1,115 @@
+-- v2 -> v3：贴片从「绑定流水」升级为「使用周期 + 归档段」。
+-- schema 版本 = .sqm 文件数 + 1；本文件落地后版本为 3。
+-- 顺序：sensorPatch → patchUse → patchDataSegment → 索引 → 迁移旧行 → 删除旧表。
+
+CREATE TABLE sensorPatch (
+    patchId TEXT NOT NULL PRIMARY KEY,
+    schemaVersion INTEGER NOT NULL,
+    modelId INTEGER,
+    lotNo TEXT,
+    manufacturedOn TEXT,
+    expiresOn TEXT,
+    maxUseMinutes INTEGER,
+    calibrationRef TEXT,
+    manufacturer TEXT,
+    traceabilityId TEXT,
+    rawPayload BLOB NOT NULL,
+    parsedAtMillis INTEGER NOT NULL
+);
+
+CREATE TABLE patchUse (
+    useId TEXT NOT NULL PRIMARY KEY,
+    patchId TEXT NOT NULL,
+    userId TEXT NOT NULL,
+    deviceId TEXT NOT NULL,
+    boundAtMillis INTEGER NOT NULL,
+    firstSyncAtMillis INTEGER,
+    lastDataPointAtMillis INTEGER,
+    lastMeasuredAtText TEXT,
+    endedAtMillis INTEGER,
+    state TEXT NOT NULL CHECK (state IN ('ACTIVE', 'ENDED')),
+    activeKey TEXT,
+    archivePath TEXT NOT NULL,
+    archivedSegments INTEGER NOT NULL DEFAULT 0,
+    archivedMeasurements INTEGER NOT NULL DEFAULT 0,
+    archivedPoints INTEGER NOT NULL DEFAULT 0,
+    lastUploadAtMillis INTEGER,
+    lastUploadResultId INTEGER,
+    baselineDeviceBytes INTEGER NOT NULL DEFAULT 0,
+    baselineSegmentCount INTEGER NOT NULL DEFAULT 0,
+    baselineTailSha256 TEXT,
+    lastSummaryAtText TEXT,
+    lastSummaryEis1 TEXT,
+    lastSummaryEis2 TEXT,
+    lastSummaryCa TEXT,
+    createdAtMillis INTEGER NOT NULL
+);
+
+CREATE TABLE patchDataSegment (
+    segmentHash TEXT NOT NULL PRIMARY KEY,
+    useId TEXT NOT NULL,
+    userId TEXT NOT NULL,
+    deviceId TEXT NOT NULL,
+    patchId TEXT NOT NULL,
+    measurementKey TEXT NOT NULL,
+    kind TEXT NOT NULL,
+    logAtText TEXT,
+    logAtMillis INTEGER,
+    pointCount INTEGER NOT NULL,
+    eis1Summary TEXT,
+    eis2Summary TEXT,
+    caSummary TEXT,
+    createdAtMillis INTEGER NOT NULL
+);
+
+CREATE UNIQUE INDEX patchUseActiveKey ON patchUse(activeKey);
+CREATE UNIQUE INDEX patchUseOncePerDevice ON patchUse(userId, deviceId, patchId);
+CREATE INDEX patchUseByTime ON patchUse(userId, deviceId, boundAtMillis);
+CREATE INDEX patchDataSegmentByUse ON patchDataSegment(useId, measurementKey, logAtText);
+CREATE INDEX patchDataSegmentByDevice ON patchDataSegment(userId, deviceId, logAtText);
+
+-- 旧 patchBinding -> 静态信息（同 patchId 保留首次）。
+-- schemaVersion 写 0：旧文本码不是 V1，不能混进版本序列。
+INSERT OR IGNORE INTO sensorPatch(
+    patchId, schemaVersion, modelId, lotNo, manufacturedOn, expiresOn,
+    maxUseMinutes, calibrationRef, manufacturer, traceabilityId,
+    rawPayload, parsedAtMillis
+)
+SELECT patchId, 0, modelId, lotNo, manufacturedOn, expiresOn, maxUseMinutes,
+       calibrationRef, NULL, NULL, CAST(rawCode AS BLOB), boundAtMillis
+FROM patchBinding;
+
+-- 旧 patchBinding -> 使用周期：每个 (userId, deviceId) 最近一条 ACTIVE，其余 ENDED。
+-- rowid 作为同毫秒并列的 tie-breaker。归档文件由 RebuildArchive 生成，这里只算路径。
+INSERT OR IGNORE INTO patchUse(
+    useId, patchId, userId, deviceId, boundAtMillis,
+    firstSyncAtMillis, lastDataPointAtMillis, lastMeasuredAtText,
+    endedAtMillis, state, activeKey, archivePath,
+    archivedSegments, archivedPoints, lastUploadAtMillis, lastUploadResultId,
+    baselineDeviceBytes, baselineSegmentCount, baselineTailSha256, createdAtMillis
+)
+SELECT
+    b.userId || ':' || b.deviceId || ':' || b.patchId || ':' || b.boundAtMillis,
+    b.patchId, b.userId, b.deviceId, b.boundAtMillis,
+    NULL, NULL, NULL,
+    n.nextBoundAt,
+    CASE WHEN n.nextBoundAt IS NULL THEN 'ACTIVE' ELSE 'ENDED' END,
+    CASE WHEN n.nextBoundAt IS NULL THEN b.userId || ':' || b.deviceId ELSE NULL END,
+    'cgm/patches/' || b.patchId || '_' || b.boundAtMillis || '.txt',
+    0, 0, NULL, NULL,
+    0, 0, NULL,
+    b.boundAtMillis
+FROM patchBinding b
+LEFT JOIN (
+    SELECT b1.rowid AS rowId,
+           (SELECT MIN(b2.boundAtMillis)
+            FROM patchBinding b2
+            WHERE b2.userId = b1.userId
+              AND b2.deviceId = b1.deviceId
+              AND (b2.boundAtMillis > b1.boundAtMillis
+                   OR (b2.boundAtMillis = b1.boundAtMillis AND b2.rowid > b1.rowid))
+           ) AS nextBoundAt
+    FROM patchBinding b1
+) n ON n.rowId = b.rowid;
+
+DROP TABLE patchBinding;

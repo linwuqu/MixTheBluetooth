@@ -1,7 +1,7 @@
 package com.biosensor.migratedev.orchestrator.cgm
 
 import com.biosensor.migratedev.decisioncore.cgm.CgmRecord
-import com.biosensor.migratedev.decisioncore.cgm.MarkerKind
+import com.biosensor.migratedev.decisioncore.cgm.CgmRecordParser
 import java.nio.ByteBuffer
 import java.nio.CharBuffer
 import java.nio.charset.CharacterCodingException
@@ -94,34 +94,10 @@ class LineAssembler {
 
 /** ③ 行 → 结构化记录:保留序号/时间索引元数据;未知行(如 RI)丢弃。 */
 class RecordParser {
-    fun parse(line: String): CgmRecord? = when (line) {
-        "Start Playback" -> CgmRecord.Marker(MarkerKind.START, line)
-        "Playback all done" -> CgmRecord.Marker(MarkerKind.END, line)
-        else -> {
-            val eis = EIS_PATTERN.matchEntire(line)
-            if (eis != null) {
-                CgmRecord.Eis(
-                    seq = eis.groupValues[1].toInt(),
-                    ts = eis.groupValues[2].toInt(),
-                    v1 = eis.groupValues[3], v2 = eis.groupValues[4],
-                    v3 = eis.groupValues[5], v4 = eis.groupValues[6],
-                    text = line
-                )
-            } else {
-                val ca = CA_PATTERN.matchEntire(line)
-                if (ca != null) {
-                    CgmRecord.Ca(seq = ca.groupValues[1].toInt(), value = ca.groupValues[2], text = line)
-                } else when {
-                    line.startsWith("LOG:") -> CgmRecord.Log(line)
-                    line.startsWith("summarize:") -> CgmRecord.Summarize(line)
-                    else -> null            // 未知行(RI 等)→ 丢弃,不产生记录
-                }
-            }
-        }
-    }
+    fun parse(line: String): CgmRecord? = CgmRecordParser.parse(line)
 
     companion object {
-        val EIS_PATTERN = Regex("""EIS:(\d+),(\d+),([^,]+),([^,]+),([^,]+),([^,]+)""")
-        val CA_PATTERN = Regex("""CA:(\d+),([^,]+)""")
+        val EIS_PATTERN = CgmRecordParser.EIS_PATTERN
+        val CA_PATTERN = CgmRecordParser.CA_PATTERN
     }
 }

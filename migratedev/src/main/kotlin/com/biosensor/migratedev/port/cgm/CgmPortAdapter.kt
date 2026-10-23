@@ -193,7 +193,11 @@ class CgmPortAdapter(
                             // 删除:写确认即完成;对时:回包若已先到,此刻补上报
                             if (doneOnWrite || replySeen) {
                                 settled = true
-                                emit(CgmShortEvent.AckReceived(session.id, purpose))
+                                emit(
+                                    CgmShortEvent.AckReceived(
+                                        session.id, purpose, clock.millis()
+                                    )
+                                )
                                 throw SessionEnded
                             }
                         }
@@ -202,7 +206,11 @@ class CgmPortAdapter(
                             replySeen = true
                             if (!accepted) return@collect   // 写确认未到:等那一步统一上报
                             settled = true
-                            emit(CgmShortEvent.AckReceived(session.id, purpose))
+                            emit(
+                                CgmShortEvent.AckReceived(
+                                    session.id, purpose, clock.millis()
+                                )
+                            )
                             throw SessionEnded
                         }
 
@@ -258,7 +266,7 @@ class CgmPortAdapter(
                 }
                 plan.result
             }
-            emit(CgmReadEvent.FileWritten(session.id, path, result))
+            emit(CgmReadEvent.FileWritten(session.id, path, result, writtenAtMillis = clock.millis()))
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (failure: Exception) {

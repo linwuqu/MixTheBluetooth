@@ -15,12 +15,41 @@ sealed interface CgmRecord {
     data class Eis(
         val seq: Int, val ts: Int,
         val v1: String, val v2: String, val v3: String, val v4: String,
-        override val text: String
+        override val text: String,
+        /** 1=EIS1，2=EIS2；旧 `EIS:` 默认 1。放尾部带默认值，旧构造不破。 */
+        val channel: Int = 1,
     ) : CgmRecord
 
     data class Ca(val seq: Int, val value: String, override val text: String) : CgmRecord
-    data class Log(override val text: String) : CgmRecord
-    data class Summarize(override val text: String) : CgmRecord
+
+    /**
+     * `LOG:round,type,pointCount,measuredAt`。
+     *
+     * 字段用惰性属性暴露而不是构造参数：现有测试大量按位置构造并做 data class 相等性比较，
+     * 加参数会让「测试手写的 Log("LOG:...")」和「解析器产出的 Log」不相等。惰性属性不影响
+     * equals/hashCode/copy。
+     */
+    data class Log(override val text: String) : CgmRecord {
+        private val fields: LogFields? by lazy { LogFields.parse(text) }
+        val round: Int? get() = fields?.round
+        val type: Int? get() = fields?.type
+        val pointCount: Int? get() = fields?.pointCount
+        val measuredAt: String? get() = fields?.measuredAt
+    }
+
+    /** 摘要行；设备文件是 `summarize:`，每贴片归档文件是 `<uuid>:`。 */
+    data class Summarize(override val text: String) : CgmRecord {
+        private val fields: SummaryFields? by lazy { SummaryFields.parse(text) }
+        val patchId: String? get() = fields?.patchId
+        val measuredAt: String? get() = fields?.measuredAt
+        val eis1Summary: String? get() = fields?.eis1
+        val eis2Summary: String? get() = fields?.eis2
+        val caSummary: String? get() = fields?.ca
+        val values: List<String> get() = fields?.values.orEmpty()
+        /** 旧格式 2 个值；解析失败时也按旧格式处理（由校验器另行报错）。 */
+        val legacy: Boolean get() = fields?.legacy ?: true
+    }
+
     data class Marker(val kind: MarkerKind, override val text: String) : CgmRecord
 }
 
@@ -28,7 +57,10 @@ enum class MarkerKind { START, END }
 
 data class CgmFileAppendResult(
     val path: String, val addedSegments: Int, val duplicateSegments: Int,
-    val addedPoints: Int, val duplicatePoints: Int, val totalPoints: Int
+    val addedPoints: Int, val duplicatePoints: Int, val totalPoints: Int,
+    /** 摘要单独计数，不算「段」（段仍指 LOG 轮次）。尾部默认值不破旧构造。 */
+    val addedSummaries: Int = 0,
+    val duplicateSummaries: Int = 0,
 )
 
 /** 收集校验与入库校验的结论,供界面查看。 */
@@ -91,7 +123,9 @@ sealed interface CgmReadEvent {
     /** 断线重连失败(Connection 域经 Root 转发):闭环终止,不再悬挂。 */
     data class DeviceReconnectFailed(val sessionId: String, val reason: String) : CgmReadEvent
     data class FileWritten(
-        val sessionId: String, val path: String, val result: CgmFileAppendResult? = null
+        val sessionId: String, val path: String, val result: CgmFileAppendResult? = null,
+        /** 落盘完成的墙钟时间；贴片使用时长用它做「最后数据点」终点。 */
+        val writtenAtMillis: Long = 0L,
     ) : CgmReadEvent
     data class FileWriteFailed(val sessionId: String, val message: String) : CgmReadEvent
     /** 内部使用(用户长按强制停止),UI 不暴露(1.7)。 */
@@ -127,7 +161,12 @@ sealed interface CgmShortState {
     ) : Pending
 
     /** 终态:对时成功 / 删除成功。Done 就是结果,没有"停止"语义。 */
-    data class Done(val session: CgmSession, val purpose: CgmCommandPurpose) : CgmShortState
+    data class Done(
+        val session: CgmSession,
+        val purpose: CgmCommandPurpose,
+        /** 收到 ACK 的墙钟时间;贴片「首次对时」用它,不用处理事件时的 now()。 */
+        val atMillis: Long = 0L,
+    ) : CgmShortState
     data class Failed(
         val session: CgmSession, val reason: String, val purpose: CgmCommandPurpose
     ) : CgmShortState
@@ -138,7 +177,11 @@ sealed interface CgmShortEvent {
         val sessionId: String, val deviceId: String, val purpose: CgmCommandPurpose
     ) : CgmShortEvent
     data class CommandAccepted(val sessionId: String) : CgmShortEvent
-    data class AckReceived(val sessionId: String, val purpose: CgmCommandPurpose) : CgmShortEvent
+    data class AckReceived(
+        val sessionId: String,
+        val purpose: CgmCommandPurpose,
+        val atMillis: Long = 0L,
+    ) : CgmShortEvent
     data class CommandTimeout(val sessionId: String) : CgmShortEvent
     data class DeviceDisconnected(val sessionId: String) : CgmShortEvent
 }

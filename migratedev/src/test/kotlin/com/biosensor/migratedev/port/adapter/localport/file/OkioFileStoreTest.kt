@@ -2,6 +2,7 @@ package com.biosensor.migratedev.port.adapter.localport.file
 
 import com.biosensor.migratedev.port.adapter.localport.FileDeleteResult
 import com.biosensor.migratedev.port.adapter.localport.FileSpace
+import okio.Path
 import okio.Path.Companion.toPath
 import okio.buffer
 import okio.fakefilesystem.FakeFileSystem
@@ -72,4 +73,39 @@ class OkioFileStoreTest {
     fun `relative path cannot escape its file space`() {
         store.write(FileSpace.LOGS, "../outgoing/secret.bin")
     }
+
+    @Test
+    fun `legacy files are copied to the new root without overwriting existing ones`() {
+        val legacy = "/data/received".toPath()
+        val external = "/sdcard/Android/data/pkg/files/received".toPath()
+        write(legacy.resolve("cgm/patches/old.txt"), "old")
+        write(legacy.resolve("cgm/device.txt"), "device")
+        write(external.resolve("cgm/patches/old.txt"), "new")
+
+        val copied = migrateLegacyTree(fileSystem, legacy, external)
+
+        assertEquals(1, copied)
+        assertEquals("new", read(external.resolve("cgm/patches/old.txt")))
+        assertEquals("device", read(external.resolve("cgm/device.txt")))
+    }
+
+    @Test
+    fun `migrating a missing legacy directory does nothing`() {
+        assertEquals(
+            0,
+            migrateLegacyTree(
+                fileSystem,
+                "/missing".toPath(),
+                "/sdcard/Android/data/pkg/files/received".toPath(),
+            )
+        )
+    }
+
+    private fun write(path: Path, text: String) {
+        path.parent?.let(fileSystem::createDirectories)
+        fileSystem.sink(path).buffer().use { it.writeUtf8(text) }
+    }
+
+    private fun read(path: Path): String =
+        fileSystem.source(path).buffer().use { it.readUtf8() }
 }

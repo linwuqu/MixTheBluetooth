@@ -33,7 +33,10 @@ fun CgmCommandBar(
     onForceStopRead: () -> Unit,
     onUpload: () -> Unit,
     onSyncTime: () -> Unit,
-    onDelete: () -> Unit
+    onDelete: () -> Unit,
+    readEnabled: Boolean = true,
+    uploadEnabled: Boolean = true,
+    shortEnabled: Boolean = true,
 ) {
     val hapticFeedback = LocalHapticFeedback.current
     var suppressClickAfterForceStop by remember { mutableStateOf(false) }
@@ -50,8 +53,10 @@ fun CgmCommandBar(
                     if (suppressClickAfterForceStop) suppressClickAfterForceStop = false
                     else onRead()
                 },
-                modifier = Modifier.weight(1f).pointerInput(onForceStopRead) {
+                enabled = readEnabled,
+                modifier = Modifier.weight(1f).pointerInput(onForceStopRead, readEnabled) {
                     awaitEachGesture {
+                        if (!readEnabled) return@awaitEachGesture
                         awaitFirstDown(requireUnconsumed = false)
                         val released = withTimeoutOrNull(FORCE_STOP_HOLD_MILLIS) {
                             // Button 自己会消费 pointer change；不能用 waitForUpOrCancellation，
@@ -76,14 +81,26 @@ fun CgmCommandBar(
                     }
                 }
             ) { Text("读缓存") }
-            Button(onClick = onUpload, modifier = Modifier.weight(1f)) { Text("上传分析") }
+            Button(
+                onClick = onUpload,
+                enabled = uploadEnabled,
+                modifier = Modifier.weight(1f)
+            ) { Text("上传分析") }
         }
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            OutlinedButton(onClick = onSyncTime, modifier = Modifier.weight(1f)) { Text("对时") }
-            OutlinedButton(onClick = onDelete, modifier = Modifier.weight(1f)) { Text("删除") }
+            OutlinedButton(
+                onClick = onSyncTime,
+                enabled = shortEnabled,
+                modifier = Modifier.weight(1f)
+            ) { Text("对时") }
+            OutlinedButton(
+                onClick = onDelete,
+                enabled = shortEnabled,
+                modifier = Modifier.weight(1f)
+            ) { Text("删除") }
         }
     }
 }

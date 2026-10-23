@@ -1,7 +1,9 @@
 package com.biosensor.migratedev.port.adapter.localport
 
 import com.biosensor.migratedev.database.DeviceBindingQueries
-import com.biosensor.migratedev.database.PatchBindingQueries
+import com.biosensor.migratedev.database.PatchDataSegmentQueries
+import com.biosensor.migratedev.database.PatchUseQueries
+import com.biosensor.migratedev.database.SensorPatchQueries
 import okio.Sink
 import okio.Source
 
@@ -37,7 +39,9 @@ sealed interface KvRemoveResult {
 
 interface SqlStore {
     val deviceBinding: DeviceBindingQueries
-    val patchBinding: PatchBindingQueries
+    val sensorPatch: SensorPatchQueries
+    val patchUse: PatchUseQueries
+    val patchDataSegment: PatchDataSegmentQueries
 }
 
 interface FileStore {

@@ -10,6 +10,7 @@ import okio.Path
 import okio.Path.Companion.toPath
 import okio.Sink
 import okio.Source
+import timber.log.Timber
 
 class OkioFileStore internal constructor(
     private val fileSystem: FileSystem,
@@ -27,19 +28,45 @@ class OkioFileStore internal constructor(
     }
 
     companion object {
-        /** 分区根目录:业务数据放 filesDir(持久),临时产物放 cacheDir(系统可清)。 */
+        /**
+         * 分区根目录:
+         * - 业务文件(received / outgoing)放**外置**应用目录 `Android/data/<包名>/files`,
+         *   用户接 USB 或用文件管理器能看到;外置不可用时退回内部 filesDir。
+         * - 日志放内部 filesDir(随卸载清理),缓存放 cacheDir(系统可清)。
+         */
         fun create(context: Context): FileStore {
             val application = context.applicationContext
+            val fileSystem = FileSystem.SYSTEM
+            val internalRoot = application.filesDir.absolutePath.toPath()
+            val externalRoot = application.getExternalFilesDir(null)?.absolutePath?.toPath()
+            val dataRoot = externalRoot ?: internalRoot
+            // 首次切到外置存储:把内部目录里的旧业务文件搬过去,否则旧归档/设备文件会“消失”。
+            if (externalRoot != null && externalRoot != internalRoot) {
+                listOf("received", "outgoing").forEach { name ->
+                    runCatching {
+                        migrateLegacyTree(
+                            fileSystem = fileSystem,
+                            source = internalRoot.resolve(name),
+                            target = externalRoot.resolve(name),
+                        )
+                    }.onFailure { failure ->
+                        Timber.tag(FILE_TAG)
+                            .w(failure, "内部目录迁移到外置存储失败: %s", name)
+                    }
+                }
+            }
             return OkioFileStore(
-                fileSystem = FileSystem.SYSTEM,
+                fileSystem = fileSystem,
                 roots = mapOf(
-                    FileSpace.LOGS to application.filesDir.resolve("logs").absolutePath.toPath(),
-                    FileSpace.RECEIVED to application.filesDir.resolve("received").absolutePath.toPath(),
-                    FileSpace.OUTGOING to application.filesDir.resolve("outgoing").absolutePath.toPath(),
+                    FileSpace.LOGS to internalRoot.resolve("logs"),
+                    FileSpace.RECEIVED to dataRoot.resolve("received"),
+                    FileSpace.OUTGOING to dataRoot.resolve("outgoing"),
                     FileSpace.CACHE to application.cacheDir.resolve("cache").absolutePath.toPath(),
                 ),
             )
         }
+
+        private const val FILE_TAG = "FileStore"
     }
 
     override fun read(space: FileSpace, relativePath: String): Source =
@@ -108,4 +135,22 @@ class OkioFileStore internal constructor(
             }
         }
     }
+}
+
+/**
+ * 把 [source] 下的文件逐个复制到 [target],已存在的目标不覆盖;返回复制了几个文件。
+ * 源目录不存在时什么都不做。只用于第一次切换存储根目录。
+ */
+internal fun migrateLegacyTree(fileSystem: FileSystem, source: Path, target: Path): Int {
+    if (!fileSystem.exists(source)) return 0
+    var copied = 0
+    fileSystem.listRecursively(source).forEach { path ->
+        if (fileSystem.metadataOrNull(path)?.isDirectory == true) return@forEach
+        val destination = target.resolve(path.relativeTo(source), normalize = true)
+        if (fileSystem.exists(destination)) return@forEach
+        destination.parent?.let(fileSystem::createDirectories)
+        fileSystem.copy(path, destination)
+        copied++
+    }
+    return copied
 }

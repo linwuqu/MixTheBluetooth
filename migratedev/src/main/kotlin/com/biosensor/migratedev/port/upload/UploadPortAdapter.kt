@@ -184,7 +184,7 @@ class UploadPortAdapter(
         }
         val name = filePath.substringAfterLast('/')
         // identify 是后端认这份文件的标识:文件名 + 字节数 + 时间戳
-        val response = when (val outcome = http.invoke {
+        val outcome = http.invoke {
             api.upload(
                 token = token,
                 identify = "${name}_${bytes.size}_${clock.millis()}".toRequestBody(TEXT_PLAIN),
@@ -194,7 +194,13 @@ class UploadPortAdapter(
                     "file", name, bytes.toRequestBody(OCTET_STREAM)
                 ),
             )
-        }) {
+        }
+        // 判 TXT 不合格时后端只给一句 errorMsg;datasetStatus / parseWarnings 在原始报文里,
+        // 整份打进日志才能看出是哪一行、哪种格式没过。
+        if (outcome is HttpOutcome.Completed) {
+            Timber.tag(UPLOAD_TAG).i("上传原始报文:\n%s", prettyGson.toJson(outcome.data))
+        }
+        val response = when (outcome) {
             is HttpOutcome.Completed -> outcome.data
             is HttpOutcome.Failure -> return outcome.toTransferFailed()
         }

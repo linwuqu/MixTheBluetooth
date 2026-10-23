@@ -2,6 +2,7 @@ package com.biosensor.migratedev.orchestrator.root
 
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.ViewModelStore
+import com.biosensor.migratedev.decisioncore.cgm.CgmCommandPurpose
 import com.biosensor.migratedev.decisioncore.root.RootDecisionCore
 import com.biosensor.migratedev.decisioncore.root.RootEffect
 import com.biosensor.migratedev.decisioncore.root.RootEvent
@@ -147,15 +148,9 @@ class RootWorkflow(
         check(patch == null) {
             "PatchTranslation 已存在"
         }
-        val store = ViewModelStore()
-        cgmStore = store
-        cgm = ViewModelProvider(
-            store, CgmTranslation.factory(
-                deviceId = deviceId, port = cgmPort, uploadPort = uploadPort, report = ::report
-            )
-        )[CgmTranslation::class.java]
 
-        // 贴片与 Cgm 同生共死:都挂在 RunningCgm 上,各自一个 store 以便分开回收
+        // 先建贴片域:Cgm 的命令门禁要在构造时拿到 PatchGate,顺序不能反。
+        // 两者同生共死:都挂在 RunningCgm 上,各自一个 store 以便分开回收。
         val patchOwnStore = ViewModelStore()
         patchStore = patchOwnStore
         patch = ViewModelProvider(
@@ -163,6 +158,18 @@ class RootWorkflow(
                 userId = userId, deviceId = deviceId, port = patchPort
             )
         )[PatchTranslation::class.java]
+
+        val store = ViewModelStore()
+        cgmStore = store
+        cgm = ViewModelProvider(
+            store, CgmTranslation.factory(
+                deviceId = deviceId,
+                port = cgmPort,
+                uploadPort = uploadPort,
+                patchGate = requireNotNull(patch),
+                report = ::report,
+            )
+        )[CgmTranslation::class.java]
     }
 
     private fun report(output: AuthOutput) {
@@ -199,10 +206,20 @@ class RootWorkflow(
 
     private fun report(output: CgmOutput) {
         when (output) {
-            is CgmOutput.ReadCompleted ->
+            is CgmOutput.ReadCompleted -> {
+                // 贴片归档跟着读完成走:设备文件已落盘,把新段归到读开始时捕获的周期
+                output.lease?.let { lease ->
+                    patch?.onDataArchived(output.path, lease, output.writtenAtMillis)
+                }
                 orchestrator.dispatch(RootEvent.CgmCompletedEvent(output.path))
+            }
 
-            is CgmOutput.ShortDone -> Unit   // 短命令结果由 UI 展示,不扰 Root
+            is CgmOutput.ShortDone -> {
+                // 短命令结果由 UI 展示,不扰 Root;但对时成功要写贴片「首次对时」
+                if (output.purpose == CgmCommandPurpose.SYNC_TIME) {
+                    patch?.onSyncSucceeded(output.atMillis)
+                }
+            }
 
             is CgmOutput.Failed ->
                 orchestrator.dispatch(RootEvent.CgmFailedEvent(output.message))

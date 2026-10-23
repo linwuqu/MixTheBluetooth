@@ -1,138 +1,231 @@
 package com.biosensor.migratedev.decisioncore.patch
 
+import java.time.LocalDate
+import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** 贴片码解析:认得出的照收,认不出的说得出为什么。 */
+/** 贴片码 V1（二进制 TLV）：编解码往返、边界与拒绝原因。 */
 class PatchCodeTest {
 
-    private val sampleA = "CGPATCH/1|patchId=550e8400-e29b-41d4-a716-446655440000" +
-        "|model=1|lot=DEMO-260701|mfg=2026-07-01|exp=2027-07-01" +
-        "|maxUseMin=120|calRef=DEMO-CAL"
+    private val uuid = "550e8400-e29b-41d4-a716-446655440000"
 
-    private fun ok(text: String): PatchCode =
-        (parsePatchCode(text) as PatchCodeResult.Ok).code
+    private fun sample(
+        manufacturer: String = "DEMO-VENDOR",
+        traceability: String? = "TRACE-001",
+    ) = PatchCode(
+        patchId = uuid,
+        modelId = 1,
+        lotNo = "DEMO-260701",
+        manufacturedOn = LocalDate.parse("2026-07-01"),
+        expiresOn = LocalDate.parse("2027-07-01"),
+        maxUseMinutes = 120,
+        calibrationRef = "DEMO-CAL",
+        manufacturer = manufacturer,
+        traceabilityId = traceability,
+    )
 
-    private fun rejected(text: String?): String =
-        (parsePatchCode(text) as PatchCodeResult.Rejected).reason
+    private fun ok(bytes: ByteArray): PatchCode =
+        (PatchCodec.decode(bytes) as PatchCodeResult.Ok).code
+
+    private fun rejected(bytes: ByteArray): String =
+        (PatchCodec.decode(bytes) as PatchCodeResult.Rejected).reason
 
     @Test
-    fun `parses all fields of a well formed code`() {
-        val code = ok(sampleA)
+    fun `encode decode round trips every V1 field`() {
+        val code = ok(PatchCodec.encode(sample()))
 
-        assertEquals(1, code.schemaVersion)
-        assertEquals("550e8400-e29b-41d4-a716-446655440000", code.patchId)
+        assertEquals(PROTOCOL_VERSION, code.schemaVersion)
+        assertEquals(uuid, code.patchId)
         assertEquals(1, code.modelId)
         assertEquals("DEMO-260701", code.lotNo)
-        assertEquals("2026-07-01", code.manufacturedOn)
-        assertEquals("2027-07-01", code.expiresOn)
+        assertEquals(LocalDate.parse("2026-07-01"), code.manufacturedOn)
+        assertEquals(LocalDate.parse("2027-07-01"), code.expiresOn)
         assertEquals(120, code.maxUseMinutes)
         assertEquals("DEMO-CAL", code.calibrationRef)
-        assertEquals(sampleA, code.raw)
+        assertEquals("DEMO-VENDOR", code.manufacturer)
+        assertEquals("TRACE-001", code.traceabilityId)
+        assertArrayEquals(PatchCodec.encode(sample()), code.rawPayload)
     }
 
     @Test
-    fun `field order does not matter`() {
-        val shuffled = "CGPATCH/1|calRef=DEMO-CAL|maxUseMin=120|lot=DEMO-260701" +
-            "|patchId=550e8400-e29b-41d4-a716-446655440000|exp=2027-07-01" +
-            "|model=1|mfg=2026-07-01"
+    fun `bytes start with CG magic and declared length`() {
+        val bytes = PatchCodec.encode(sample())
 
-        val code = ok(shuffled)
-
-        assertEquals("550e8400-e29b-41d4-a716-446655440000", code.patchId)
-        assertEquals(120, code.maxUseMinutes)
-        assertEquals("DEMO-CAL", code.calibrationRef)
+        assertEquals('C'.code, bytes[0].toInt())
+        assertEquals('G'.code, bytes[1].toInt())
+        assertEquals(PROTOCOL_VERSION, bytes[2].toInt())
+        assertEquals(0, bytes[3].toInt())
+        val payloadLength = ((bytes[6].toInt() and 0xFF) shl 8) or (bytes[7].toInt() and 0xFF)
+        assertEquals(bytes.size, PATCH_HEADER_SIZE + payloadLength)
     }
 
     @Test
-    fun `unknown extension fields stay in raw`() {
-        val withExtension = "$sampleA|futureField=xyz"
+    fun `manufacturer accepts 30 Chinese characters`() {
+        val vendor = "测".repeat(30)
 
-        val code = ok(withExtension)
+        val code = ok(PatchCodec.encode(sample(manufacturer = vendor)))
 
-        assertEquals("550e8400-e29b-41d4-a716-446655440000", code.patchId)
-        assertTrue("扩展字段要留在原文里,不能丢", code.raw.contains("futureField=xyz"))
+        assertEquals(vendor, code.manufacturer)
+        assertEquals(90, vendor.toByteArray(Charsets.UTF_8).size)
     }
 
     @Test
-    fun `optional fields absent become null not empty`() {
-        val minimal = "CGPATCH/1|patchId=550e8400"
+    fun `manufacturer over 90 bytes is rejected by encoder`() {
+        val failure = runCatching {
+            PatchCodec.encode(sample(manufacturer = "测".repeat(31)))
+        }.exceptionOrNull()
 
-        val code = ok(minimal)
-
-        assertEquals("550e8400", code.patchId)
-        assertNull(code.modelId)
-        assertNull(code.lotNo)
-        assertNull(code.manufacturedOn)
-        assertNull(code.expiresOn)
-        assertNull(code.maxUseMinutes)
-        assertNull(code.calibrationRef)
+        assertTrue(failure is IllegalArgumentException)
     }
 
     @Test
-    fun `empty optional value counts as absent`() {
-        val code = ok("CGPATCH/1|patchId=550e8400|lot=")
+    fun `unknown optional extension survives round trip`() {
+        val code = sample().copy(extensions = mapOf(0x20 to "aGVsbG8="))
 
-        assertNull("空串与没给是一回事,界面上不该出现空的批号", code.lotNo)
+        val decoded = ok(PatchCodec.encode(code))
+
+        assertEquals(mapOf(0x20 to "aGVsbG8="), decoded.extensions)
     }
 
     @Test
-    fun `missing patchId is rejected`() {
-        assertEquals("贴片码里没有编号", rejected("CGPATCH/1|model=1|lot=DEMO-260701"))
+    fun `critical unknown extension asks for app upgrade`() {
+        val original = PatchCodec.encode(sample())
+        val payload = original.copyOfRange(PATCH_HEADER_SIZE, original.size) +
+            byteArrayOf(0x80.toByte(), 1, 0)
+
+        val reason = rejected(header(payload.size) + payload)
+
+        assertTrue(reason, reason.contains("升级 App"))
     }
 
     @Test
-    fun `unknown version is rejected with the version in the reason`() {
-        val reason = rejected("CGPATCH/2|patchId=550e8400")
+    fun `legacy text code is rejected as not the current V1`() {
+        val reason = (decodePatchCode(
+            "CGPATCH/1|patchId=550e8400", null
+        ) as PatchCodeResult.Rejected).reason
 
-        assertTrue(reason, reason.contains("2"))
-        assertTrue(reason, reason.contains("暂不支持"))
+        assertTrue(reason, reason.contains("旧版文本贴片码"))
     }
 
     @Test
     fun `other barcodes are rejected as not a patch code`() {
-        assertEquals("这不是贴片码", rejected("https://example.com/whatever"))
-        assertEquals("这不是贴片码", rejected("PRODUCT-12345"))
-    }
-
-    @Test
-    fun `blank input is rejected`() {
-        assertEquals("没有扫到内容", rejected(null))
-        assertEquals("没有扫到内容", rejected(""))
-        assertEquals("没有扫到内容", rejected("   "))
-    }
-
-    @Test
-    fun `malformed number is rejected rather than silently dropped`() {
-        assertEquals("贴片型号不是数字", rejected("CGPATCH/1|patchId=550e8400|model=abc"))
         assertEquals(
-            "可用时长不是数字",
-            rejected("CGPATCH/1|patchId=550e8400|maxUseMin=两小时")
+            "这不是贴片码",
+            (decodePatchCode("https://example.com", null) as PatchCodeResult.Rejected).reason
         )
     }
 
     @Test
-    fun `segments without a separator are ignored`() {
-        val code = ok("CGPATCH/1|garbage|patchId=550e8400|lot=DEMO-260701")
-
-        assertEquals("550e8400", code.patchId)
-        assertEquals("DEMO-260701", code.lotNo)
+    fun `blank input is rejected`() {
+        assertEquals(
+            "没有扫到内容",
+            (decodePatchCode(null, null) as PatchCodeResult.Rejected).reason
+        )
+        assertEquals(
+            "没有扫到内容",
+            (decodePatchCode("   ", byteArrayOf()) as PatchCodeResult.Rejected).reason
+        )
     }
 
     @Test
-    fun `falls back to raw bytes when the decoder gives no text`() {
-        val text = patchCodeTextFrom(null, sampleA.toByteArray(Charsets.UTF_8))
+    fun `raw bytes win when both text and bytes are present`() {
+        val bytes = PatchCodec.encode(sample())
 
-        assertEquals(sampleA, text)
-        assertEquals(1, ok(requireNotNull(text)).schemaVersion)
+        val result = decodePatchCode("garbage", bytes) as PatchCodeResult.Ok
+
+        assertEquals(uuid, result.code.patchId)
     }
 
     @Test
-    fun `text wins over raw bytes when both are present`() {
-        val text = patchCodeTextFrom(sampleA, byteArrayOf(0x01, 0x02))
+    fun `encoded binary as lossless text is decoded via ISO 8859-1`() {
+        val bytes = PatchCodec.encode(sample())
 
-        assertEquals(sampleA, text)
+        val result = decodePatchCode(
+            String(bytes, Charsets.ISO_8859_1), null
+        ) as PatchCodeResult.Ok
+
+        assertEquals(uuid, result.code.patchId)
     }
+
+    @Test
+    fun `short header is rejected`() {
+        assertTrue(rejected(byteArrayOf(0x43, 0x47, 1)).contains("长度不足"))
+    }
+
+    @Test
+    fun `wrong magic is rejected`() {
+        val bytes = PatchCodec.encode(sample()).copyOf()
+        bytes[0] = 'X'.code.toByte()
+
+        assertEquals("这不是贴片码", rejected(bytes))
+    }
+
+    @Test
+    fun `unknown version names the version`() {
+        val bytes = PatchCodec.encode(sample()).copyOf()
+        bytes[2] = 9
+
+        val reason = rejected(bytes)
+        assertTrue(reason, reason.contains("9"))
+    }
+
+    @Test
+    fun `payload length mismatch is rejected`() {
+        val bytes = PatchCodec.encode(sample()).copyOf()
+        bytes[7] = ((bytes[7].toInt() and 0xFF) + 1).toByte()
+
+        assertTrue(rejected(bytes).contains("长度不符"))
+    }
+
+    @Test
+    fun `missing required field names the field`() {
+        // 只保留 PATCH_ID 的载荷：手工拼一个最短码
+        val id = java.util.UUID.fromString(uuid)
+        val buffer = java.nio.ByteBuffer.allocate(16).putLong(id.mostSignificantBits)
+            .putLong(id.leastSignificantBits).array()
+        val body = byteArrayOf(0x01, 16) + buffer
+
+        val reason = rejected(header(body.size) + body)
+
+        assertTrue(reason, reason.contains("缺少必填字段"))
+    }
+
+    @Test
+    fun `duplicate tag is rejected`() {
+        val body = byteArrayOf(0x01, 0x00, 0x01, 0x00)
+
+        assertTrue(rejected(header(body.size) + body).contains("重复"))
+    }
+
+    @Test
+    fun `manufacture date after expiry is rejected`() {
+        val code = sample().copy(
+            manufacturedOn = LocalDate.parse("2027-08-01"),
+            expiresOn = LocalDate.parse("2027-07-01"),
+        )
+
+        val failure = runCatching { PatchCodec.encode(code) }.exceptionOrNull()
+
+        assertTrue(failure is IllegalArgumentException)
+    }
+
+    @Test
+    fun `optional fields absent stay null`() {
+        val code = sample(traceability = null).copy(modelId = null, calibrationRef = null)
+
+        val decoded = ok(PatchCodec.encode(code))
+
+        assertNull(decoded.modelId)
+        assertNull(decoded.calibrationRef)
+        assertNull(decoded.traceabilityId)
+    }
+
+    private fun header(payloadLength: Int): ByteArray = byteArrayOf(
+        0x43, 0x47, 1, 0, 0, 0,
+        ((payloadLength shr 8) and 0xFF).toByte(),
+        (payloadLength and 0xFF).toByte(),
+    )
 }

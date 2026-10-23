@@ -344,7 +344,7 @@ class CgmPortAdapterTest {
         assertEquals(
             listOf(
                 CgmShortEvent.CommandAccepted(session.id),
-                CgmShortEvent.AckReceived(session.id, CgmCommandPurpose.SYNC_TIME)
+                CgmShortEvent.AckReceived(session.id, CgmCommandPurpose.SYNC_TIME, clock.millis())
             ),
             events
         )
@@ -379,7 +379,7 @@ class CgmPortAdapterTest {
         assertEquals(
             listOf(
                 CgmShortEvent.CommandAccepted(session.id),
-                CgmShortEvent.AckReceived(session.id, CgmCommandPurpose.DELETE)
+                CgmShortEvent.AckReceived(session.id, CgmCommandPurpose.DELETE, clock.millis())
             ),
             events
         )
@@ -401,7 +401,7 @@ class CgmPortAdapterTest {
         assertEquals(
             listOf(
                 CgmShortEvent.CommandAccepted(session.id),
-                CgmShortEvent.AckReceived(session.id, CgmCommandPurpose.DELETE)
+                CgmShortEvent.AckReceived(session.id, CgmCommandPurpose.DELETE, clock.millis())
             ),
             events
         )
@@ -416,7 +416,8 @@ class CgmPortAdapterTest {
         val events = port.execute(CgmReadEffect.WriteFile(session, records)).toList()
 
         assertEquals(listOf(CgmReadEvent.FileWritten(session.id, "cgm/AA_01.txt",
-            CgmFileAppendResult("cgm/AA_01.txt", 1, 0, 1, 0, 1))), events)
+            CgmFileAppendResult("cgm/AA_01.txt", 1, 0, 1, 0, 1),
+            writtenAtMillis = clock.millis())), events)
         assertEquals(FileSpace.RECEIVED, files.space)
         assertEquals("cgm/AA_01.txt", files.path)
         assertEquals(true, files.append)

@@ -55,10 +55,19 @@ fun CgmDataBoard(state: CgmUiState, modifier: Modifier = Modifier) {
                     Text("基本信息", style = MaterialTheme.typography.titleMedium)
                     Text("设备：${state.deviceId ?: "—"}")
                     Text("会话：${state.sessionId ?: "—"}", style = MaterialTheme.typography.bodySmall)
-                    Text("已接收 ${state.summary.recordCount} 条记录 · ${state.summary.segments} 段")
-                    Text("数据点 ${state.progressPoints} · EIS ${state.summary.eisPoints} · CA ${state.summary.caPoints}")
+                    Text("已接收 ${state.summary.recordCount} 条记录 · ${state.summary.segments} 段 · ${state.summary.measurements} 组")
+                    Text("数据点 ${state.progressPoints} · EIS1 ${state.summary.eis1Points} · EIS2 ${state.summary.eis2Points} · CA ${state.summary.caPoints}")
                     Text("首段时间：${state.summary.firstTime ?: "—"}")
                     Text("末段时间：${state.summary.lastTime ?: "—"}")
+                    Text("摘要 ${state.summary.summaries} 条 · 最近：${state.summary.lastSummaryAt ?: "—"}")
+                    if (state.summary.summaries > 0) {
+                        Text(
+                            "EIS1 ${state.summary.lastSummaryEis1 ?: "—"} · " +
+                                "EIS2 ${state.summary.lastSummaryEis2 ?: "—"} · " +
+                                "CA ${state.summary.lastSummaryCa ?: "—"}",
+                            style = MaterialTheme.typography.bodySmall
+                        )
+                    }
                 }
             }
             item { Text("校验过程", style = MaterialTheme.typography.titleMedium) }
@@ -85,8 +94,8 @@ fun CgmDataBoard(state: CgmUiState, modifier: Modifier = Modifier) {
                     Text("文件保存", style = MaterialTheme.typography.titleMedium)
                     val saved = state.storageResult
                     if (saved != null) {
-                        Text("新增 ${saved.addedSegments} 段 / ${saved.addedPoints} 点")
-                        Text("文件已有，跳过 ${saved.duplicateSegments} 段 / ${saved.duplicatePoints} 点")
+                        Text("新增 ${saved.addedSegments} 段 / ${saved.addedPoints} 点 / ${saved.addedSummaries} 条摘要")
+                        Text("文件已有，跳过 ${saved.duplicateSegments} 段 / ${saved.duplicatePoints} 点 / ${saved.duplicateSummaries} 条摘要")
                         Text("文件累计 ${saved.totalPoints} 点")
                         SelectionContainer { Text(saved.path, style = MaterialTheme.typography.bodySmall) }
                     } else {

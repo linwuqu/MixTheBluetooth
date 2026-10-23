@@ -1,72 +1,107 @@
 package com.biosensor.migratedev.ui.cgm
 
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.size
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Tab
 import androidx.compose.material3.TabRow
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.biosensor.migratedev.decisioncore.cgm.CgmCommandPurpose
+import com.biosensor.migratedev.decisioncore.cgm.CgmFileAppendResult
 import com.biosensor.migratedev.decisioncore.cgm.CgmReadPhase
+import com.biosensor.migratedev.decisioncore.cgm.ValidationCheck
+import com.biosensor.migratedev.decisioncore.upload.CgmResult
 import com.biosensor.migratedev.decisioncore.upload.PredictionStats
 import com.biosensor.migratedev.decisioncore.upload.ResultPoint
 import com.biosensor.migratedev.decisioncore.upload.ResultUnit
-import com.biosensor.migratedev.translation.cgm.CgmShortResult
-import com.biosensor.migratedev.translation.cgm.CgmUiState
 import com.biosensor.migratedev.translation.cgm.CgmConnectionStatus
 import com.biosensor.migratedev.translation.cgm.CgmDataSummary
-import com.biosensor.migratedev.decisioncore.cgm.ValidationCheck
-import com.biosensor.migratedev.decisioncore.cgm.CgmFileAppendResult
-import com.biosensor.migratedev.decisioncore.patch.PatchBinding
-import com.biosensor.migratedev.decisioncore.upload.CgmResult
+import com.biosensor.migratedev.translation.cgm.CgmShortResult
+import com.biosensor.migratedev.translation.cgm.CgmUiState
+import com.biosensor.migratedev.translation.patch.PatchUiState
 
-/** 页面两块内容:设备读回来的缓存明文流,和上传后后端给的分析结果。 */
+/** 页面三块内容：设备读回来的缓存明文流、上传后的分析结果、后端历史。 */
 private enum class CgmScreenTab(val title: String) {
     CACHE("缓存数据"),
-    RESULT("分析结果")
+    RESULT("分析结果"),
+    HISTORY("历史数据")
 }
 
 /**
- * 纯呈现:标题/连接态 + 贴片入口 + 命令栏 + 状态区 + 两个页签。长按读缓存提供强停入口。
+ * 纯呈现：标题/连接态 + 强制绑定 + 贴片卡 + 命令栏 + 状态区 + 三个页签。
  *
- * [bindings] / [patchMessage] 来自贴片域,不是 [CgmUiState] 的一部分——CGM 页只是它的读者。
+ * [patch] 来自贴片域，不是 [CgmUiState] 的一部分——CGM 页只是它的读者。
+ * 贴片门禁是双层：这里禁用按钮并盖透明点击层，域层（CgmTranslation）再挡一次。
  */
 @Composable
 fun CgmScreen(
     state: CgmUiState,
-    bindings: List<PatchBinding>,
-    patchMessage: String?,
+    patch: PatchUiState,
     onScanPatch: () -> Unit,
     onRead: () -> Unit,
     onForceStopRead: () -> Unit,
     onUpload: () -> Unit,
     onSyncTime: () -> Unit,
-    onDelete: () -> Unit
+    onDelete: () -> Unit,
+    onRebuild: () -> Unit,
+    onQueryHistory: (fromText: String, toText: String) -> Unit,
+    onExpandUse: (useId: String, fromText: String, toText: String) -> Unit,
 ) {
     var tab by remember { mutableStateOf(CgmScreenTab.CACHE) }
-    // 上传真的跑起来了才翻页:被拒绝的命令不该把用户从当前页拽走
+    // 上传真的跑起来了才翻页：被拒绝的命令不该把用户从当前页拽走
     LaunchedEffect(state.uploadPhase) {
         if (state.uploadPhase.running) tab = CgmScreenTab.RESULT
     }
+
+    // 「稍后」只关弹窗；点任一禁用命令会重新弹。activeUse 变化（绑定成功/换片）时重置。
+    var dialogDismissed by remember(patch.activeUse, patch.loaded) { mutableStateOf(false) }
+    val patchLocked = patch.bindingRequired
+    val commandDisabled = patchLocked || patch.sessionError != null
+    val commandRunning = state.readPhase.running || state.uploadPhase.running
+
+    if (patchLocked && !dialogDismissed && !patch.scanning) {
+        AlertDialog(
+            onDismissRequest = { dialogDismissed = true },
+            title = { Text("请先绑定贴片") },
+            text = {
+                Text(
+                    "贴片用于标识本次测试数据。绑定前不能读缓存、对时、删除或上传。\n\n" +
+                        "使用时长从首次对时开始，到最后一次收到数据点结束。"
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = onScanPatch) { Text("扫码绑定") }
+            },
+            dismissButton = {
+                TextButton(onClick = { dialogDismissed = true }) { Text("稍后") }
+            }
+        )
+    }
+
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -82,29 +117,90 @@ fun CgmScreen(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                // 常驻入口:扫过之后变成「重扫贴片」,想换一枚随时点
-                TextButton(onClick = onScanPatch) {
-                    Text(if (bindings.isEmpty()) "扫码绑定" else "重扫贴片")
+                // 常驻入口：有周期时是「更换贴片」，没周期时是唯一起点
+                TextButton(
+                    onClick = onScanPatch,
+                    enabled = !commandRunning,
+                ) {
+                    Text(if (patch.activeUse == null) "扫码绑定" else "更换贴片")
                 }
                 CgmConnectionIndicator(state.connectionStatus)
             }
         }
-        // 贴片域的事故(读绑定失败 / 相机权限被拒)在这里出声,不挤进 CgmStatusArea
-        if (patchMessage != null) {
+
+        // 读库失败：不显示「请先绑定」，那是骗用户去绑一枚可能已经绑过的
+        if (patch.sessionError != null) {
+            PatchBanner(
+                text = "读取贴片信息失败：${patch.sessionError}",
+                error = true,
+            )
+        }
+        if (patchLocked) {
+            PatchBanner(
+                text = "未绑定贴片，命令暂不可用",
+                error = false,
+                actionLabel = "去扫码",
+                onAction = {
+                    dialogDismissed = false
+                    onScanPatch()
+                }
+            )
+        }
+        // 贴片域的事故（解析失败 / 写库失败 / 归档失败）在这里出声，不挤进 CgmStatusArea
+        if (patch.message != null) {
             Text(
-                text = patchMessage,
+                text = patch.message,
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.error
             )
         }
+        // 过期/超限：常驻提醒，不阻断命令
+        if (patch.warning != null) {
+            PatchBanner(
+                text = patch.warning,
+                error = true,
+                actionLabel = "更换贴片",
+                onAction = onScanPatch,
+            )
+        }
+        // 只有 activeUse 存在才出现贴片卡：贴片必须在扫描以后出现
+        patch.activeUse?.let { use ->
+            Spacer(Modifier.height(8.dp))
+            PatchCard(
+                use = use,
+                warning = patch.warning,
+                onReplace = onScanPatch,
+                onRebuild = onRebuild,
+            )
+        }
+        if (patch.archiving) {
+            Text(
+                "正在整理贴片数据，请稍候",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
         Spacer(Modifier.height(12.dp))
-        CgmCommandBar(
-            onRead = onRead,
-            onForceStopRead = onForceStopRead,
-            onUpload = onUpload,
-            onSyncTime = onSyncTime,
-            onDelete = onDelete
-        )
+        Box {
+            CgmCommandBar(
+                onRead = onRead,
+                onForceStopRead = onForceStopRead,
+                onUpload = onUpload,
+                onSyncTime = onSyncTime,
+                onDelete = onDelete,
+                readEnabled = !commandDisabled && !patch.archiving,
+                uploadEnabled = !commandDisabled && !patch.archiving,
+                shortEnabled = !commandDisabled,
+            )
+            // 禁用按钮不回调点击：透明层把「点命令」变成「弹绑定窗」
+            if (patchLocked) {
+                Box(
+                    Modifier
+                        .matchParentSize()
+                        .clickable { dialogDismissed = false }
+                )
+            }
+        }
         Spacer(Modifier.height(12.dp))
         CgmStatusArea(state)
         Spacer(Modifier.height(12.dp))
@@ -119,15 +215,61 @@ fun CgmScreen(
         }
         when (tab) {
             CgmScreenTab.CACHE -> CgmDataBoard(
-                modifier = Modifier.weight(1f),   // 看板吃剩余高度,列表滚动在自身内
+                modifier = Modifier.weight(1f),   // 看板吃剩余高度，列表滚动在自身内
                 state = state
             )
             CgmScreenTab.RESULT -> CgmResultPanel(
                 state = state,
-                bindings = bindings,
+                activeUse = patch.activeUse,
                 onUpload = onUpload,
                 modifier = Modifier.weight(1f)
             )
+            CgmScreenTab.HISTORY -> PatchHistoryPanel(
+                history = patch.history,
+                measurements = patch.measurements,
+                onQuery = onQueryHistory,
+                onExpand = onExpandUse,
+                modifier = Modifier.weight(1f),
+            )
+        }
+    }
+}
+
+@Composable
+private fun PatchBanner(
+    text: String,
+    error: Boolean,
+    actionLabel: String? = null,
+    onAction: (() -> Unit)? = null,
+) {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(
+            containerColor = if (error) {
+                MaterialTheme.colorScheme.errorContainer
+            } else {
+                MaterialTheme.colorScheme.secondaryContainer
+            }
+        )
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Text(
+                text = text,
+                modifier = Modifier.weight(1f),
+                style = MaterialTheme.typography.bodySmall,
+                color = if (error) {
+                    MaterialTheme.colorScheme.onErrorContainer
+                } else {
+                    MaterialTheme.colorScheme.onSecondaryContainer
+                }
+            )
+            if (actionLabel != null && onAction != null) {
+                TextButton(onClick = onAction) { Text(actionLabel) }
+            }
         }
     }
 }
@@ -175,7 +317,11 @@ private fun CgmScreenPreview() {
                     "Playback all done"
                 ),
                 shortResult = null,
-                summary = CgmDataSummary(7, 1, 2, 2, "2026-07-15 08:00:00", "2026-07-15 08:01:00"),
+                summary = CgmDataSummary(
+                    recordCount = 7, eis1Points = 1, caPoints = 2, segments = 2,
+                    firstTime = "2026-07-15 08:00:00", lastTime = "2026-07-15 08:01:00",
+                    measurements = 1
+                ),
                 validationChecks = listOf(
                     ValidationCheck("回放边界", true, "START 和 END 齐全"),
                     ValidationCheck("LOG:1 EIS / 点数", true, "声明 1 点，实际 1 点"),
@@ -198,18 +344,11 @@ private fun CgmScreenPreview() {
                     )
                 )
             ),
-            bindings = listOf(
-                PatchBinding(
-                    patchId = "550e8400-e29b-41d4-a716-446655440000",
-                    modelId = 1, lotNo = "DEMO-260701",
-                    manufacturedOn = "2026-07-01", expiresOn = "2027-07-01",
-                    maxUseMinutes = 120, calibrationRef = "DEMO-CAL",
-                    rawCode = "", boundAtMillis = 0
-                )
-            ),
-            patchMessage = null,
+            patch = PatchUiState(loaded = true, bindingRequired = true),
             onScanPatch = {},
-            onRead = {}, onForceStopRead = {}, onUpload = {}, onSyncTime = {}, onDelete = {}
+            onRead = {}, onForceStopRead = {}, onUpload = {}, onSyncTime = {}, onDelete = {},
+            onRebuild = {}, onQueryHistory = { _, _ -> },
+            onExpandUse = { _, _, _ -> }
         )
     }
 }

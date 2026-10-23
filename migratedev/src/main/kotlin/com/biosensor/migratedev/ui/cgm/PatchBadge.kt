@@ -4,19 +4,17 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import com.biosensor.migratedev.decisioncore.patch.PatchBinding
+import com.biosensor.migratedev.decisioncore.patch.PatchUse
 
 /**
- * 单元标题右侧的贴片说明。
+ * 单元标题右侧的贴片说明：只显示当前使用周期的短号。
  *
- * ⚠️ 本期还没有「单元 ⟷ 贴片」的划分,所以每一行单元说的是**同一件事**:这台设备绑了哪几枚。
- * 看着像重复不是 bug,等做了划分,这里换成「该单元所属贴片」,短号换成完整编号(架构 13 §D4)。
- *
- * 一枚都没有时什么都不显示:不占位、也不写"未绑定"。
+ * 贴片是 1:n 时代的「共 N 枚」已经退役——一次使用周期只对应一枚贴片，
+ * 结果页只需要回答「这批数据属于哪枚」。没有 activeUse 时什么都不显示。
  */
 @Composable
-fun PatchBadge(bindings: List<PatchBinding>, modifier: Modifier = Modifier) {
-    val text = patchBadgeText(bindings) ?: return
+fun PatchBadge(use: PatchUse?, modifier: Modifier = Modifier) {
+    val text = patchBadgeText(use) ?: return
     Text(
         text = text,
         style = MaterialTheme.typography.labelMedium,
@@ -25,9 +23,5 @@ fun PatchBadge(bindings: List<PatchBinding>, modifier: Modifier = Modifier) {
     )
 }
 
-/** 一枚 = `贴片 550e8400`;多枚补一个总数:`贴片 550e8400 · 共 2 枚`。 */
-internal fun patchBadgeText(bindings: List<PatchBinding>): String? {
-    val newest = bindings.firstOrNull() ?: return null
-    val head = "贴片 ${newest.shortId}"
-    return if (bindings.size == 1) head else "$head · 共 ${bindings.size} 枚"
-}
+internal fun patchBadgeText(use: PatchUse?): String? =
+    use?.let { "贴片 ${it.shortId}" }

@@ -12,6 +12,10 @@ import com.biosensor.migratedev.decisioncore.cgm.CgmShortEffect
 import com.biosensor.migratedev.decisioncore.cgm.CgmShortEvent
 import com.biosensor.migratedev.decisioncore.cgm.MarkerKind
 import com.biosensor.migratedev.decisioncore.cgm.StopReason
+import com.biosensor.migratedev.decisioncore.patch.PatchGate
+import com.biosensor.migratedev.decisioncore.patch.PatchLease
+import com.biosensor.migratedev.decisioncore.patch.PatchUseSnapshot
+import com.biosensor.migratedev.decisioncore.patch.PatchUseState
 import com.biosensor.migratedev.decisioncore.upload.CgmResult
 import com.biosensor.migratedev.decisioncore.upload.PredictionStats
 import com.biosensor.migratedev.decisioncore.upload.ResultPoint
@@ -98,6 +102,28 @@ class CgmTranslationTest {
         }
     }
 
+    private class FakePatchGate(
+        var snapshotValue: PatchUseSnapshot? = PatchUseSnapshot(
+            useId = "use-1",
+            patchId = "patch-1",
+            boundAtMillis = 0L,
+            firstSyncAtMillis = null,
+            archivePath = "cgm/patches/patch-1_1.txt",
+            archivedPoints = 95,
+            state = PatchUseState.ACTIVE,
+            expired = false,
+            overLimit = false,
+            archiving = false,
+        ),
+    ) : PatchGate {
+        override fun snapshot(): PatchUseSnapshot? = snapshotValue
+
+        override fun acquireLease(): PatchLease? =
+            snapshotValue?.takeIf { it.state == PatchUseState.ACTIVE }?.let {
+                PatchLease(it.useId, it.patchId, it.archivePath)
+            }
+    }
+
     private class FakeUploadPort : UploadPort {
         var results: (UploadEffect) -> Flow<UploadEvent> = { flowOf() }
         val effects = mutableListOf<UploadEffect>()
@@ -125,10 +151,11 @@ class CgmTranslationTest {
         store: ViewModelStore,
         port: FakeCgmPort,
         report: (CgmOutput) -> Unit,
-        uploadPort: FakeUploadPort = FakeUploadPort()
+        uploadPort: FakeUploadPort = FakeUploadPort(),
+        gate: FakePatchGate = FakePatchGate(),
     ): CgmTranslation = ViewModelProvider(
         store,
-        CgmTranslation.factory(deviceId, port, uploadPort, report)
+        CgmTranslation.factory(deviceId, port, uploadPort, gate, report)
     )[CgmTranslation::class.java]
 
     @Test
@@ -145,7 +172,15 @@ class CgmTranslationTest {
             advanceUntilIdle()
 
             // 收集校验过 → 入库 → Stopped → 上报 ReadCompleted(仅一次)
-            assertEquals(listOf<CgmOutput>(CgmOutput.ReadCompleted("cgm/s1.txt")), outputs)
+            assertEquals(
+                listOf<CgmOutput>(
+                    CgmOutput.ReadCompleted(
+                        path = "cgm/s1.txt",
+                        lease = PatchLease("use-1", "patch-1", "cgm/patches/patch-1_1.txt"),
+                    )
+                ),
+                outputs
+            )
             assertEquals(CgmReadPhase.STOPPED, translation.uiState.value.readPhase)
             assertEquals(95, translation.uiState.value.progressPoints)
             assertTrue(translation.uiState.value.dataLines.isNotEmpty())
@@ -400,7 +435,10 @@ class CgmTranslationTest {
             assertEquals(
                 listOf(
                     CgmOutput.Failed("磁盘满"),
-                    CgmOutput.ReadCompleted("cgm/s1.txt")
+                    CgmOutput.ReadCompleted(
+                        path = "cgm/s1.txt",
+                        lease = PatchLease("use-1", "patch-1", "cgm/patches/patch-1_1.txt"),
+                    )
                 ),
                 outputs)
             assertEquals(CgmReadPhase.STOPPED, translation.uiState.value.readPhase)
@@ -496,10 +534,10 @@ class CgmTranslationTest {
             advanceUntilIdle()
 
             // 一条链路三步:推文件 → 查任务 → 拉结果。
-            // 路径由 cgmCachePath 统一:上传读的正是读流程写下的那一份。
+            // 上传的是租约里的贴片归档文件，不是设备累计文件。
             assertEquals(
                 listOf(
-                    UploadEffect.UploadDataset("cgm/AA_01.txt"),
+                    UploadEffect.UploadDataset("cgm/patches/patch-1_1.txt"),
                     UploadEffect.PollJob(42L),
                     UploadEffect.FetchResult(42L, 7L, 99L)
                 ),

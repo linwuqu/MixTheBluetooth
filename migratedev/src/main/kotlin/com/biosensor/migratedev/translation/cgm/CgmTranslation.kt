@@ -14,6 +14,9 @@ import com.biosensor.migratedev.decisioncore.cgm.CgmShortDecision
 import com.biosensor.migratedev.decisioncore.cgm.CgmShortEvent
 import com.biosensor.migratedev.decisioncore.cgm.CgmShortState
 import com.biosensor.migratedev.decisioncore.cgm.StopReason
+import com.biosensor.migratedev.decisioncore.patch.PatchGate
+import com.biosensor.migratedev.decisioncore.patch.PatchLease
+import com.biosensor.migratedev.decisioncore.patch.PatchUseState
 import com.biosensor.migratedev.decisioncore.upload.CgmResult
 import com.biosensor.migratedev.decisioncore.upload.UploadDecisionCore
 import com.biosensor.migratedev.decisioncore.upload.UploadEvent
@@ -82,8 +85,17 @@ data class CgmUiState(
 )
 
 sealed interface CgmOutput {
-    data class ReadCompleted(val path: String) : CgmOutput
-    data class ShortDone(val purpose: CgmCommandPurpose) : CgmOutput
+    /** [lease] 是读开始时捕获的贴片周期；归档按它归属，不认归档时恰好在用的贴片。 */
+    data class ReadCompleted(
+        val path: String,
+        val lease: PatchLease? = null,
+        val writtenAtMillis: Long = 0L,
+    ) : CgmOutput
+
+    data class ShortDone(
+        val purpose: CgmCommandPurpose,
+        val atMillis: Long = 0L,
+    ) : CgmOutput
     data class Failed(val message: String) : CgmOutput
     /** 互转冲突:命令被拒,toast 提示等待(架构 07 §1.7 ②)。 */
     data class Blocked(val hint: String) : CgmOutput
@@ -99,6 +111,7 @@ class CgmTranslation private constructor(
     private val deviceId: String,
     private val port: CgmPort,
     private val uploadPort: UploadPort,
+    private val patchGate: PatchGate,
     private val report: (CgmOutput) -> Unit
 ) : ViewModel(), Translation<CgmIntent, CgmUiState> {
 
@@ -149,6 +162,9 @@ class CgmTranslation private constructor(
 
     private var previousConnectionState = BluetoothConnectionState.CONNECTED
     private var reconnectReported = false
+
+    /** 读开始捕获的租约；归档/上传都用它，命令结束即清。 */
+    private var readLease: PatchLease? = null
 
     /** 页面存活期间持续观察物理连接；空闲时掉线也能触发 Root 重连。 */
     private val connectionCollection = viewModelScope.launch {
@@ -216,12 +232,15 @@ class CgmTranslation private constructor(
         val read = readOrchestrator.state.value
         val short = shortOrchestrator.state.value
         val upload = uploadOrchestrator.state.value
+        patchBlockHint()?.let { return blocked(it) }            // 贴片是命令前置条件,先于一切
         connectionBlockHint()?.let { return blocked(it) }
         if (short.isActive()) return blocked(short.hint())      // 短命令进行中:拒绝 + toast
         if (upload.phase.running) return blocked(upload.hint()) // 上传中:文件在传,别同时写
         if (read.phase.running) return blocked(read.hint())     // 防重复点击读缓存
+        val lease = patchGate.acquireLease() ?: return blocked("请先扫描贴片")
         hint.value = null                                       // 新命令开始,清除旧提示
         resetErrorIfNeeded()
+        readLease = lease
         readOrchestrator.dispatch(CgmReadEvent.ReadRequested(newSessionId(), deviceId))
     }
 
@@ -233,11 +252,14 @@ class CgmTranslation private constructor(
         val read = readOrchestrator.state.value
         val short = shortOrchestrator.state.value
         val upload = uploadOrchestrator.state.value
+        // 上传的是本贴片归档文件；没有任何数据就没有可传的东西
+        patchBlockHint(forUpload = true)?.let { return blocked(it) }
+        val lease = patchGate.acquireLease() ?: return blocked("请先扫描贴片")
         if (upload.phase.running) return blocked(upload.hint()) // 防连点
         if (read.phase.running) return blocked(read.hint())     // 读在追加写:内容还没定型
         if (short.isActive()) return blocked(short.hint())      // 短命令进行中:文件可能被删
         hint.value = null                                       // 新命令开始,清除旧提示
-        uploadOrchestrator.dispatch(UploadEvent.UploadRequested(cgmCachePath(deviceId)))
+        uploadOrchestrator.dispatch(UploadEvent.UploadRequested(lease.archivePath))
     }
 
     private fun forceStopRead() {
@@ -252,6 +274,7 @@ class CgmTranslation private constructor(
         val read = readOrchestrator.state.value
         val short = shortOrchestrator.state.value
         val upload = uploadOrchestrator.state.value
+        patchBlockHint()?.let { return blocked(it) }            // 贴片是命令前置条件,先于一切
         connectionBlockHint()?.let { return blocked(it) }
         if (short.isActive()) return blocked(short.hint())      // 自身活跃(防连点):拒绝 + toast
         if (upload.phase.running) return blocked(upload.hint()) // 上传中:删除会抽掉正在传的文件
@@ -289,17 +312,40 @@ class CgmTranslation private constructor(
     ) {
         if (previous == current) return
         when {
-            // 入库校验完成 → STOPPED:读流程收工
-            event is CgmReadEvent.FileWritten && current.phase == CgmReadPhase.STOPPED ->
-                report(CgmOutput.ReadCompleted(event.path))
-            current.phase == CgmReadPhase.FAILED ->
+            // 入库校验完成 → STOPPED:读流程收工,把租约与落盘时刻一并交给 Root 归档
+            event is CgmReadEvent.FileWritten && current.phase == CgmReadPhase.STOPPED -> {
+                report(
+                    CgmOutput.ReadCompleted(
+                        path = event.path,
+                        lease = readLease,
+                        writtenAtMillis = event.writtenAtMillis,
+                    )
+                )
+                readLease = null
+            }
+            current.phase == CgmReadPhase.FAILED -> {
+                readLease = null
                 report(CgmOutput.Failed(current.message ?: "读取失败"))
-            current.phase == CgmReadPhase.ERROR ->
+            }
+            current.phase == CgmReadPhase.ERROR -> {
+                readLease = null
                 report(CgmOutput.Failed(current.message ?: "写入失败"))
+            }
+            // 用户强停/其他路径收工:没有新数据可归档
+            current.phase == CgmReadPhase.STOPPED -> readLease = null
             // 断线 → 上报 Root 驱动重连(无命令 effect,重连是连接域职责)
             current.phase == CgmReadPhase.RECONNECTING -> reportConnectionLostOnce()
             else -> Unit
         }
+    }
+
+    /** 命令门禁：贴片是前置条件；过期/超限不进这里，所以它们永远不拦命令。 */
+    private fun patchBlockHint(forUpload: Boolean = false): String? {
+        val use = patchGate.snapshot() ?: return "请先扫描贴片"
+        if (use.state != PatchUseState.ACTIVE) return "贴片使用已结束，请重新扫码"
+        if (use.archiving) return "正在整理贴片数据，请稍候"
+        if (forUpload && use.archivedPoints == 0) return "本贴片还没有数据，请先读缓存"
+        return null
     }
 
     private fun connectionBlockHint(): String? = when {
@@ -324,7 +370,8 @@ class CgmTranslation private constructor(
     ) {
         if (previous == current) return
         when (current) {
-            is CgmShortState.Done -> report(CgmOutput.ShortDone(current.purpose))
+            is CgmShortState.Done ->
+                report(CgmOutput.ShortDone(current.purpose, current.atMillis))
             is CgmShortState.Failed -> report(CgmOutput.Failed(current.reason))
             else -> Unit
         }
@@ -337,12 +384,13 @@ class CgmTranslation private constructor(
             deviceId: String,
             port: CgmPort,
             uploadPort: UploadPort,
+            patchGate: PatchGate,
             report: (CgmOutput) -> Unit = {}
         ): ViewModelProvider.Factory = object : ViewModelProvider.Factory {
             @Suppress("UNCHECKED_CAST")
             override fun <T : ViewModel> create(modelClass: Class<T>): T {
                 require(modelClass.isAssignableFrom(CgmTranslation::class.java))
-                return CgmTranslation(deviceId, port, uploadPort, report) as T
+                return CgmTranslation(deviceId, port, uploadPort, patchGate, report) as T
             }
         }
     }

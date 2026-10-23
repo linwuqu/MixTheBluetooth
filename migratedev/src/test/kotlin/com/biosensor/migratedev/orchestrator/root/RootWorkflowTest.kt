@@ -16,6 +16,8 @@ import com.biosensor.migratedev.decisioncore.connection.ConnectionEffect
 import com.biosensor.migratedev.decisioncore.connection.ConnectionEvent
 import com.biosensor.migratedev.decisioncore.patch.PatchEffect
 import com.biosensor.migratedev.decisioncore.patch.PatchEvent
+import com.biosensor.migratedev.decisioncore.patch.PatchInfo
+import com.biosensor.migratedev.decisioncore.patch.PatchUse
 import com.biosensor.migratedev.decisioncore.root.RootState
 import com.biosensor.migratedev.decisioncore.upload.UploadEffect
 import com.biosensor.migratedev.decisioncore.upload.UploadEvent
@@ -59,7 +61,7 @@ class RootWorkflowTest {
                 connectionPort = EmptyConnectionPort,
                 cgmPort = FakeCgmPort(),
                 uploadPort = EmptyUploadPort,
-                patchPort = EmptyPatchPort,
+                patchPort = BoundPatchPort,
                 scope = this
             )
             try {
@@ -183,7 +185,7 @@ class RootWorkflowTest {
                 connectionPort = connectPort,
                 cgmPort = cgmPort,
                 uploadPort = EmptyUploadPort,
-                patchPort = EmptyPatchPort,
+                patchPort = BoundPatchPort,
                 scope = this
             )
             try {
@@ -224,9 +226,35 @@ class RootWorkflowTest {
         override fun execute(effect: UploadEffect): Flow<UploadEvent> = emptyFlow()
     }
 
-    /** 本文件不测贴片:挂一个空端口,让贴片域能装起来即可。 */
-    private object EmptyPatchPort : PatchPort {
-        override fun execute(effect: PatchEffect): Flow<PatchEvent> = emptyFlow()
+    /**
+     * 贴片域：这台设备已绑定一枚贴片。Cgm 命令的门禁要看到 ACTIVE 周期，
+     * 读完成后的归档在这里立即成功，避免 Root 测试被贴片整理卡住。
+     */
+    private object BoundPatchPort : PatchPort {
+        private val use = PatchUse(
+            useId = "use-1",
+            info = PatchInfo(
+                patchId = "550e8400-e29b-41d4-a716-446655440000",
+                schemaVersion = 1,
+                maxUseMinutes = 120,
+            ),
+            userId = "user-1",
+            deviceId = "AA:01",
+            boundAtMillis = 1L,
+            archivePath = "cgm/patches/550e8400-e29b-41d4-a716-446655440000_1.txt",
+        )
+
+        override fun execute(effect: PatchEffect): Flow<PatchEvent> = when (effect) {
+            is PatchEffect.LoadUses ->
+                flowOf(PatchEvent.UsesLoaded(use, listOf(use)))
+
+            is PatchEffect.ArchiveRead ->
+                flowOf(PatchEvent.ArchiveCompleted(use.copy(archivedPoints = 95)))
+
+            is PatchEffect.RebuildArchive -> flowOf(PatchEvent.RebuildFinished())
+
+            else -> emptyFlow()
+        }
     }
 
     /** 每次 ConnectDevice 都成功连接(自动重连由 Root 转发 Reconnect 驱动,断线事件不经过连接端口)。 */
@@ -292,7 +320,7 @@ class RootWorkflowTest {
                 connectionPort = connectingPort,
                 cgmPort = cgmPort,
                 uploadPort = EmptyUploadPort,
-                patchPort = EmptyPatchPort,
+                patchPort = BoundPatchPort,
                 scope = this
             )
             try {
