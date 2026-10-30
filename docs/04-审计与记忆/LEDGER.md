@@ -20,6 +20,7 @@
 | 2026-10-30 | [`263624b`](commits/263624b-docs-文档体系四层重构与提交记忆链落地.md) | docs | docs: 文档体系四层重构与提交记忆链落地 | README.md, docs/README.md, docs/01-需求/, docs/02-支持信息/, docs/03-实现/, docs/04-审计与记忆/ | docs-design-folder-holds-construction-plans, docs-functional-indexes-only, docs-no-glossary-use-term-checker, docs-terms-need-context-not-global-replace, patch-terminology-sync-duration-validity |
 | 2026-10-30 | [`86b5786`](commits/86b5786-docs-记忆卡分批输出与功能管线看板.md) | docs | docs: 记忆卡分批输出与功能管线看板 | docs/README.md, docs/03-实现/设计稿/PIPELINE.md, docs/04-审计与记忆/2026-10-30-文档体系重构计划.md | docs-design-folder-holds-construction-plans, docs-functional-indexes-only, docs-no-glossary-use-term-checker, docs-terms-need-context-not-global-replace, patch-terminology-sync-duration-validity |
 | 2026-10-30 | `f956069` | docs | docs: 确认 5 条文档与术语记忆 | docs/04-审计与记忆/2026-10-30-文档体系重构计划.md | docs-design-folder-holds-construction-plans, docs-functional-indexes-only, docs-no-glossary-use-term-checker, docs-terms-need-context-not-global-replace, patch-terminology-sync-duration-validity |
+| 2026-10-30 | [`3adb6c8`](commits/3adb6c8-docs-按当前代码重写设备连接实现文档.md) | docs | docs: 按当前代码重写设备连接实现文档 | README.md, docs/03-实现/业务/02-设备连接.md, docs/04-审计与记忆/2026-10-30-文档体系重构计划.md | connection-binding-survives-logout, connection-bt24-filter-two-service-uuids, connection-manual-select-no-auto-connect, connection-reconnect-three-attempts |
 
 ## 2026-08
 
