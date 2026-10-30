@@ -5,7 +5,7 @@ scope: patch
 status: confirmed
 summary: 贴片时间术语的语义与替换：同步时间、超过额定使用时长、超过有效期
 impact: 写贴片文档和 UI 文案时，按同步时间、额定使用时长、有效期三个概念区分用词
-source_commits: [263624b, 86b5786]
+source_commits: [263624b, 86b5786, f956069]
 verified_at: 2026-10-30
 evidence:
   - scripts/docs/terms.json#L16-L40
