@@ -1,0 +1,42 @@
+{
+  "include": [
+    "README.md",
+    "docs/**/*.md"
+  ],
+  "exclude": [
+    "docs/04-审计与记忆/归档/**",
+    "docs/04-审计与记忆/演进史.md",
+    "docs/04-审计与记忆/2026-10-30-文档体系重构计划.md",
+    "docs/02-支持信息/数据样例/**",
+    "docs/02-支持信息/协议与样例/**",
+    "docs/02-支持信息/调研/**",
+    "docs/02-支持信息/原始笔记/**",
+    "docs/02-支持信息/贴片样例/**"
+  ],
+  "rules": [
+    {
+      "label": "对时",
+      "pattern": "(?<!比)对时(?!间)",
+      "replacement": "同步时间",
+      "severity": "error"
+    },
+    {
+      "label": "超限",
+      "pattern": "超限",
+      "replacement": "超过额定使用时长",
+      "severity": "error"
+    },
+    {
+      "label": "试片",
+      "pattern": "(?<!考)试片",
+      "replacement": "贴片",
+      "severity": "error"
+    },
+    {
+      "label": "过期",
+      "pattern": "过期",
+      "replacement": "超过有效期 / 已失效",
+      "severity": "warning"
+    }
+  ]
+}
