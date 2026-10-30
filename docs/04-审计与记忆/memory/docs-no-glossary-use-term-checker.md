@@ -2,7 +2,7 @@
 id: docs-no-glossary-use-term-checker
 type: constraint
 scope: docs
-status: proposed
+status: confirmed
 summary: 不维护人类可读词汇表，术语规则由 scripts/docs/terms.json 与 docflow 检查强制执行
 impact: 新增术语先加 terms.json 规则和正反例，不建词表
 source_commits: [263624b, 86b5786]

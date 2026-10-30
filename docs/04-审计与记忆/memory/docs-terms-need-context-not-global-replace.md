@@ -2,7 +2,7 @@
 id: docs-terms-need-context-not-global-replace
 type: lesson
 scope: docs
-status: proposed
+status: confirmed
 summary: 术语替换必须看语境，不能全局机械替换
 impact: `check --fix` 后逐条看上下文，warning 级不自动替换
 source_commits: [263624b, 86b5786]

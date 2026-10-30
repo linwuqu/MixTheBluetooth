@@ -2,7 +2,7 @@
 id: docs-design-folder-holds-construction-plans
 type: decision
 scope: docs
-status: proposed
+status: confirmed
 summary: 设计稿目录同时放未施工设计与 AI 施工步骤，施工后代码成为事实源
 impact: 施工完成后不再维护步骤文档；长期决策移架构，纯步骤归档
 source_commits: [263624b, 86b5786]

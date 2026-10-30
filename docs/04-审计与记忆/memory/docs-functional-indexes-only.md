@@ -2,7 +2,7 @@
 id: docs-functional-indexes-only
 type: constraint
 scope: docs
-status: proposed
+status: confirmed
 summary: 不建目录门面 README，只保留有检索用途的全局与分区索引
 impact: 以后新增 README 前，先说明谁会按什么顺序查它、比目录列表多提供什么
 source_commits: [263624b, 86b5786]
