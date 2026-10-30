@@ -41,7 +41,7 @@
 | 文档 | 状态 | 事实源 / 备注 |
 |---|---|---|
 | [01-注册登录](03-实现/业务/01-注册登录.md) | 已施工（2026-08-06 核验） | `decisioncore/auth`、`translation/auth`、`port/auth`；含旧结论，待按当前代码复核 |
-| [02-设备连接](03-实现/业务/02-设备连接.md) | 已施工（2026-10-23） | `decisioncore/connection`、`translation/connection`、`port/connection` |
+| [02-设备连接](03-实现/业务/02-设备连接.md) | 已施工（2026-10-30 核验） | `decisioncore/connection`、`translation/connection`、`port/connection`、`port/adapter/bluetoothport` |
 | [03-缓存明文流](03-实现/业务/03-缓存明文流.md) | 对话确认稿，未施工 | `decisioncore/cgm`、`translation/cgm`、`port/cgm` |
 
 ### 3.2 架构
