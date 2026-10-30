@@ -439,43 +439,65 @@ def write_memory_index() -> None:
     write(MEMORY_DIR / "INDEX.md", memory_index_text())
 
 
-def memory_card_text() -> str:
+def memory_card_text(
+    scope: str | None = None,
+    ids: list[str] | None = None,
+    full: bool = False,
+) -> str:
     proposed = []
+    wanted = set(ids or [])
     for path in memory_files():
         try:
             fm, body = parse_frontmatter(path)
         except ValueError:
             continue
-        if fm.get("status") == "proposed":
-            proposed.append((fm, body, path))
+        if fm.get("status") != "proposed":
+            continue
+        if scope and fm.get("scope") != scope:
+            continue
+        if wanted and str(fm.get("id", path.stem)) not in wanted:
+            continue
+        proposed.append((fm, body, path))
     if not proposed:
         return "没有待确认记忆。\n"
     out = [
         "# 记忆确认卡",
         "",
-        "请逐条确认。回复格式：",
-        "- `确认 <id>`",
-        "- `改 <id>：<新表述>`",
-        "- `删除 <id>`",
+        f"共 {len(proposed)} 条。回复：`确认 <id>` / `改 <id>：<新表述>` / `删除 <id>`",
         "",
     ]
-    for fm, body, path in sorted(proposed, key=lambda x: str(x[0].get("id", ""))):
-        out.append(f"## {fm.get('id', path.stem)}")
-        out.append("")
-        out.append(f"- 类型：{fm.get('type', '')} / 范围：{fm.get('scope', '')}")
-        out.append(f"- 摘要：{fm.get('summary', '')}")
+    for fm, body, path in sorted(
+        proposed, key=lambda x: (str(x[0].get("scope", "")), str(x[0].get("id", "")))
+    ):
         commits = fm.get("source_commits", [])
         if isinstance(commits, str):
             commits = [commits]
-        out.append(f"- 来源提交：{', '.join(f'`{c}`' for c in commits) or '（无）'}")
         ev = fm.get("evidence", [])
         if isinstance(ev, str):
             ev = [ev]
+        out.append(f"## {fm.get('id', path.stem)}")
+        out.append("")
+        out.append(f"- 类型：{fm.get('type', '')} / 范围：{fm.get('scope', '')}")
+        out.append(f"- 结论：{fm.get('summary', '')}")
+        if not full:
+            impact = str(fm.get("impact", "")).strip() or first_paragraph(body)
+            if impact:
+                out.append(f"- 影响：{impact}")
+        out.append(f"- 来源提交：{', '.join(f'`{c}`' for c in commits) or '（无）'}")
         out.append(f"- 证据：{', '.join(f'`{e}`' for e in ev) or '（无）'}")
         out.append("")
-        out.append(body or "（正文为空）")
-        out.append("")
+        if full:
+            out.append(body or "（正文为空）")
+            out.append("")
     return "\n".join(out).rstrip() + "\n"
+
+
+def first_paragraph(body: str) -> str:
+    for block in body.split("\n\n"):
+        text = " ".join(line.strip() for line in block.splitlines() if line.strip())
+        if text:
+            return text[:180] + ("…" if len(text) > 180 else "")
+    return ""
 
 
 def confirm_memory(ids: list[str], status: str) -> int:
@@ -895,6 +917,9 @@ def main() -> int:
     mem_sub = p_mem.add_subparsers(dest="mem_cmd", required=True)
     p_card = mem_sub.add_parser("card", help="输出待确认记忆卡")
     p_card.add_argument("--out", help="写入文件，默认打印")
+    p_card.add_argument("--scope", help="只显示某个业务域")
+    p_card.add_argument("--ids", help="逗号分隔的记忆 id")
+    p_card.add_argument("--full", action="store_true", help="显示完整正文")
     mem_sub.add_parser("index", help="重建 INDEX.md")
     p_confirm = mem_sub.add_parser("confirm", help="确认记忆")
     p_confirm.add_argument("ids", nargs="+")
@@ -925,7 +950,8 @@ def main() -> int:
         return 0
     if args.cmd == "memory":
         if args.mem_cmd == "card":
-            text = memory_card_text()
+            ids = [x.strip() for x in args.ids.split(",") if x.strip()] if args.ids else None
+            text = memory_card_text(args.scope, ids, args.full)
             if args.out:
                 write(ROOT / args.out, text)
                 print(f"写入 {args.out}")

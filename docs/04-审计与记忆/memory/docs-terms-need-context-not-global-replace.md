@@ -4,6 +4,7 @@ type: lesson
 scope: docs
 status: proposed
 summary: 术语替换必须看语境，不能全局机械替换
+impact: `check --fix` 后逐条看上下文，warning 级不自动替换
 source_commits: [263624b]
 verified_at: 2026-10-30
 evidence:
