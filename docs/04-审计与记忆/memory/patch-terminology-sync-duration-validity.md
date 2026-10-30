@@ -4,7 +4,7 @@ type: fact
 scope: patch
 status: proposed
 summary: 贴片时间术语的语义与替换：同步时间、超过额定使用时长、超过有效期
-source_commits: []
+source_commits: [263624b]
 verified_at: 2026-10-30
 evidence:
   - scripts/docs/terms.json#L16-L40

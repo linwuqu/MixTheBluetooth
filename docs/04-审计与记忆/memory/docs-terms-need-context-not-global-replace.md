@@ -4,7 +4,7 @@ type: lesson
 scope: docs
 status: proposed
 summary: 术语替换必须看语境，不能全局机械替换
-source_commits: []
+source_commits: [263624b]
 verified_at: 2026-10-30
 evidence:
   - scripts/docs/terms.json#L35-L40

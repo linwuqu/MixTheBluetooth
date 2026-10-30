@@ -4,7 +4,7 @@ type: constraint
 scope: docs
 status: proposed
 summary: 不维护人类可读词汇表，术语规则由 scripts/docs/terms.json 与 docflow 检查强制执行
-source_commits: []
+source_commits: [263624b]
 verified_at: 2026-10-30
 evidence:
   - scripts/docs/terms.json#L16-L41

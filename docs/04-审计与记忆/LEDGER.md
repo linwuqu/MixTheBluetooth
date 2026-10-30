@@ -17,6 +17,7 @@
 | 2026-10-16 | `a79778a` | change | 贴片扫描module合并和测试 | - | - |
 | 2026-10-23 | `bba329e` | change | 贴片 V1 结构体、强制绑定与按片归档落地 | - | - |
 | 2026-10-23 | `654ca65` | change | 缓存页整页滚动、扫描改为手动连接并加 RSSI 信号格 | - | - |
+| 2026-10-30 | [`263624b`](commits/263624b-docs-文档体系四层重构与提交记忆链落地.md) | docs | docs: 文档体系四层重构与提交记忆链落地 | README.md, docs/README.md, docs/01-需求/, docs/02-支持信息/, docs/03-实现/, docs/04-审计与记忆/ | docs-design-folder-holds-construction-plans, docs-functional-indexes-only, docs-no-glossary-use-term-checker, docs-terms-need-context-not-global-replace, patch-terminology-sync-duration-validity |
 
 ## 2026-08
 

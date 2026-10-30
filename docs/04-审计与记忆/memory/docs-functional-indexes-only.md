@@ -4,7 +4,7 @@ type: constraint
 scope: docs
 status: proposed
 summary: 不建目录门面 README，只保留有检索用途的全局与分区索引
-source_commits: []
+source_commits: [263624b]
 verified_at: 2026-10-30
 evidence:
   - docs/README.md#L9-L20
