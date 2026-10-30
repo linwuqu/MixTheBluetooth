@@ -5,7 +5,7 @@ scope: connection
 status: confirmed
 summary: 扫描结果不自动连接，绑定只用于排序和「上次连接」标记，必须由用户点选设备
 impact: 多台 BT24 同场时不会连错；若改回自动连接，需要同时改行为、测试和产品说明
-source_commits: [654ca65, 3adb6c8]
+source_commits: [654ca65, 3adb6c8, e45b3fc]
 verified_at: 2026-10-30
 evidence:
   - migratedev/src/main/kotlin/com/biosensor/migratedev/translation/connection/ConnectionTranslation.kt#L180-L181

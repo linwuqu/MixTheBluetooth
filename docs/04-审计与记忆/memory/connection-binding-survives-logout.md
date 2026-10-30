@@ -5,7 +5,7 @@ scope: connection
 status: confirmed
 summary: 退出登录只断开连接，不删除 deviceBinding；下次登录仍标记上次连接设备，但仍需手动点选
 impact: 不要在 Logout 流程里顺手删绑定；「忘记设备」若要做，需要单独入口和单独确认
-source_commits: [654ca65, 3adb6c8]
+source_commits: [654ca65, 3adb6c8, e45b3fc]
 verified_at: 2026-10-30
 evidence:
   - migratedev/src/main/kotlin/com/biosensor/migratedev/decisioncore/connection/ConnectionDecision.kt#L243-L254

@@ -22,6 +22,7 @@
 | 2026-10-30 | `f956069` | docs | docs: 确认 5 条文档与术语记忆 | docs/04-审计与记忆/2026-10-30-文档体系重构计划.md | docs-design-folder-holds-construction-plans, docs-functional-indexes-only, docs-no-glossary-use-term-checker, docs-terms-need-context-not-global-replace, patch-terminology-sync-duration-validity |
 | 2026-10-30 | [`3adb6c8`](commits/3adb6c8-docs-按当前代码重写设备连接实现文档.md) | docs | docs: 按当前代码重写设备连接实现文档 | README.md, docs/03-实现/业务/02-设备连接.md, docs/04-审计与记忆/2026-10-30-文档体系重构计划.md | connection-binding-survives-logout, connection-bt24-filter-two-service-uuids, connection-manual-select-no-auto-connect, connection-reconnect-three-attempts |
 | 2026-10-30 | `0db53bc` | docs | docs: 修正设备连接断线发现路径表述 | docs/03-实现/业务/02-设备连接.md | - |
+| 2026-10-30 | [`e45b3fc`](commits/e45b3fc-docs-补实现文档-skill-路由并重写设备连接.md) | docs | docs: 补实现文档 skill 路由并重写设备连接 | docs/03-实现/业务/02-设备连接.md, docs/03-实现/设计稿/PIPELINE.md, docs/04-审计与记忆/2026-10-30-文档体系重构计划.md, docs/README.md | connection-binding-survives-logout, connection-bt24-filter-two-service-uuids, connection-manual-select-no-auto-connect, connection-reconnect-three-attempts |
 
 ## 2026-08
 
