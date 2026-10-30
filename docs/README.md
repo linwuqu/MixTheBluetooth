@@ -44,6 +44,8 @@
 | [02-设备连接](03-实现/业务/02-设备连接.md) | 已施工（2026-10-30 核验） | `decisioncore/connection`、`translation/connection`、`port/connection`、`port/adapter/bluetoothport` |
 | [03-缓存明文流](03-实现/业务/03-缓存明文流.md) | 对话确认稿，未施工 | `decisioncore/cgm`、`translation/cgm`、`port/cgm` |
 
+业务实现文档的写作规则见 `.claude/skills/implementation-doc/SKILL.md`：事实来自当前代码，第一屏给结论和主流程图，按用户动作/系统阶段线性展开。
+
 ### 3.2 架构
 
 | 文档 | 状态 | 事实源 / 备注 |
@@ -87,6 +89,7 @@
 |---|---|
 | 需求 | `requirements-doc` |
 | 设计 + 计划 | `worker-doc` |
+| 实现文档 | `implementation-doc` |
 | 调度与门禁 | `docs-pipeline` |
-| 实现文档、记忆、提交 | `project-memory` |
+| 记忆、提交、记账 | `project-memory` |
 - 旧文档：[归档/](04-审计与记忆/归档/)

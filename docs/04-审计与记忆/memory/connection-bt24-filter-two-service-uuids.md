@@ -2,7 +2,7 @@
 id: connection-bt24-filter-two-service-uuids
 type: fact
 scope: connection
-status: proposed
+status: confirmed
 summary: BT24 过滤条件是 BLE + 服务 UUID 0xFFE0/0xFFF0 + 厂商数据 0x4458，两个服务 UUID 都接受
 impact: 只认 0xFFE0 会漏掉广播 0xFFF0 的 BT24；改筛选条件先看 SDK 的 isHcModule 实现
 source_commits: [654ca65, 3adb6c8]

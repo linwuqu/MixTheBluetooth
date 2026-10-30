@@ -2,7 +2,7 @@
 id: connection-reconnect-three-attempts
 type: fact
 scope: connection
-status: proposed
+status: confirmed
 summary: 掉线后最多自动重连 3 次，每次超时 5s，失败间隔 1.5s；耗尽后上报重连失败并停在已掉线
 impact: 重连等待有明确上限；不要把首次连接的 15s 超时复用到重连
 source_commits: [654ca65, 3adb6c8]
