@@ -18,6 +18,7 @@
 | 2026-10-23 | `bba329e` | change | 贴片 V1 结构体、强制绑定与按片归档落地 | - | - |
 | 2026-10-23 | `654ca65` | change | 缓存页整页滚动、扫描改为手动连接并加 RSSI 信号格 | - | - |
 | 2026-10-30 | [`263624b`](commits/263624b-docs-文档体系四层重构与提交记忆链落地.md) | docs | docs: 文档体系四层重构与提交记忆链落地 | README.md, docs/README.md, docs/01-需求/, docs/02-支持信息/, docs/03-实现/, docs/04-审计与记忆/ | docs-design-folder-holds-construction-plans, docs-functional-indexes-only, docs-no-glossary-use-term-checker, docs-terms-need-context-not-global-replace, patch-terminology-sync-duration-validity |
+| 2026-10-30 | [`86b5786`](commits/86b5786-docs-记忆卡分批输出与功能管线看板.md) | docs | docs: 记忆卡分批输出与功能管线看板 | docs/README.md, docs/03-实现/设计稿/PIPELINE.md, docs/04-审计与记忆/2026-10-30-文档体系重构计划.md | docs-design-folder-holds-construction-plans, docs-functional-indexes-only, docs-no-glossary-use-term-checker, docs-terms-need-context-not-global-replace, patch-terminology-sync-duration-validity |
 
 ## 2026-08
 

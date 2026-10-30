@@ -6,11 +6,11 @@
 
 | ID | 范围 | 摘要 | 来源提交 |
 |---|---|---|---|
-| [docs-design-folder-holds-construction-plans](docs-design-folder-holds-construction-plans.md) | docs | 设计稿目录同时放未施工设计与 AI 施工步骤，施工后代码成为事实源 | `263624b` |
-| [docs-functional-indexes-only](docs-functional-indexes-only.md) | docs | 不建目录门面 README，只保留有检索用途的全局与分区索引 | `263624b` |
-| [docs-no-glossary-use-term-checker](docs-no-glossary-use-term-checker.md) | docs | 不维护人类可读词汇表，术语规则由 scripts/docs/terms.json 与 docflow 检查强制执行 | `263624b` |
-| [docs-terms-need-context-not-global-replace](docs-terms-need-context-not-global-replace.md) | docs | 术语替换必须看语境，不能全局机械替换 | `263624b` |
-| [patch-terminology-sync-duration-validity](patch-terminology-sync-duration-validity.md) | patch | 贴片时间术语的语义与替换：同步时间、超过额定使用时长、超过有效期 | `263624b` |
+| [docs-design-folder-holds-construction-plans](docs-design-folder-holds-construction-plans.md) | docs | 设计稿目录同时放未施工设计与 AI 施工步骤，施工后代码成为事实源 | `263624b`, `86b5786` |
+| [docs-functional-indexes-only](docs-functional-indexes-only.md) | docs | 不建目录门面 README，只保留有检索用途的全局与分区索引 | `263624b`, `86b5786` |
+| [docs-no-glossary-use-term-checker](docs-no-glossary-use-term-checker.md) | docs | 不维护人类可读词汇表，术语规则由 scripts/docs/terms.json 与 docflow 检查强制执行 | `263624b`, `86b5786` |
+| [docs-terms-need-context-not-global-replace](docs-terms-need-context-not-global-replace.md) | docs | 术语替换必须看语境，不能全局机械替换 | `263624b`, `86b5786` |
+| [patch-terminology-sync-duration-validity](patch-terminology-sync-duration-validity.md) | patch | 贴片时间术语的语义与替换：同步时间、超过额定使用时长、超过有效期 | `263624b`, `86b5786` |
 
 ## 已确认（confirmed）
 
