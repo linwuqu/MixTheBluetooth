@@ -2,7 +2,7 @@ package com.biosensor.migratedev.decisioncore.cgm
 
 object CgmRecordParser {
 
-    private val EIS_PATTERN = Regex("""EIS(?:(\d+))?:(\d+),(\d+),([^,]+),([^,]+),([^,]+),([^,]+)""")
+    private val EIS_PATTERN = Regex("""EIS:(\d+),(\d+),([^,]+),([^,]+),([^,]+),([^,]+)""")
     private val CA_PATTERN = Regex("""CA:(\d+),([^,]+)""")
     private val LOG_PATTERN = Regex("""LOG:(\d+),(\d+),(\d+),(.*)""")
     private val SUMMARY_PATTERN = Regex(
@@ -12,6 +12,7 @@ object CgmRecordParser {
     private val SUMMARY_PREFIX = Regex(
         """^(?:summarize|[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}):"""
     )
+    private val EIS_PREFIX = Regex("""^EIS\d*:""")
 
     fun parse(line: String): CgmRecord? = when (line) {
         "Start Playback" -> CgmRecord.Marker(MarkerKind.START, line)
@@ -19,7 +20,9 @@ object CgmRecordParser {
         else -> when {
             line.startsWith("LOG:") -> parseLog(line) ?: CgmRecord.Invalid(line)
             SUMMARY_PREFIX.containsMatchIn(line) -> parseSummary(line) ?: CgmRecord.Invalid(line)
-            else -> parsePoint(line)
+            EIS_PREFIX.containsMatchIn(line) || line.startsWith("CA:") ->
+                parsePoint(line) ?: CgmRecord.Invalid(line)
+            else -> null
         }
     }
 
@@ -27,14 +30,13 @@ object CgmRecordParser {
         val eis = EIS_PATTERN.matchEntire(line)
         if (eis != null) {
             return CgmRecord.Eis(
-                seq = eis.groupValues[2].toIntOrNull() ?: return null,
-                ts = eis.groupValues[3].toIntOrNull() ?: return null,
-                v1 = eis.groupValues[4],
-                v2 = eis.groupValues[5],
-                v3 = eis.groupValues[6],
-                v4 = eis.groupValues[7],
+                seq = eis.groupValues[1].toIntOrNull() ?: return null,
+                ts = eis.groupValues[2].toIntOrNull() ?: return null,
+                v1 = eis.groupValues[3],
+                v2 = eis.groupValues[4],
+                v3 = eis.groupValues[5],
+                v4 = eis.groupValues[6],
                 text = line,
-                channel = eis.groupValues[1].toIntOrNull() ?: 1,
             )
         }
         val ca = CA_PATTERN.matchEntire(line) ?: return null

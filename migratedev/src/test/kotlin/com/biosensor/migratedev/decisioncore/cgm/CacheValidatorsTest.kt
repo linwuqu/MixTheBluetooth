@@ -259,6 +259,15 @@ class CacheValidatorsTest {
     }
 
     @Test
+    fun `version two rows are rejected by the version one app`() {
+        val result = validatePlayback(listOf(
+            "LOG:1,1,1,2026-06-23 14:31:27", "EIS1:1,60,-1.0,2.0,3.0,4.0"
+        ))
+        assertFalse(result.complete)
+        assertTrue(result.reason, result.reason.orEmpty().contains("无法识别"))
+    }
+
+    @Test
     fun `summary is retained but does not count as a data point`() {
         val result = validatePlayback(eisSegment(95, (1..95).toList()) + summaryLine())
         assertTrue(result.reason, result.complete)
@@ -291,7 +300,7 @@ class CacheValidatorsTest {
                 "$patchId:2026-06-23 14:31:27 15.16 11505196.18"
         )
         assertTrue(result.reason, result.complete)
-        val summary = (result.groups.single() as V1GroupDto).summary
+        val summary = result.groups.single().summary
         assertEquals("15.16", summary.ca)
         assertEquals("11505196.18", summary.eis)
     }
@@ -324,7 +333,7 @@ class CacheValidatorsTest {
             eisSegment(1, listOf(1)) + "$upper:2026-06-23 14:31:27 1 2"
         )
         assertTrue(result.reason, result.complete)
-        val group = result.groups.single() as V1GroupDto
+        val group = result.groups.single()
         assertEquals(patchId, group.patchId)
         assertEquals("2026-06-23 14:31:27", group.measuredAt)
         assertEquals("旧格式摘要顺序是 CA、EIS", "1", group.summary.ca)

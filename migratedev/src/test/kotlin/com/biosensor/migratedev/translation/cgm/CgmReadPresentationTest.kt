@@ -53,7 +53,8 @@ class CgmReadPresentationTest {
         assertEquals(2, summary.segments)
         assertEquals("2026-06-23 14:31:27", summary.firstTime)
         assertEquals("2026-06-23 14:32:02", summary.lastTime)
-        assertFalse(summary.version2)
+        assertEquals("2.0", summary.lastSummaryEis)
+        assertEquals("1.0", summary.lastSummaryCa)
     }
 
     @Test

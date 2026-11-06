@@ -341,7 +341,7 @@ private fun CgmScreenPreview() {
                 ),
                 shortResult = null,
                 summary = CgmDataSummary(
-                    recordCount = 7, eis1Points = 1, caPoints = 2, segments = 2,
+                    recordCount = 7, eisPoints = 1, caPoints = 2, segments = 2,
                     firstTime = "2026-07-15 08:00:00", lastTime = "2026-07-15 08:01:00",
                     measurements = 1
                 ),

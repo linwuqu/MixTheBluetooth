@@ -22,7 +22,6 @@ sealed interface CgmRecord {
         val v3: String,
         val v4: String,
         override val text: String,
-        val channel: Int = 1,
     ) : CgmRecord
 
     data class Ca(val seq: Int, val value: String, override val text: String) : CgmRecord
