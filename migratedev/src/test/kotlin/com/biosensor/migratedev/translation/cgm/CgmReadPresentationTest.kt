@@ -9,14 +9,16 @@ class CgmReadPresentationTest {
     private val raw = listOf(
         CgmRecord.Marker(MarkerKind.START, "Start Playback"),
         CgmRecord.Log(1, 1, 1, "2026-06-23 14:31:27", "LOG:1,1,1,2026-06-23 14:31:27"),
-        CgmRecord.Eis(1, 60, "a", "b", "c", "d", "EIS:1,60,a,b,c,d"),
-        CgmRecord.Log(2, 2, 2, "2026-06-23 14:32:02", "LOG:2,2,2,2026-06-23 14:32:02"),
+        CgmRecord.Eis(1, 60, "a", "b", "c", "d", "EIS1:1,60,a,b,c,d", channel = 1),
+        CgmRecord.Log(2, 4, 1, "2026-06-23 14:31:37", "LOG:2,4,1,2026-06-23 14:31:37"),
+        CgmRecord.Eis(1, 60, "e", "f", "g", "h", "EIS2:1,60,e,f,g,h", channel = 2),
+        CgmRecord.Log(3, 2, 2, "2026-06-23 14:32:02", "LOG:3,2,2,2026-06-23 14:32:02"),
         CgmRecord.Ca(1, "10", "CA:1,10"),
         CgmRecord.Ca(2, "20", "CA:2,20"),
         CgmRecord.Summarize(
             "550e8400-e29b-41d4-a716-446655440000", "2026-06-23 14:31:27",
-            listOf("1.0", "2.0"),
-            "550e8400-e29b-41d4-a716-446655440000:2026-06-23 14:31:27 1.0 2.0"),
+            listOf("1.0", "2.0", "3.0"),
+            "550e8400-e29b-41d4-a716-446655440000:2026-06-23 14:31:27 1.0 2.0 3.0"),
         CgmRecord.Marker(MarkerKind.END, "Playback all done")
     )
 
@@ -47,13 +49,17 @@ class CgmReadPresentationTest {
         assertEquals(saved, stopped.report!!.storage)
         assertTrue(stopped.report!!.checks.last().passed)
         val summary = summarizeRecords(stopped.displayRecords)
-        assertEquals(8, summary.recordCount)
-        assertEquals(1, summary.eisPoints)
+        assertEquals(10, summary.recordCount)
+        assertEquals(1, summary.eis1Points)
+        assertEquals(1, summary.eis2Points)
+        assertEquals(2, summary.eisPoints)
         assertEquals(2, summary.caPoints)
-        assertEquals(2, summary.segments)
+        assertEquals(3, summary.segments)
         assertEquals("2026-06-23 14:31:27", summary.firstTime)
         assertEquals("2026-06-23 14:32:02", summary.lastTime)
-        assertFalse(summary.version2)
+        assertEquals("1.0", summary.lastSummaryEis1)
+        assertEquals("2.0", summary.lastSummaryEis2)
+        assertEquals("3.0", summary.lastSummaryCa)
     }
 
     @Test

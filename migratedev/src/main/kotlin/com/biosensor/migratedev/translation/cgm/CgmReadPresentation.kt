@@ -18,7 +18,6 @@ data class CgmDataSummary(
     val lastSummaryEis1: String? = null,
     val lastSummaryEis2: String? = null,
     val lastSummaryCa: String? = null,
-    val version2: Boolean = false,
 ) {
     val eisPoints: Int get() = eis1Points + eis2Points
 }
@@ -34,11 +33,6 @@ internal fun summarizeRecords(records: List<CgmRecord>): CgmDataSummary {
     val logs = records.filterIsInstance<CgmRecord.Log>()
     val times = logs.map { it.measuredAt }
     val summaries = records.filterIsInstance<CgmRecord.Summarize>()
-    val version2 = logs.any { it.type == 4 } ||
-        records.any {
-            it is CgmRecord.Eis && (it.channel == 2 || it.text.startsWith("EIS1:"))
-        } ||
-        summaries.any { it.values.size >= 3 }
     val lastSummary = summaries.lastOrNull()
     val values = lastSummary?.values.orEmpty()
     return CgmDataSummary(
@@ -51,9 +45,8 @@ internal fun summarizeRecords(records: List<CgmRecord>): CgmDataSummary {
         measurements = logs.count { it.type == 1 },
         summaries = summaries.size,
         lastSummaryAt = lastSummary?.measuredAt,
-        lastSummaryEis1 = if (version2) values.getOrNull(0) else values.getOrNull(1),
-        lastSummaryEis2 = if (version2) values.getOrNull(1) else null,
-        lastSummaryCa = if (version2) values.getOrNull(2) else values.getOrNull(0),
-        version2 = version2,
+        lastSummaryEis1 = values.getOrNull(0),
+        lastSummaryEis2 = values.getOrNull(1),
+        lastSummaryCa = values.getOrNull(2),
     )
 }

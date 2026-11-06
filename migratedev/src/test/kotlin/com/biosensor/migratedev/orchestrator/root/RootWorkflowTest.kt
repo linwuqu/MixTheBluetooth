@@ -157,13 +157,18 @@ class RootWorkflowTest {
                     add(
                         CgmRecord.Eis(
                             i, 60 + (i - 1) * 10, "a", "b", "c", "d",
-                            "EIS:$i,${60 + (i - 1) * 10},a,b,c,d"
+                            "EIS1:$i,${60 + (i - 1) * 10},a,b,c,d"
                         )
                     )
                 }
+                add(CgmRecord.Log(2, 4, 1, "2026-07-21 12:10:45", "LOG:2,4,1,2026-07-21 12:10:45"))
+                add(CgmRecord.Eis(
+                    1, 60, "e", "f", "g", "h", "EIS2:1,60,e,f,g,h", channel = 2))
+                add(CgmRecord.Log(3, 2, 1, "2026-07-21 12:10:45", "LOG:3,2,1,2026-07-21 12:10:45"))
+                add(CgmRecord.Ca(1, "10", "CA:1,10"))
                 add(CgmRecord.Summarize(
-                    PATCH_ID, "2026-07-21 12:10:45", listOf("1.0", "2.0"),
-                    "$PATCH_ID:2026-07-21 12:10:45 1.0 2.0"))
+                    PATCH_ID, "2026-07-21 12:10:45", listOf("1.0", "2.0", "3.0"),
+                    "$PATCH_ID:2026-07-21 12:10:45 1.0 2.0 3.0"))
                 add(CgmRecord.Marker(MarkerKind.END, "Playback all done"))
             }
             // 读流程:第一次读到一半断线(命令期消费者发现),重读(RetryRead)给完整缓存
@@ -366,7 +371,7 @@ class RootWorkflowTest {
             shortResults(effect)
     }
 
-    /** 完整单段缓存:EIS 段 95 点,收集校验必过 → 入库 → 收工。 */
+    /** 完整缓存:EIS1 95 点 + EIS2 + CA,收集校验必过 → 入库 → 收工。 */
     private fun FakeCgmPort.completeReadFlow() {
         val cache = buildList {
             add(CgmRecord.Marker(MarkerKind.START, "Start Playback"))
@@ -375,13 +380,18 @@ class RootWorkflowTest {
                 add(
                     CgmRecord.Eis(
                         i, 60 + (i - 1) * 10, "a", "b", "c", "d",
-                        "EIS:$i,${60 + (i - 1) * 10},a,b,c,d"
+                        "EIS1:$i,${60 + (i - 1) * 10},a,b,c,d"
                     )
                 )
             }
+            add(CgmRecord.Log(2, 4, 1, "2026-07-21 12:10:45", "LOG:2,4,1,2026-07-21 12:10:45"))
+            add(CgmRecord.Eis(
+                1, 60, "e", "f", "g", "h", "EIS2:1,60,e,f,g,h", channel = 2))
+            add(CgmRecord.Log(3, 2, 1, "2026-07-21 12:10:45", "LOG:3,2,1,2026-07-21 12:10:45"))
+            add(CgmRecord.Ca(1, "10", "CA:1,10"))
             add(CgmRecord.Summarize(
-                PATCH_ID, "2026-07-21 12:10:45", listOf("1.0", "2.0"),
-                "$PATCH_ID:2026-07-21 12:10:45 1.0 2.0"))
+                PATCH_ID, "2026-07-21 12:10:45", listOf("1.0", "2.0", "3.0"),
+                "$PATCH_ID:2026-07-21 12:10:45 1.0 2.0 3.0"))
             add(CgmRecord.Marker(MarkerKind.END, "Playback all done"))
         }
         readResults = { effect ->

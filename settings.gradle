@@ -1,3 +1,5 @@
-include ':app', ':basiclibrary', ':bluetoothlibrary', ':guide'
-include ':migratedev'
-include ':scannerlibrary', ':scanner-demo'
+// 生产组：EIS12 闭环只保留这条链路用到的模块
+include ':migratedev', ':bluetoothlibrary', ':scannerlibrary'
+
+// 开发组：旧 app、基础库、引导页、扫码 Demo 只参与开发构建
+include ':app', ':basiclibrary', ':guide', ':scanner-demo'

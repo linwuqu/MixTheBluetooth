@@ -63,33 +63,20 @@ fun LazyListScope.cgmDataBoardItems(
             Text("会话：${state.sessionId ?: "—"}", style = MaterialTheme.typography.bodySmall)
             Text("已接收 ${state.summary.recordCount} 条记录 · ${state.summary.segments} 段 · ${state.summary.measurements} 组")
             if (state.summary.recordCount > 0) {
-                Text(
-                    if (state.summary.version2) "格式：Version II（EIS1 / EIS2 / CA）"
-                    else "格式：Version I（EIS / CA）"
-                )
+                Text("格式：Version II（EIS1 / EIS2 / CA）")
             }
             Text(
-                if (state.summary.version2) {
-                    "数据点 ${state.progressPoints} · EIS1 ${state.summary.eis1Points} · " +
-                        "EIS2 ${state.summary.eis2Points} · CA ${state.summary.caPoints}"
-                } else {
-                    "数据点 ${state.progressPoints} · EIS ${state.summary.eisPoints} · " +
-                        "CA ${state.summary.caPoints}"
-                }
+                "数据点 ${state.progressPoints} · EIS1 ${state.summary.eis1Points} · " +
+                    "EIS2 ${state.summary.eis2Points} · CA ${state.summary.caPoints}"
             )
             Text("首段时间：${state.summary.firstTime ?: "—"}")
             Text("末段时间：${state.summary.lastTime ?: "—"}")
             Text("摘要 ${state.summary.summaries} 条 · 最近：${state.summary.lastSummaryAt ?: "—"}")
             if (state.summary.summaries > 0) {
                 Text(
-                    if (state.summary.version2) {
-                        "EIS1 ${state.summary.lastSummaryEis1 ?: "—"} · " +
-                            "EIS2 ${state.summary.lastSummaryEis2 ?: "—"} · " +
-                            "CA ${state.summary.lastSummaryCa ?: "—"}"
-                    } else {
-                        "EIS ${state.summary.lastSummaryEis1 ?: "—"} · " +
-                            "CA ${state.summary.lastSummaryCa ?: "—"}"
-                    },
+                    "EIS1 ${state.summary.lastSummaryEis1 ?: "—"} · " +
+                        "EIS2 ${state.summary.lastSummaryEis2 ?: "—"} · " +
+                        "CA ${state.summary.lastSummaryCa ?: "—"}",
                     style = MaterialTheme.typography.bodySmall
                 )
             }

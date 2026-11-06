@@ -49,10 +49,10 @@ class CgmParsePipelineTest {
     @Test
     fun `decoder strips null characters`() {
         val decoder = SessionTextDecoder()
-        val text = "EIS:1,60,-1.0,2.0,3.0,4.0" + Char(0) + "\n"
+        val text = "EIS1:1,60,-1.0,2.0,3.0,4.0" + Char(0) + "\n"
         val out = decoder.accept(text.toByteArray(Charsets.ISO_8859_1))
         assertTrue(out is SessionTextDecoder.Output.Text)
-        assertEquals("EIS:1,60,-1.0,2.0,3.0,4.0\n", (out as SessionTextDecoder.Output.Text).text)
+        assertEquals("EIS1:1,60,-1.0,2.0,3.0,4.0\n", (out as SessionTextDecoder.Output.Text).text)
     }
 
     // ── ② 切行:行被块切开 ──
@@ -60,15 +60,15 @@ class CgmParsePipelineTest {
     @Test
     fun `assembler joins a line split across blocks`() {
         val assembler = LineAssembler()
-        assertEquals(emptyList<String>(), assembler.accept("EIS:1,60,-1.0,"))
-        assertEquals(listOf("EIS:1,60,-1.0,2.0,3.0,4.0"), assembler.accept("2.0,3.0,4.0\n"))
+        assertEquals(emptyList<String>(), assembler.accept("EIS1:1,60,-1.0,"))
+        assertEquals(listOf("EIS1:1,60,-1.0,2.0,3.0,4.0"), assembler.accept("2.0,3.0,4.0\n"))
     }
 
     @Test
     fun `assembler trims CR and drops empty boundary lines`() {
         val assembler = LineAssembler()
-        val lines = assembler.accept("Start Playback\r\n\r\nEIS:1,60,-1.0,2.0,3.0,4.0\n")
-        assertEquals(listOf("Start Playback", "EIS:1,60,-1.0,2.0,3.0,4.0"), lines)
+        val lines = assembler.accept("Start Playback\r\n\r\nEIS1:1,60,-1.0,2.0,3.0,4.0\n")
+        assertEquals(listOf("Start Playback", "EIS1:1,60,-1.0,2.0,3.0,4.0"), lines)
     }
 
     @Test
@@ -94,7 +94,11 @@ class CgmParsePipelineTest {
         )
         assertEquals(
             CgmRecord.Eis(2, 70, "-809339.11", "-329705.55", "873919.65", "-157.84",
-                "EIS:2,70,-809339.11,-329705.55,873919.65,-157.84"),
+                "EIS2:2,70,-809339.11,-329705.55,873919.65,-157.84", channel = 2),
+            parser.parse("EIS2:2,70,-809339.11,-329705.55,873919.65,-157.84")
+        )
+        assertEquals(
+            CgmRecord.Invalid("EIS:2,70,-809339.11,-329705.55,873919.65,-157.84"),
             parser.parse("EIS:2,70,-809339.11,-329705.55,873919.65,-157.84")
         )
         assertEquals(
@@ -128,8 +132,8 @@ class CgmParsePipelineTest {
         val pipeline = SequentialCgmParsePipeline()
         val bytes = buildString {
             append("Start Playback\n")
-            append("EIS:1,60,-709.59,-2502325.89,2502325.99,-90.02\n")
-            append("EIS:2,70,-833716.79,-396757.05,923309.18,-154.55\n")
+            append("EIS1:1,60,-709.59,-2502325.89,2502325.99,-90.02\n")
+            append("EIS2:2,70,-833716.79,-396757.05,923309.18,-154.55\n")
             append("Playback all done\n")
         }.toByteArray(Charsets.ISO_8859_1)
 
@@ -146,7 +150,7 @@ class CgmParsePipelineTest {
     }
 
     @Test
-    fun `pipeline parses real sample file in GBK`() = runBlocking {
+    fun `pipeline marks version one sample rows as invalid in GBK`() = runBlocking {
         val sample = File("../docs/02-支持信息/数据样例/2026-07-15CGM_Cache_data.txt")
         assertTrue("样本文件应存在: ${sample.absolutePath}", sample.exists())
 
@@ -165,9 +169,9 @@ class CgmParsePipelineTest {
         val markers = records.filterIsInstance<CgmRecord.Marker>()
         assertTrue("应含 START 与 END marker", markers.any { it.kind == MarkerKind.START })
         assertTrue("应含 END marker", markers.any { it.kind == MarkerKind.END })
-        assertTrue("应含 EIS 记录", records.any { it is CgmRecord.Eis })
+        assertTrue("旧格式 EIS 行应标为无法识别", records.any { it is CgmRecord.Invalid })
+        assertTrue("旧格式没有 EIS1/EIS2 记录", records.none { it is CgmRecord.Eis })
         assertTrue("应含 CA 记录", records.any { it is CgmRecord.Ca })
-        assertTrue("应含 Summarize", records.any { it is CgmRecord.Summarize })
     }
 
     private fun String.encodeGbk(): ByteArray = toByteArray(Charset.forName("GBK"))

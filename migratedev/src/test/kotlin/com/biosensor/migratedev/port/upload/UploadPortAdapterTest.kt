@@ -21,6 +21,8 @@ import java.time.Clock
 import java.time.Instant
 import java.time.ZoneOffset
 import java.util.concurrent.ConcurrentLinkedQueue
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import okhttp3.MultipartBody
@@ -42,8 +44,15 @@ class UploadPortAdapterTest {
     private val now = 1_700_000_000_000L
     private val clock = Clock.fixed(Instant.ofEpochMilli(now), ZoneOffset.UTC)
 
-    /** 含一个多字节字符:identify 里的长度必须是字节数,不是字符数。 */
-    private val cacheText = "2026-07-15 12:00:00 5.5 正常\n"
+    private val cacheText = listOf(
+        "LOG:1,1,1,2026-07-21 12:00:00",
+        "EIS1:1,60,1.0,2.0,3.0,4.0",
+        "LOG:2,4,1,2026-07-21 12:00:10",
+        "EIS2:1,60,5.0,6.0,7.0,8.0",
+        "LOG:3,2,2,2026-07-21 12:00:20",
+        "CA:1,10.0", "CA:2,11.0",
+        "$PATCH_ID:2026-07-21 12:00:00 100.0 200.0 10.5",
+    ).joinToString("\n", postfix = "\n")
 
     private val kv = InMemoryKvStore()
     private val gson = Gson()
@@ -69,7 +78,8 @@ class UploadPortAdapterTest {
     }
 
     private fun adapter(http: FakeHttpRemote) = UploadPortAdapter(
-        kv = kv, files = files, http = http, clock = clock, gson = gson, pollIntervalMillis = 0
+        kv = kv, files = files, http = http, clock = clock, gson = gson,
+        pollIntervalMillis = 0, rawUploadScope = CoroutineScope(Dispatchers.Unconfined),
     )
 
     private suspend fun upload(api: FakeUploadApi, http: FakeHttpRemote = FakeHttpRemote(api)) =
@@ -84,34 +94,63 @@ class UploadPortAdapterTest {
     // ── 推文件 ──
 
     @Test
-    fun `upload posts the cache file with token and identify`() = runTest {
+    fun `upload posts parsed json then the raw cache file`() = runTest {
         val api = FakeUploadApi()
 
         val result = upload(api)
 
         assertEquals(UploadEvent.DatasetAccepted(JOB_ID, DATASET_ID), result)
-        assertEquals("token-1", api.token)
-        assertEquals("0", api.parentId)
-        assertEquals(fileName, api.fileName)
+        assertEquals("token-1", api.jsonToken)
+        val payload = api.payload!!
+        assertEquals(fileName, payload.source)
+        assertEquals(directory, payload.directory)
+        assertEquals(2, payload.formatVersion)
+        val group = payload.groups.single()
+        assertEquals(PATCH_ID, group.patchId)
+        assertEquals("2026-07-21 12:00:00", group.measuredAt)
+        assertEquals(1, group.eis1.points.size)
+        assertEquals(1, group.eis2.points.size)
+        assertEquals(2, group.ca.points.size)
+        assertEquals("100.0", group.summary.eis1)
+        assertEquals("200.0", group.summary.eis2)
+        assertEquals("10.5", group.summary.ca)
+
+        assertEquals("token-1", api.rawToken)
+        assertEquals("0", api.rawParentId)
+        assertEquals(fileName, api.rawFileName)
         // identify = 文件名_字节数_时间戳
         assertEquals(
-            "${fileName}_${cacheText.toByteArray(Charsets.UTF_8).size}_$now", api.identify
+            "${fileName}_${cacheText.toByteArray(Charsets.UTF_8).size}_$now", api.rawIdentify
         )
-        assertEquals(cacheText.toByteArray(Charsets.UTF_8).size.toString(), api.fileSize)
-        assertEquals(cacheText, api.fileText)
+        assertEquals(cacheText.toByteArray(Charsets.UTF_8).size.toString(), api.rawFileSize)
+        assertEquals(cacheText, api.rawFileText)
     }
 
     @Test
     fun `the latest day file in the directory is uploaded`() = runTest {
-        writeCacheFile("2026-07-20 08:00:00 1.0 正常\n", "2026-07-20.txt")
+        writeCacheFile(cacheText, "2026-07-20.txt")
         writeCacheFile(cacheText, "2026-07-22.txt")
         val api = FakeUploadApi()
 
         val result = upload(api)
 
         assertEquals(UploadEvent.DatasetAccepted(JOB_ID, DATASET_ID), result)
-        assertEquals("2026-07-22.txt", api.fileName)
-        assertEquals(cacheText, api.fileText)
+        assertEquals("2026-07-22.txt", api.payload?.source)
+        assertEquals("2026-07-22.txt", api.rawFileName)
+    }
+
+    @Test
+    fun `an unparseable cache file is rejected before any request`() = runTest {
+        writeCacheFile("not a cgm record\n")
+        val api = FakeUploadApi()
+
+        val result = upload(api)
+
+        assertTrue(result is UploadEvent.DatasetRejected)
+        assertTrue(
+            (result as UploadEvent.DatasetRejected).reason.startsWith("本地缓存解析失败")
+        )
+        assertNull("不该发出任何请求", api.jsonToken)
     }
 
     @Test
@@ -122,7 +161,7 @@ class UploadPortAdapterTest {
         val result = upload(api)
 
         assertEquals(UploadEvent.FileMissing, result)
-        assertNull("不该发出任何请求", api.token)
+        assertNull("不该发出任何请求", api.jsonToken)
     }
 
     @Test
@@ -133,7 +172,7 @@ class UploadPortAdapterTest {
         val result = upload(api)
 
         assertEquals(UploadEvent.TransferFailed("登录状态已失效,请重新登录"), result)
-        assertNull(api.token)
+        assertNull(api.jsonToken)
     }
 
     @Test
@@ -217,7 +256,7 @@ class UploadPortAdapterTest {
         }
 
         assertEquals(UploadEvent.JobSucceeded(RESULT_ID), poll(api))
-        assertEquals("token-1", api.token)
+        assertEquals("token-1", api.jsonToken)
     }
 
     @Test
@@ -349,12 +388,15 @@ class UploadPortAdapterTest {
     }
 
     private class FakeUploadApi : UploadApi {
-        var token: String? = null
-        var identify: String? = null
-        var parentId: String? = null
-        var fileSize: String? = null
-        var fileName: String? = null
-        var fileText: String? = null
+        var jsonToken: String? = null
+        var payload: DatasetJsonDto? = null
+
+        var rawToken: String? = null
+        var rawIdentify: String? = null
+        var rawParentId: String? = null
+        var rawFileSize: String? = null
+        var rawFileName: String? = null
+        var rawFileText: String? = null
 
         var uploadResponse: ServerResponse<DatasetUploadDto> = ServerResponse(
             0, true, null,
@@ -363,31 +405,41 @@ class UploadPortAdapterTest {
                 rowCount = 2, unitCount = 1, jobId = JOB_ID, jobStatus = "QUEUED"
             )
         )
+        var rawResponse: ServerResponse<RawUploadDto> =
+            ServerResponse(0, true, null, RawUploadDto(fileId = 1, status = "OK"))
         var jobResponse: ServerResponse<JobDto> = ServerResponse(
             0, true, null, JobDto(jobId = JOB_ID, status = "SUCCESS", resultId = RESULT_ID)
         )
         var infoResponse: ServerResponse<ResultInfoDto> = ServerResponse(0, true, null, INFO_DTO)
         var curveResponse: ServerResponse<CurveDto> = ServerResponse(0, true, null, CURVE_DTO)
 
-        override suspend fun upload(
+        override suspend fun uploadJson(
+            token: String, payload: DatasetJsonDto
+        ): ServerResponse<DatasetUploadDto> {
+            this.jsonToken = token
+            this.payload = payload
+            return uploadResponse
+        }
+
+        override suspend fun uploadRaw(
             token: String,
             identify: RequestBody,
             parentId: RequestBody,
             fileSize: RequestBody,
             file: MultipartBody.Part,
-        ): ServerResponse<DatasetUploadDto> {
-            this.token = token
-            this.identify = identify.text()
-            this.parentId = parentId.text()
-            this.fileSize = fileSize.text()
-            this.fileName = file.headers?.get("Content-Disposition")
+        ): ServerResponse<RawUploadDto> {
+            this.rawToken = token
+            this.rawIdentify = identify.text()
+            this.rawParentId = parentId.text()
+            this.rawFileSize = fileSize.text()
+            this.rawFileName = file.headers?.get("Content-Disposition")
                 ?.substringAfter("filename=\"")?.substringBefore('"')
-            this.fileText = Buffer().also { file.body.writeTo(it) }.readUtf8()
-            return uploadResponse
+            this.rawFileText = Buffer().also { file.body.writeTo(it) }.readUtf8()
+            return rawResponse
         }
 
         override suspend fun job(token: String, jobId: Long): ServerResponse<JobDto> {
-            this.token = token
+            this.jsonToken = token
             return jobResponse
         }
 
@@ -427,6 +479,7 @@ class UploadPortAdapterTest {
         const val JOB_ID = 42L
         const val DATASET_ID = 7L
         const val RESULT_ID = 99L
+        const val PATCH_ID = "550e8400-e29b-41d4-a716-446655440000"
 
         val INFO_DTO = ResultInfoDto(min = 3.0, max = 9.0, mean = 6.0, std = 1.0)
         val CURVE_DTO = CurveDto(

@@ -9,17 +9,22 @@ class CgmReadDecisionTest {
     private val session = CgmSession(id = "s1", deviceId = "AA:01")
     private val patchId = "550e8400-e29b-41d4-a716-446655440000"
 
-    /** 完整单段缓存:EIS 段 95 点 + LOG 声明 + UUID 摘要 + START/END 边界。 */
+    /** 完整缓存:EIS1 95 点 + EIS2 + CA + UUID 三值摘要 + START/END 边界。 */
     private val fullCache = buildList {
         add(CgmRecord.Marker(MarkerKind.START, "Start Playback"))
         add(CgmRecord.Log(1, 1, 95, "2026-07-21 12:10:45", "LOG:1,1,95,2026-07-21 12:10:45"))
         for (i in 1..95) {
             add(CgmRecord.Eis(
-                i, 60 + (i - 1) * 10, "a", "b", "c", "d", "EIS:$i,${60 + (i - 1) * 10},a,b,c,d"))
+                i, 60 + (i - 1) * 10, "a", "b", "c", "d", "EIS1:$i,${60 + (i - 1) * 10},a,b,c,d"))
         }
+        add(CgmRecord.Log(2, 4, 1, "2026-07-21 12:10:45", "LOG:2,4,1,2026-07-21 12:10:45"))
+        add(CgmRecord.Eis(
+            1, 60, "e", "f", "g", "h", "EIS2:1,60,e,f,g,h", channel = 2))
+        add(CgmRecord.Log(3, 2, 1, "2026-07-21 12:10:45", "LOG:3,2,1,2026-07-21 12:10:45"))
+        add(CgmRecord.Ca(1, "10", "CA:1,10"))
         add(CgmRecord.Summarize(
-            patchId, "2026-07-21 12:10:45", listOf("1.0", "2.0"),
-            "$patchId:2026-07-21 12:10:45 1.0 2.0"))
+            patchId, "2026-07-21 12:10:45", listOf("1.0", "2.0", "3.0"),
+            "$patchId:2026-07-21 12:10:45 1.0 2.0 3.0"))
         add(CgmRecord.Marker(MarkerKind.END, "Playback all done"))
     }
 
@@ -93,7 +98,7 @@ class CgmReadDecisionTest {
     @Test
     fun `command accepted from failed retry restarts accumulation`() {
         val accumulated = listOf(
-            CgmRecord.Eis(1, 60, "a", "b", "c", "d", "EIS:1,60,a,b,c,d")
+            CgmRecord.Eis(1, 60, "a", "b", "c", "d", "EIS1:1,60,a,b,c,d")
         )
         val result = reduce(
             CgmReadState(
@@ -111,7 +116,7 @@ class CgmReadDecisionTest {
 
     @Test
     fun `records without conclusion accumulate silently`() {
-        val eis = CgmRecord.Eis(1, 60, "a", "b", "c", "d", "EIS:1,60,a,b,c,d")
+        val eis = CgmRecord.Eis(1, 60, "a", "b", "c", "d", "EIS1:1,60,a,b,c,d")
         val result = reduce(
             receiving(),
             CgmReadEvent.RecordsProduced(session.id, listOf(eis))
@@ -145,8 +150,8 @@ class CgmReadDecisionTest {
         val incomplete = listOf(
             CgmRecord.Marker(MarkerKind.START, "Start Playback"),
             CgmRecord.Log(1, 1, 95, "2026-07-21 12:10:45", "LOG:1,1,95,2026-07-21 12:10:45"),
-            CgmRecord.Eis(1, 60, "a", "b", "c", "d", "EIS:1,60,a,b,c,d"),
-            CgmRecord.Eis(2, 70, "a", "b", "c", "d", "EIS:2,70,a,b,c,d"),
+            CgmRecord.Eis(1, 60, "a", "b", "c", "d", "EIS1:1,60,a,b,c,d"),
+            CgmRecord.Eis(2, 70, "a", "b", "c", "d", "EIS1:2,70,a,b,c,d"),
             CgmRecord.Marker(MarkerKind.END, "Playback all done")
         )
         val conclusion = conclusionOf(incomplete)
@@ -260,7 +265,7 @@ class CgmReadDecisionTest {
     @Test
     fun `disconnect moves to reconnecting keeping accumulated records`() {
         val accumulated = listOf(
-            CgmRecord.Eis(1, 60, "a", "b", "c", "d", "EIS:1,60,a,b,c,d")
+            CgmRecord.Eis(1, 60, "a", "b", "c", "d", "EIS1:1,60,a,b,c,d")
         )
         val result = reduce(
             receiving(accumulated),
@@ -278,7 +283,7 @@ class CgmReadDecisionTest {
     @Test
     fun `reconnected resumes reading with retry read from scratch`() {
         val accumulated = listOf(
-            CgmRecord.Eis(1, 60, "a", "b", "c", "d", "EIS:1,60,a,b,c,d")
+            CgmRecord.Eis(1, 60, "a", "b", "c", "d", "EIS1:1,60,a,b,c,d")
         )
         val result = reduce(
             CgmReadState(
@@ -295,7 +300,7 @@ class CgmReadDecisionTest {
     @Test
     fun `reconnect failed closes loop with stop runtime`() {
         val accumulated = listOf(
-            CgmRecord.Eis(1, 60, "a", "b", "c", "d", "EIS:1,60,a,b,c,d")
+            CgmRecord.Eis(1, 60, "a", "b", "c", "d", "EIS1:1,60,a,b,c,d")
         )
         val result = reduce(
             CgmReadState(
@@ -344,7 +349,7 @@ class CgmReadDecisionTest {
     @Test
     fun `stop current moves to stopped keeping snapshot`() {
         val accumulated = listOf(
-            CgmRecord.Eis(1, 60, "a", "b", "c", "d", "EIS:1,60,a,b,c,d")
+            CgmRecord.Eis(1, 60, "a", "b", "c", "d", "EIS1:1,60,a,b,c,d")
         )
         val result = reduce(
             receiving(accumulated),

@@ -2,7 +2,8 @@ package com.biosensor.migratedev.decisioncore.cgm
 
 object CgmRecordParser {
 
-    private val EIS_PATTERN = Regex("""EIS(?:(\d+))?:(\d+),(\d+),([^,]+),([^,]+),([^,]+),([^,]+)""")
+    private val EIS_PATTERN = Regex("""EIS([12]):(\d+),(\d+),([^,]+),([^,]+),([^,]+),([^,]+)""")
+    private val EIS_PREFIX = Regex("""^EIS\d*:""")
     private val CA_PATTERN = Regex("""CA:(\d+),([^,]+)""")
     private val LOG_PATTERN = Regex("""LOG:(\d+),(\d+),(\d+),(.*)""")
     private val SUMMARY_PATTERN = Regex(
@@ -19,7 +20,9 @@ object CgmRecordParser {
         else -> when {
             line.startsWith("LOG:") -> parseLog(line) ?: CgmRecord.Invalid(line)
             SUMMARY_PREFIX.containsMatchIn(line) -> parseSummary(line) ?: CgmRecord.Invalid(line)
-            else -> parsePoint(line)
+            EIS_PREFIX.containsMatchIn(line) || line.startsWith("CA:") ->
+                parsePoint(line) ?: CgmRecord.Invalid(line)
+            else -> null
         }
     }
 
@@ -34,7 +37,7 @@ object CgmRecordParser {
                 v3 = eis.groupValues[6],
                 v4 = eis.groupValues[7],
                 text = line,
-                channel = eis.groupValues[1].toIntOrNull() ?: 1,
+                channel = eis.groupValues[1].toIntOrNull() ?: return null,
             )
         }
         val ca = CA_PATTERN.matchEntire(line) ?: return null

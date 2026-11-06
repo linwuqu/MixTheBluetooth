@@ -51,7 +51,8 @@ class AppGraph(application: Application) {
     private val authPort: AuthPort = AuthPortAdapter(kv, http, clock)
     private val connectionPort: ConnectionPort = ConnectionPortAdapter(sql, ble)
     private val cgmPort: CgmPort = CgmPortAdapter(ble, files)
-    private val uploadPort: UploadPort = UploadPortAdapter(kv, files, http, clock)
+    private val uploadPort: UploadPort =
+        UploadPortAdapter(kv, files, http, clock, rawUploadScope = applicationScope)
     private val patchPort: PatchPort = PatchPortAdapter(sql)
 
     val rootWorkflow =

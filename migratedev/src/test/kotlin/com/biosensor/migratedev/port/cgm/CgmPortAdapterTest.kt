@@ -80,7 +80,7 @@ class CgmPortAdapterTest {
         )
     }
 
-    private val eisText = "EIS:1,60,a,b,c,d"
+    private val eisText = "EIS1:1,60,a,b,c,d"
 
     // ── 读契约:StartRead / RetryRead ──
 
@@ -457,7 +457,7 @@ class CgmPortAdapterTest {
             sessionId = session.id,
             path = dayPath,
             result = CgmFileAppendResult(
-                dayPath, 1, 0, 1, 0, 1,
+                dayPath, 3, 0, 3, 0, 3,
                 addedSummaries = 1, duplicateSummaries = 0,
                 addedGroups = 1, duplicateGroups = 0, groupCount = 1,
             ),
@@ -469,7 +469,9 @@ class CgmPortAdapterTest {
         assertEquals(true, files.append)
         assertEquals(
             "LOG:1,1,1,2026-07-21 12:10:45\n$eisText\n" +
-                "$PATCH_ID:2026-07-21 12:10:45 1.0 2.0\n",
+                "LOG:1,4,1,2026-07-21 12:10:45\nEIS2:1,60,e,f,g,h\n" +
+                "LOG:1,2,1,2026-07-21 12:10:45\nCA:1,10\n" +
+                "$PATCH_ID:2026-07-21 12:10:45 1.0 2.0 3.0\n",
             files.written.clone().readUtf8()
         )
     }
@@ -492,16 +494,16 @@ class CgmPortAdapterTest {
         val saved = (events.single() as CgmReadEvent.FileWritten).result!!
         assertEquals(1, saved.addedGroups)
         assertEquals(1, saved.duplicateGroups)
-        assertEquals(1, saved.addedSegments)
-        assertEquals(1, saved.duplicateSegments)
-        assertEquals(1, saved.addedPoints)
-        assertEquals(1, saved.duplicatePoints)
-        assertEquals(2, saved.totalPoints)
+        assertEquals(3, saved.addedSegments)
+        assertEquals(3, saved.duplicateSegments)
+        assertEquals(3, saved.addedPoints)
+        assertEquals(3, saved.duplicatePoints)
+        assertEquals(6, saved.totalPoints)
         assertEquals(2, saved.groupCount)
         assertEquals(2, files.writes)
         val text = files.written.clone().readUtf8()
-        assertEquals(2, text.lineSequence().count { it.startsWith("LOG:") })
-        assertEquals(2, text.lineSequence().count { it.startsWith("EIS:") })
+        assertEquals(6, text.lineSequence().count { it.startsWith("LOG:") })
+        assertEquals(2, text.lineSequence().count { it.startsWith("EIS1:") })
         assertFalse(text.contains("Playback"))
     }
 
@@ -515,7 +517,7 @@ class CgmPortAdapterTest {
         assertEquals(0, saved.addedGroups)
         assertEquals(1, saved.duplicateGroups)
         assertEquals(0, saved.addedPoints)
-        assertEquals(1, saved.duplicatePoints)
+        assertEquals(3, saved.duplicatePoints)
         assertEquals(1, saved.groupCount)
         assertEquals(1, files.writes)
         assertEquals(original, files.written.clone().readUtf8())
@@ -532,8 +534,8 @@ class CgmPortAdapterTest {
         val events = writeRecords(segment(time = "2026-07-21 12:20:45"))
         val saved = (events.single() as CgmReadEvent.FileWritten).result!!
         assertEquals(1, saved.addedGroups)
-        assertEquals(1, saved.addedPoints)
-        assertEquals(2, files.written.clone().readUtf8().lineSequence().count { it.startsWith("EIS:") })
+        assertEquals(3, saved.addedPoints)
+        assertEquals(2, files.written.clone().readUtf8().lineSequence().count { it.startsWith("EIS1:") })
     }
 
     @Test
@@ -560,8 +562,7 @@ class CgmPortAdapterTest {
     @Test
     fun `a tail half group is dropped before appending`() = runTest {
         seed(
-            "LOG:1,1,1,2026-07-21 11:00:00\n$eisText\n" +
-                "$PATCH_ID:2026-07-21 11:00:00 1.0 2.0\n" +
+            storedText(segment(number = 1, time = "2026-07-21 11:00:00")) +
                 "LOG:2,1,95,2026-07-21 12:10:45\n$eisText\n"      // 断电残行：只有 1 点，无摘要
         )
         val events = writeRecords(segment(number = 3, time = "2026-07-21 13:00:00"))
@@ -571,7 +572,7 @@ class CgmPortAdapterTest {
         assertEquals(2, saved.groupCount)
         val text = files.written.clone().readUtf8()
         assertFalse(text.contains("LOG:2"))
-        assertEquals(2, text.lineSequence().count { it.startsWith("LOG:") })
+        assertEquals(6, text.lineSequence().count { it.startsWith("LOG:") })
         assertEquals("2026-07-21 13:00:00", text.lineSequence().last { it.startsWith("LOG:") }
             .substringAfterLast(','))
     }
@@ -580,8 +581,7 @@ class CgmPortAdapterTest {
     fun `an incomplete group in the middle stops the write`() = runTest {
         seed(
             "LOG:1,1,95,2026-07-21 11:00:00\n$eisText\n" +      // 中间组：声明 95 点只有 1 点
-                "LOG:2,1,1,2026-07-21 12:10:45\n$eisText\n" +
-                "$PATCH_ID:2026-07-21 12:10:45 1.0 2.0\n"
+                storedText(segment(number = 2, time = "2026-07-21 12:10:45"))
         )
         val original = files.written.clone().readUtf8()
         val events = writeRecords(segment(number = 3, time = "2026-07-21 13:00:00"))
@@ -660,7 +660,7 @@ class CgmPortAdapterTest {
 
         assertEquals(2, event.result!!.addedGroups)
         assertEquals(2, event.result!!.groupCount)
-        assertEquals(2, event.result!!.addedPoints)
+        assertEquals(6, event.result!!.addedPoints)
         assertEquals(
             listOf(
                 CgmPatchDataPoint(PATCH_ID, measuredAtMillis("2026-07-21 12:10:45")),
@@ -669,7 +669,7 @@ class CgmPortAdapterTest {
             event.dataPoints,
         )
         val text = files.written.clone().readUtf8()
-        assertEquals(2, text.lineSequence().count { it.startsWith("LOG:") })
+        assertEquals(6, text.lineSequence().count { it.startsWith("LOG:") })
         assertEquals(2, text.lineSequence().count { it.startsWith("$otherPatch:") || it.startsWith("$PATCH_ID:") })
     }
 
@@ -714,9 +714,18 @@ class CgmPortAdapterTest {
     private fun group(number: Int, patchId: String, time: String): List<CgmRecord> =
         listOf(
             CgmRecord.Log(number, 1, 1, time, "LOG:$number,1,1,$time"),
-            CgmRecord.Eis(1, 60, "a", "b", "c", "d", eisText),
-            CgmRecord.Summarize(patchId, time, listOf("1.0", "2.0"), "$patchId:$time 1.0 2.0"),
+            CgmRecord.Eis(1, 60, "a", "b", "c", "d", eisText, channel = 1),
+            CgmRecord.Log(number, 4, 1, time, "LOG:$number,4,1,$time"),
+            CgmRecord.Eis(1, 60, "e", "f", "g", "h", "EIS2:1,60,e,f,g,h", channel = 2),
+            CgmRecord.Log(number, 2, 1, time, "LOG:$number,2,1,$time"),
+            CgmRecord.Ca(1, "10", "CA:1,10"),
+            CgmRecord.Summarize(
+                patchId, time, listOf("1.0", "2.0", "3.0"), "$patchId:$time 1.0 2.0 3.0"
+            ),
         )
+
+    private fun storedText(records: List<CgmRecord>): String =
+        groupsOf(records).flatMap { it.lines }.joinToString("\n", postfix = "\n")
 
     // ── 会话结束信号 ──
 

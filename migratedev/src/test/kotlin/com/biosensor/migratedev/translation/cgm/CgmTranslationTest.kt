@@ -68,17 +68,21 @@ class CgmTranslationTest {
         override fun observeConnectionState(): Flow<BluetoothConnectionState> = connection
     }
 
-    /** 完整单段缓存:EIS 段 95 点 + UUID 摘要,收集校验必过。 */
+    /** 完整缓存:EIS1 95 点 + EIS2 + CA + 三值摘要,收集校验必过。 */
     private fun fullCache(): List<CgmRecord> = buildList {
         add(CgmRecord.Marker(MarkerKind.START, "Start Playback"))
         add(CgmRecord.Log(1, 1, 95, "2026-07-21 12:10:45", "LOG:1,1,95,2026-07-21 12:10:45"))
         for (i in 1..95) {
             add(CgmRecord.Eis(i, 60 + (i - 1) * 10, "a", "b", "c", "d",
-                "EIS:$i,${60 + (i - 1) * 10},a,b,c,d"))
+                "EIS1:$i,${60 + (i - 1) * 10},a,b,c,d"))
         }
+        add(CgmRecord.Log(2, 4, 1, "2026-07-21 12:10:45", "LOG:2,4,1,2026-07-21 12:10:45"))
+        add(CgmRecord.Eis(1, 60, "e", "f", "g", "h", "EIS2:1,60,e,f,g,h", channel = 2))
+        add(CgmRecord.Log(3, 2, 1, "2026-07-21 12:10:45", "LOG:3,2,1,2026-07-21 12:10:45"))
+        add(CgmRecord.Ca(1, "10", "CA:1,10"))
         add(CgmRecord.Summarize(
-            patchId, "2026-07-21 12:10:45", listOf("1.0", "2.0"),
-            "$patchId:2026-07-21 12:10:45 1.0 2.0"))
+            patchId, "2026-07-21 12:10:45", listOf("1.0", "2.0", "3.0"),
+            "$patchId:2026-07-21 12:10:45 1.0 2.0 3.0"))
         add(CgmRecord.Marker(MarkerKind.END, "Playback all done"))
     }
 
@@ -86,7 +90,7 @@ class CgmTranslationTest {
     private fun incompleteCache(): List<CgmRecord> = listOf(
         CgmRecord.Marker(MarkerKind.START, "Start Playback"),
         CgmRecord.Log(1, 1, 95, "2026-07-21 12:10:45", "LOG:1,1,95,2026-07-21 12:10:45"),
-        CgmRecord.Eis(1, 60, "a", "b", "c", "d", "EIS:1,60,a,b,c,d"),
+        CgmRecord.Eis(1, 60, "a", "b", "c", "d", "EIS1:1,60,a,b,c,d"),
         CgmRecord.Marker(MarkerKind.END, "Playback all done")
     )
 
@@ -180,7 +184,7 @@ class CgmTranslationTest {
                 outputs
             )
             assertEquals(CgmReadPhase.STOPPED, translation.uiState.value.readPhase)
-            assertEquals(95, translation.uiState.value.progressPoints)
+            assertEquals(97, translation.uiState.value.progressPoints)
             assertTrue(translation.uiState.value.dataLines.isNotEmpty())
             assertEquals(fullCache().size, translation.uiState.value.dataLines.size)
             assertEquals("Start Playback", translation.uiState.value.dataLines.first())

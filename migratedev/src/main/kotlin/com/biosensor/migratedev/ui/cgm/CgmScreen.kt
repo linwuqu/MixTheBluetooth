@@ -329,26 +329,29 @@ private fun CgmScreenPreview() {
             state = CgmUiState(
                 readPhase = CgmReadPhase.STOPPED,
                 readMessage = "读取完成",
-                progressPoints = 3,
-                roundCount = 2,
+                progressPoints = 4,
+                roundCount = 3,
                 dataLines = listOf(
                     "Start Playback",
                     "LOG:1,1,1,2026-07-15 08:00:00",
-                    "EIS:1,60,1,2,3,4",
-                    "LOG:2,2,2,2026-07-15 08:01:00",
+                    "EIS1:1,60,1,2,3,4",
+                    "LOG:2,4,1,2026-07-15 08:00:10",
+                    "EIS2:1,60,5,6,7,8",
+                    "LOG:3,2,2,2026-07-15 08:00:20",
                     "CA:1,100", "CA:2,101",
                     "Playback all done"
                 ),
                 shortResult = null,
                 summary = CgmDataSummary(
-                    recordCount = 7, eis1Points = 1, caPoints = 2, segments = 2,
-                    firstTime = "2026-07-15 08:00:00", lastTime = "2026-07-15 08:01:00",
+                    recordCount = 9, eis1Points = 1, eis2Points = 1, caPoints = 2, segments = 3,
+                    firstTime = "2026-07-15 08:00:00", lastTime = "2026-07-15 08:00:20",
                     measurements = 1
                 ),
                 validationChecks = listOf(
                     ValidationCheck("回放边界", true, "START 和 END 齐全"),
-                    ValidationCheck("LOG:1 EIS / 点数", true, "声明 1 点，实际 1 点"),
-                    ValidationCheck("LOG:2 CA / seq", true, "seq 从 1 连续到 2")
+                    ValidationCheck("LOG:1 EIS1 / 点数", true, "声明 1 点，实际 1 点"),
+                    ValidationCheck("LOG:2 EIS2 / 点数", true, "声明 1 点，实际 1 点"),
+                    ValidationCheck("LOG:3 CA / seq", true, "seq 从 1 连续到 2")
                 ),
                 storageResult = CgmFileAppendResult(
                     "cgm/user-1/AA_01/2026-07-15.txt", 3, 2, 2, 2, 4,

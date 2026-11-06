@@ -2,7 +2,7 @@ package com.biosensor.migratedev.port.cgm
 
 import com.biosensor.migratedev.decisioncore.cgm.CacheValidators
 import com.biosensor.migratedev.decisioncore.cgm.CgmRecord
-import com.biosensor.migratedev.decisioncore.cgm.V2GroupDto
+import com.biosensor.migratedev.decisioncore.cgm.GroupDto
 import com.biosensor.migratedev.orchestrator.cgm.SequentialCgmParsePipeline
 import com.biosensor.migratedev.translation.cgm.summarizeRecords
 import kotlinx.coroutines.runBlocking
@@ -57,7 +57,7 @@ class NewFirmwareFormatTest {
     fun `complete new group passes`() = runBlocking {
         val result = CacheValidators.validate(parse(newGroup))
         assertTrue(result.reason, result.complete)
-        val group = result.groups.single() as V2GroupDto
+        val group = result.groups.single() as GroupDto
         assertEquals("17061.23", group.summary.eis1)
         assertEquals("42949672.95", group.summary.eis2)
         assertEquals("6.405", group.summary.ca)
@@ -196,7 +196,6 @@ class NewFirmwareFormatTest {
         assertEquals("6.405", summary.lastSummaryCa)
         assertEquals("2026-10-23 09:24:40", summary.firstTime)
         assertEquals("2026-10-23 09:26:00", summary.lastTime)
-        assertTrue(summary.version2)
     }
 
     /** 回放边界由调用方补，校验器只关心 START..END 内的内容。 */

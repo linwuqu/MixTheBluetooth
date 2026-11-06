@@ -1,5 +1,9 @@
 package com.biosensor.migratedev.port.upload
 
+import com.biosensor.migratedev.decisioncore.cgm.CGM_FORMAT_VERSION
+import com.biosensor.migratedev.decisioncore.cgm.CaSegmentDto
+import com.biosensor.migratedev.decisioncore.cgm.EisSegmentDto
+import com.biosensor.migratedev.decisioncore.cgm.GroupDto
 import com.biosensor.migratedev.decisioncore.upload.CgmResult
 import com.biosensor.migratedev.decisioncore.upload.PredictionStats
 import com.biosensor.migratedev.decisioncore.upload.ResultPoint
@@ -14,23 +18,29 @@ import com.biosensor.migratedev.port.adapter.remoteport.HttpOutcome
 import com.biosensor.migratedev.port.adapter.remoteport.HttpRemote
 import com.biosensor.migratedev.port.auth.AuthSessionStore
 import com.biosensor.migratedev.port.auth.ServerResponse
+import com.biosensor.migratedev.port.cgm.CgmFileAppend
 import com.google.gson.Gson
 import com.google.gson.annotations.SerializedName
 import java.io.FileNotFoundException
 import java.io.IOException
 import java.time.Clock
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.launch
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.MultipartBody
 import okhttp3.RequestBody
 import okhttp3.RequestBody.Companion.toRequestBody
 import okio.buffer
+import retrofit2.http.Body
 import retrofit2.http.GET
 import retrofit2.http.Header
 import retrofit2.http.Multipart
@@ -40,15 +50,21 @@ import retrofit2.http.Path
 import timber.log.Timber
 
 interface UploadApi {
+    @POST("/api/cgm/v2/dataset/json")
+    suspend fun uploadJson(
+        @Header("token") token: String,
+        @Body payload: DatasetJsonDto,
+    ): ServerResponse<DatasetUploadDto>
+
     @Multipart
-    @POST("/api/cgm/v1/dataset/upload")
-    suspend fun upload(
+    @POST("/api/cgm/v2/dataset/raw")
+    suspend fun uploadRaw(
         @Header("token") token: String,
         @Part("identify") identify: RequestBody,
         @Part("parentId") parentId: RequestBody,
         @Part("fileSize") fileSize: RequestBody,
         @Part file: MultipartBody.Part,
-    ): ServerResponse<DatasetUploadDto>
+    ): ServerResponse<RawUploadDto>
 
     @GET("/api/cgm/v1/jobs/{jobId}")
     suspend fun job(
@@ -66,6 +82,50 @@ interface UploadApi {
     ): ServerResponse<CurveDto>
 }
 
+data class DatasetJsonDto(
+    val source: String,
+    val directory: String,
+    val formatVersion: Int,
+    val groups: List<DatasetGroupDto>,
+)
+
+data class DatasetGroupDto(
+    val patchId: String,
+    val measuredAt: String,
+    val eis1: DatasetEisSegmentDto,
+    val eis2: DatasetEisSegmentDto,
+    val ca: DatasetCaSegmentDto,
+    val summary: DatasetSummaryDto,
+)
+
+data class DatasetEisSegmentDto(
+    val measuredAt: String,
+    val points: List<DatasetEisPointDto>,
+)
+
+data class DatasetEisPointDto(
+    val seq: Int,
+    val ts: Int,
+    val v1: String,
+    val v2: String,
+    val v3: String,
+    val v4: String,
+)
+
+data class DatasetCaSegmentDto(
+    val measuredAt: String,
+    val points: List<DatasetCaPointDto>,
+)
+
+data class DatasetCaPointDto(val seq: Int, val value: String)
+
+data class DatasetSummaryDto(
+    val measuredAt: String,
+    val eis1: String,
+    val eis2: String,
+    val ca: String,
+)
+
 data class DatasetUploadDto(
     val datasetId: Long? = null,
     val datasetStatus: String? = null,
@@ -78,6 +138,12 @@ data class DatasetUploadDto(
     val resultId: Long? = null,
     val errorMsg: String? = null,
     val parseWarnings: List<String>? = null,
+)
+
+data class RawUploadDto(
+    val fileId: Long? = null,
+    val status: String? = null,
+    val errorMsg: String? = null,
 )
 
 data class JobDto(
@@ -128,6 +194,8 @@ class UploadPortAdapter(
     private val clock: Clock = Clock.systemUTC(),
     private val gson: Gson = Gson(),
     private val pollIntervalMillis: Long = POLL_INTERVAL_MILLIS,
+    private val rawUploadScope: CoroutineScope =
+        CoroutineScope(SupervisorJob() + Dispatchers.IO),
 ) : UploadPort {
 
     private val api: UploadApi by lazy { http.api(UploadApi::class.java) }
@@ -177,19 +245,20 @@ class UploadPortAdapter(
             return UploadEvent.TransferFailed("读取本地缓存失败: ${failure.message}")
         }
         val name = filePath.substringAfterLast('/')
-        val outcome = http.invoke {
-            api.upload(
-                token = token,
-                identify = "${name}_${bytes.size}_${clock.millis()}".toRequestBody(TEXT_PLAIN),
-                parentId = PARENT_ID.toRequestBody(TEXT_PLAIN),
-                fileSize = bytes.size.toString().toRequestBody(TEXT_PLAIN),
-                file = MultipartBody.Part.createFormData(
-                    "file", name, bytes.toRequestBody(OCTET_STREAM)
-                ),
-            )
+        val payload = try {
+            buildPayload(directory, filePath, name, bytes)
+        } catch (failure: Exception) {
+            return UploadEvent.DatasetRejected("本地缓存解析失败: ${failure.message}")
         }
+        Timber.tag(UPLOAD_TAG).i(
+            "JSON 数据集 file=%s 组=%d 点=%d",
+            name,
+            payload.groups.size,
+            payload.groups.sumOf { it.pointCount() },
+        )
+        val outcome = http.invoke { api.uploadJson(token, payload) }
         if (outcome is HttpOutcome.Completed) {
-            Timber.tag(UPLOAD_TAG).i("上传原始报文:\n%s", prettyGson.toJson(outcome.data))
+            Timber.tag(UPLOAD_TAG).i("上传响应:\n%s", prettyGson.toJson(outcome.data))
         }
         val response = when (outcome) {
             is HttpOutcome.Completed -> outcome.data
@@ -207,9 +276,86 @@ class UploadPortAdapter(
 
             data.jobId == null -> UploadEvent.DatasetRejected(data.errorMsg ?: "上传响应没有任务号")
 
-            else -> UploadEvent.DatasetAccepted(data.jobId, data.datasetId ?: 0L)
+            else -> {
+                scheduleRawUpload(token, name, bytes)
+                UploadEvent.DatasetAccepted(data.jobId, data.datasetId ?: 0L)
+            }
         }
     }
+
+    private fun buildPayload(
+        directory: String,
+        filePath: String,
+        name: String,
+        bytes: ByteArray,
+    ): DatasetJsonDto {
+        val stored = CgmFileAppend.scan(filePath, bytes.toString(Charsets.UTF_8))
+        require(stored.groups.isNotEmpty()) { "没有完整测量组" }
+        return DatasetJsonDto(
+            source = name,
+            directory = directory,
+            formatVersion = CGM_FORMAT_VERSION,
+            groups = stored.groups.map { it.toDatasetGroup() },
+        )
+    }
+
+    private fun scheduleRawUpload(token: String, name: String, bytes: ByteArray) {
+        rawUploadScope.launch {
+            try {
+                val outcome = http.invoke {
+                    api.uploadRaw(
+                        token = token,
+                        identify = "${name}_${bytes.size}_${clock.millis()}".toRequestBody(TEXT_PLAIN),
+                        parentId = PARENT_ID.toRequestBody(TEXT_PLAIN),
+                        fileSize = bytes.size.toString().toRequestBody(TEXT_PLAIN),
+                        file = MultipartBody.Part.createFormData(
+                            "file", name, bytes.toRequestBody(OCTET_STREAM)
+                        ),
+                    )
+                }
+                when (outcome) {
+                    is HttpOutcome.Completed -> Timber.tag(UPLOAD_TAG)
+                        .i("原始 txt 上传完成 file=%s", name)
+
+                    is HttpOutcome.Failure -> Timber.tag(UPLOAD_TAG)
+                        .w("原始 txt 上传失败 file=%s 原因=%s", name, outcome.failureReason())
+                }
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (failure: Exception) {
+                Timber.tag(UPLOAD_TAG).w(failure, "原始 txt 上传异常 file=%s", name)
+            }
+        }
+    }
+
+    private fun GroupDto.toDatasetGroup(): DatasetGroupDto = DatasetGroupDto(
+        patchId = patchId,
+        measuredAt = measuredAt,
+        eis1 = eis1.toDatasetSegment(),
+        eis2 = eis2.toDatasetSegment(),
+        ca = ca.toDatasetSegment(),
+        summary = DatasetSummaryDto(
+            measuredAt = summary.measuredAt,
+            eis1 = summary.eis1,
+            eis2 = summary.eis2,
+            ca = summary.ca,
+        ),
+    )
+
+    private fun EisSegmentDto.toDatasetSegment(): DatasetEisSegmentDto = DatasetEisSegmentDto(
+        measuredAt = measuredAt,
+        points = points.map {
+            DatasetEisPointDto(it.seq, it.ts, it.v1, it.v2, it.v3, it.v4)
+        },
+    )
+
+    private fun CaSegmentDto.toDatasetSegment(): DatasetCaSegmentDto = DatasetCaSegmentDto(
+        measuredAt = measuredAt,
+        points = points.map { DatasetCaPointDto(it.seq, it.value) },
+    )
+
+    private fun DatasetGroupDto.pointCount(): Int =
+        eis1.points.size + eis2.points.size + ca.points.size
 
     private suspend fun poll(token: String, jobId: Long): UploadEvent {
         val response = when (val outcome = http.invoke { api.job(token, jobId) }) {
