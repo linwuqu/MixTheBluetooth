@@ -102,11 +102,13 @@ class CgmParsePipelineTest {
             parser.parse("CA:1,19.632")
         )
         assertEquals(
-            CgmRecord.Log("LOG:1,1,95,2026-06-23 14:31:27"),
+            CgmRecord.Log(1, 1, 95, "2026-06-23 14:31:27", "LOG:1,1,95,2026-06-23 14:31:27"),
             parser.parse("LOG:1,1,95,2026-06-23 14:31:27")
         )
         assertEquals(
-            CgmRecord.Summarize("summarize:2026-07-15 16:15:46 -0.01 42949672.95"),
+            CgmRecord.Summarize(
+                null, "2026-07-15 16:15:46", listOf("-0.01", "42949672.95"),
+                "summarize:2026-07-15 16:15:46 -0.01 42949672.95"),
             parser.parse("summarize:2026-07-15 16:15:46 -0.01 42949672.95")
         )
     }
@@ -145,7 +147,7 @@ class CgmParsePipelineTest {
 
     @Test
     fun `pipeline parses real sample file in GBK`() = runBlocking {
-        val sample = File("../docs/数据样例/2026-07-15CGM_Cache_data.txt")
+        val sample = File("../docs/02-支持信息/数据样例/2026-07-15CGM_Cache_data.txt")
         assertTrue("样本文件应存在: ${sample.absolutePath}", sample.exists())
 
         val bytes = sample.readBytes()

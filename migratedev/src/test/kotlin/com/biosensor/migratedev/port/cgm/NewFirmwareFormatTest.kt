@@ -2,12 +2,12 @@ package com.biosensor.migratedev.port.cgm
 
 import com.biosensor.migratedev.decisioncore.cgm.CacheValidators
 import com.biosensor.migratedev.decisioncore.cgm.CgmRecord
+import com.biosensor.migratedev.decisioncore.cgm.V2GroupDto
 import com.biosensor.migratedev.orchestrator.cgm.SequentialCgmParsePipeline
 import com.biosensor.migratedev.translation.cgm.summarizeRecords
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -17,13 +17,15 @@ import org.junit.Test
  */
 class NewFirmwareFormatTest {
 
+    private val patchId = "550e8400-e29b-41d4-a716-446655440000"
+
     private val eis1Segment = listOf("LOG:1,1,3,2026-10-23 09:24:40") +
         (1..3).map { "EIS1:$it,${50 + it * 10},1,2,3,4" }
     private val eis2Segment = listOf("LOG:2,4,3,2026-10-23 09:25:10") +
         (1..3).map { "EIS2:$it,${50 + it * 10},1,2,3,4" }
     private val caSegment = listOf("LOG:3,2,3,2026-10-23 09:26:00") +
         (1..3).map { "CA:$it,6.4" }
-    private val summaryLine = "summarize:2026-10-23 09:24:40 17061.23 42949672.95 6.405"
+    private val summaryLine = "$patchId:2026-10-23 09:24:40 17061.23 42949672.95 6.405"
 
     private val newGroup = eis1Segment + eis2Segment + caSegment + summaryLine
 
@@ -36,12 +38,8 @@ class NewFirmwareFormatTest {
         assertEquals(listOf(1, 1, 1, 2, 2, 2), eis.map { it.channel })
         assertEquals(listOf(1, 4, 2), records.filterIsInstance<CgmRecord.Log>().map { it.type })
         val summary = records.filterIsInstance<CgmRecord.Summarize>().single()
-        assertNull("设备原文摘要没有贴片号", summary.patchId)
+        assertEquals("设备摘要必须带贴片编号", patchId, summary.patchId)
         assertEquals(listOf("17061.23", "42949672.95", "6.405"), summary.values)
-        assertEquals("17061.23", summary.eis1Summary)
-        assertEquals("42949672.95", summary.eis2Summary)
-        assertEquals("6.405", summary.caSummary)
-        assertFalse(summary.legacy)
     }
 
     @Test
@@ -59,6 +57,10 @@ class NewFirmwareFormatTest {
     fun `complete new group passes`() = runBlocking {
         val result = CacheValidators.validate(parse(newGroup))
         assertTrue(result.reason, result.complete)
+        val group = result.groups.single() as V2GroupDto
+        assertEquals("17061.23", group.summary.eis1)
+        assertEquals("42949672.95", group.summary.eis2)
+        assertEquals("6.405", group.summary.ca)
     }
 
     @Test
@@ -96,7 +98,7 @@ class NewFirmwareFormatTest {
     fun `new group with a two value summary fails`() = runBlocking {
         val result = CacheValidators.validate(
             parse(eis1Segment + eis2Segment + caSegment +
-                "summarize:2026-10-23 09:24:40 17061.23 6.405")
+                "$patchId:2026-10-23 09:24:40 17061.23 6.405")
         )
         assertFalse(result.complete)
         assertTrue(result.reason, result.reason.orEmpty().contains("3 个值"))
@@ -106,46 +108,75 @@ class NewFirmwareFormatTest {
     fun `summary time must match the eis1 log time`() = runBlocking {
         val result = CacheValidators.validate(
             parse(eis1Segment + eis2Segment + caSegment +
-                "summarize:2026-10-23 09:25:10 17061.23 42949672.95 6.405")
+                "$patchId:2026-10-23 09:25:10 17061.23 42949672.95 6.405")
         )
         assertFalse(result.complete)
         assertTrue(result.reason, result.reason.orEmpty().contains("不一致"))
     }
 
     @Test
-    fun `new group may omit the summary`() = runBlocking {
+    fun `new group without a summary fails`() = runBlocking {
         val result = CacheValidators.validate(parse(eis1Segment + eis2Segment + caSegment))
-        assertTrue(result.reason, result.complete)
+        assertFalse(result.complete)
+        assertTrue(result.reason, result.reason.orEmpty().contains("缺少摘要"))
+    }
+
+    @Test
+    fun `a summarize prefix means the firmware was not upgraded`() = runBlocking {
+        val result = CacheValidators.validate(
+            parse(eis1Segment + eis2Segment + caSegment +
+                "summarize:2026-10-23 09:24:40 17061.23 42949672.95 6.405")
+        )
+        assertFalse(result.complete)
+        assertTrue(result.reason, result.reason.orEmpty().contains("固件未升级"))
     }
 
     // ── 入库存量去重 ──
 
     @Test
-    fun `repeated new group adds no points and no summary`() = runBlocking {
-        val records = parse(eis1Segment + eis2Segment + caSegment + summaryLine)
-            .filter { it !is CgmRecord.Marker }
-        val plan = CgmFileAppend.plan("cgm/AA_01.txt", records, records, appendLeadingNewline = false)
-        assertEquals("", plan.text)
-        assertEquals(0, plan.result.addedPoints)
-        assertEquals(0, plan.result.addedSummaries)
-        assertEquals(9, plan.result.duplicatePoints)
-        assertEquals(1, plan.result.duplicateSummaries)
+    fun `repeated new group is a duplicate and adds no lines`() = runBlocking {
+        val validated = CacheValidators.validate(parse(newGroup))
+        val incoming = validated.groups
+        val path = "cgm/user-1/AA_01/2026-10-23.txt"
+
+        val first = CgmFileAppend.plan(
+            "user-1", "AA:01", path, incoming, emptySet(), 0, 0, appendLeadingNewline = false)
+        assertEquals(1, first.result.addedGroups)
+        assertEquals(9, first.result.addedPoints)
+        assertEquals(1, first.result.addedSummaries)
+
+        val seen = validated.groups.mapTo(mutableSetOf()) {
+            CgmFileAppend.keyOf("user-1", "AA:01", it)
+        }
+        val repeated = CgmFileAppend.plan(
+            "user-1", "AA:01", path, incoming, seen,
+            existingPoints = first.result.totalPoints,
+            existingGroups = first.result.groupCount,
+            appendLeadingNewline = false,
+        )
+        assertEquals("", repeated.text)
+        assertEquals(0, repeated.result.addedPoints)
+        assertEquals(0, repeated.result.addedSummaries)
+        assertEquals(9, repeated.result.duplicatePoints)
+        assertEquals(1, repeated.result.duplicateSummaries)
+        assertEquals(1, repeated.result.duplicateGroups)
     }
 
     @Test
-    fun `changed summary does not duplicate the ca segment`() = runBlocking {
-        val existing = parse(eis1Segment + eis2Segment + caSegment + summaryLine)
-            .filter { it !is CgmRecord.Marker }
-        val received = parse(
-            eis1Segment + eis2Segment + caSegment +
-                "summarize:2026-10-23 09:24:40 17061.24 42949672.95 6.405"
-        ).filter { it !is CgmRecord.Marker }
-
-        val plan = CgmFileAppend.plan("cgm/AA_01.txt", existing, received, appendLeadingNewline = false)
+    fun `changed summary for the same group is still a duplicate`() = runBlocking {
+        val validated = CacheValidators.validate(parse(newGroup))
+        val seen = validated.groups.mapTo(mutableSetOf()) {
+            CgmFileAppend.keyOf("user-1", "AA:01", it)
+        }
+        val plan = CgmFileAppend.plan(
+            "user-1", "AA:01", "cgm/user-1/AA_01/2026-10-23.txt",
+            validated.groups, seen,
+            existingPoints = 9, existingGroups = 1, appendLeadingNewline = false,
+        )
+        assertEquals("组键只认贴片编号与测量时间，摘要值变了还是同一组", "", plan.text)
         assertEquals(0, plan.result.addedPoints)
-        assertEquals(1, plan.result.addedSummaries)
-        assertEquals(0, plan.result.duplicateSummaries)
-        assertTrue(plan.text.trim(), plan.text.trim().startsWith("summarize:2026-10-23 09:24:40 17061.24"))
+        assertEquals(1, plan.result.duplicateGroups)
+        assertEquals(1, plan.result.duplicateSummaries)
     }
 
     // ── 看板计数 ──
@@ -165,6 +196,7 @@ class NewFirmwareFormatTest {
         assertEquals("6.405", summary.lastSummaryCa)
         assertEquals("2026-10-23 09:24:40", summary.firstTime)
         assertEquals("2026-10-23 09:26:00", summary.lastTime)
+        assertTrue(summary.version2)
     }
 
     /** 回放边界由调用方补，校验器只关心 START..END 内的内容。 */

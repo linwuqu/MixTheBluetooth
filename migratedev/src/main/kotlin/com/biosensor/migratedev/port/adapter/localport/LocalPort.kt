@@ -1,7 +1,6 @@
 package com.biosensor.migratedev.port.adapter.localport
 
 import com.biosensor.migratedev.database.DeviceBindingQueries
-import com.biosensor.migratedev.database.PatchDataSegmentQueries
 import com.biosensor.migratedev.database.PatchUseQueries
 import com.biosensor.migratedev.database.SensorPatchQueries
 import okio.Sink
@@ -41,7 +40,8 @@ interface SqlStore {
     val deviceBinding: DeviceBindingQueries
     val sensorPatch: SensorPatchQueries
     val patchUse: PatchUseQueries
-    val patchDataSegment: PatchDataSegmentQueries
+
+    fun <T> transaction(block: () -> T): T
 }
 
 interface FileStore {
@@ -64,4 +64,3 @@ sealed interface FileDeleteResult {
     data object None : FileDeleteResult
     data class Failed(val msg: String) : FileDeleteResult
 }
-

@@ -11,6 +11,8 @@ import com.biosensor.migratedev.orchestrator.cgm.SequentialCgmParsePipeline
 
 class CacheValidatorsTest {
 
+    private val patchId = "550e8400-e29b-41d4-a716-446655440000"
+
     // ── ① 边界规整 ──
 
     @Test
@@ -69,15 +71,45 @@ class CacheValidatorsTest {
     }
 
     @Test
-    fun `deduper keeps non-adjacent identical text across segments`() {
-        // 实测特征:不同快照段中某点的值可能恰巧相同(EIS:18 同时出现在 LOG:1 与 LOG:3 段)
-        // 不相邻的相同行是合法数据,不能被去重误删
-        val eisA = CgmRecord.Eis(17, 220, "a", "b", "c", "d", "EIS:17,220,a,b,c,d")
-        val shared = CgmRecord.Eis(18, 230, "x", "y", "z", "w", "EIS:18,230,x,y,z,w")
-        val eisB = CgmRecord.Eis(19, 240, "m", "n", "o", "p", "EIS:19,240,m,n,o,p")
+    fun `deduper drops non-adjacent duplicates inside the same segment`() {
+        val log = log("LOG:1,1,3,2026-06-23 14:31:27")
+        val eisA = CgmRecord.Eis(1, 60, "a", "b", "c", "d", "EIS:1,60,a,b,c,d")
+        val eisB = CgmRecord.Eis(2, 70, "m", "n", "o", "p", "EIS:2,70,m,n,o,p")
 
-        val deduped = CacheRecordDeduper.dedupe(listOf(eisA, shared, eisB, shared))
-        assertEquals(listOf(eisA, shared, eisB, shared), deduped)
+        val deduped = CacheRecordDeduper.dedupe(listOf(log, eisA, eisB, eisA))
+        assertEquals(listOf(log, eisA, eisB), deduped)
+    }
+
+    @Test
+    fun `deduper keeps identical text across segments`() {
+        // 实测特征:不同快照段中某点的值可能恰巧相同(EIS:18 同时出现在 LOG:1 与 LOG:3 段)
+        // 不同段是合法数据,不能被去重误删
+        val eisA = CgmRecord.Eis(1, 60, "a", "b", "c", "d", "EIS:1,60,a,b,c,d")
+        val shared = CgmRecord.Eis(2, 70, "x", "y", "z", "w", "EIS:2,70,x,y,z,w")
+        val eisB = CgmRecord.Eis(3, 80, "m", "n", "o", "p", "EIS:3,80,m,n,o,p")
+
+        val deduped = CacheRecordDeduper.dedupe(listOf(
+            log("LOG:1,1,2,2026-06-23 14:31:27"), eisA, shared,
+            log("LOG:3,1,1,2026-06-23 14:36:13"), shared, eisB,
+        ))
+        assertEquals(
+            listOf(
+                log("LOG:1,1,2,2026-06-23 14:31:27"), eisA, shared,
+                log("LOG:3,1,1,2026-06-23 14:36:13"), shared, eisB,
+            ),
+            deduped
+        )
+    }
+
+    @Test
+    fun `deduper treats a repeated LOG header as the same segment retransmission`() {
+        val log = log("LOG:1,1,2,2026-06-23 14:31:27")
+        val eisA = CgmRecord.Eis(1, 60, "a", "b", "c", "d", "EIS:1,60,a,b,c,d")
+        val eisB = CgmRecord.Eis(2, 70, "m", "n", "o", "p", "EIS:2,70,m,n,o,p")
+
+        // 整块重发:段头相同 → 段内集合不重置,重复行全部收拢
+        val deduped = CacheRecordDeduper.dedupe(listOf(log, eisA, eisB, log, eisA, eisB))
+        assertEquals(listOf(log, eisA, eisB), deduped)
     }
 
     // ── ④ 结构校验 ──
@@ -89,7 +121,7 @@ class CacheValidatorsTest {
             for (i in 1..95) appendLine("EIS:$i,${60 + (i - 1) * 10},-1.0,2.0,3.0,4.0")
             appendLine("LOG:2,2,266,2026-06-23 14:32:02")
             for (i in 1..266) appendLine("CA:$i,15.5")
-            appendLine("summarize:2026-06-23 14:32:02 15.16 11505196.18")
+            appendLine("$patchId:2026-06-23 14:31:27 15.16 11505196.18")
         }
         val parsed = parseLines(buildString {
             appendLine("Start Playback")
@@ -97,8 +129,10 @@ class CacheValidatorsTest {
             appendLine("Playback all done")
         })
 
-        val result = CacheStructureValidator.validate(parsed)
-        assertTrue("结构应通过,实际: ${result.message}", result.ok)
+        val result = CgmGroups.parse(parsed)
+        assertTrue(
+            "结构应通过,实际: ${(result as? GroupParseResult.Failed)?.reason}",
+            result is GroupParseResult.Ok)
     }
 
     @Test
@@ -113,14 +147,14 @@ class CacheValidatorsTest {
             appendLine("Playback all done")
         })
 
-        val result = CacheStructureValidator.validate(parsed)
-        assertFalse(result.ok)
-        assertNotNull(result.message)
+        val result = CgmGroups.parse(parsed)
+        assertTrue(result is GroupParseResult.Failed)
+        assertNotNull((result as GroupParseResult.Failed).reason)
     }
 
     @Test
     fun `95 EIS points pass only with seq 1 through 95 in order`() {
-        val result = validatePlayback(eisSegment(95, (1..95).toList()))
+        val result = validatePlayback(eisSegment(95, (1..95).toList()) + summaryLine())
         assertTrue(result.reason, result.complete)
         assertEquals(95, result.records.filterIsInstance<CgmRecord.Eis>().size)
         assertEquals(95, result.records.filterIsInstance<CgmRecord.Eis>().last().seq)
@@ -173,6 +207,7 @@ class CacheValidatorsTest {
     fun `identical adjacent retransmission does not inflate declared count`() {
         val lines = eisSegment(95, (1..95).toList()).toMutableList()
         lines.add(49, lines[48])
+        lines += summaryLine()
         val result = validatePlayback(lines)
         assertTrue(result.reason, result.complete)
         assertEquals(95, result.records.filterIsInstance<CgmRecord.Eis>().size)
@@ -198,25 +233,102 @@ class CacheValidatorsTest {
 
     @Test
     fun `CA also checks declared count and consecutive seq`() {
+        val eis = eisSegment(1, listOf(1))
         val invalid = listOf(
             listOf("CA:1,10", "CA:2,20"),
             listOf("CA:1,10", "CA:3,20", "CA:3,30")
         )
         for (points in invalid) {
-            assertFalse(validatePlayback(listOf("LOG:2,2,3,2026-06-23 14:32:02") + points).complete)
+            assertFalse(validatePlayback(
+                eis + listOf("LOG:2,2,3,2026-06-23 14:32:02") + points + summaryLine()
+            ).complete)
         }
-        assertTrue(validatePlayback(listOf(
-            "LOG:2,2,3,2026-06-23 14:32:02", "CA:1,10", "CA:2,20", "CA:3,30"
-        )).complete)
+        assertTrue(validatePlayback(
+            eis + listOf("LOG:2,2,3,2026-06-23 14:32:02", "CA:1,10", "CA:2,20", "CA:3,30") +
+                summaryLine()
+        ).complete)
     }
 
     @Test
-    fun `summarize is retained but does not count as a data point`() {
-        val summary = "summarize:2026-06-23 14:31:27 15.16 11505196.18"
-        val result = validatePlayback(eisSegment(95, (1..95).toList()) + summary)
+    fun `a CA only group is rejected`() {
+        val result = validatePlayback(listOf(
+            "LOG:2,2,1,2026-06-23 14:32:02", "CA:1,10", summaryLine()
+        ))
+        assertFalse(result.complete)
+        assertTrue(result.reason, result.reason.orEmpty().contains("缺少 EIS"))
+    }
+
+    @Test
+    fun `summary is retained but does not count as a data point`() {
+        val result = validatePlayback(eisSegment(95, (1..95).toList()) + summaryLine())
         assertTrue(result.reason, result.complete)
         assertEquals(95, result.records.filterIsInstance<CgmRecord.Eis>().size)
         assertTrue(result.records.last() is CgmRecord.Summarize)
+    }
+
+    @Test
+    fun `a summarize prefix is rejected as firmware not upgraded`() {
+        val result = validatePlayback(
+            eisSegment(95, (1..95).toList()) +
+                "summarize:2026-06-23 14:31:27 15.16 11505196.18"
+        )
+        assertFalse(result.complete)
+        assertTrue(result.reason, result.reason.orEmpty().contains("固件未升级"))
+    }
+
+    @Test
+    fun `a group without a summary is rejected`() {
+        val result = validatePlayback(eisSegment(95, (1..95).toList()))
+        assertFalse(result.complete)
+        assertTrue(result.reason, result.reason.orEmpty().contains("缺少摘要"))
+    }
+
+    @Test
+    fun `version one summary parses ca before eis`() {
+        // 75:A1 实测摘要：CA 约 15，EIS 约 1.15e7
+        val result = validatePlayback(
+            eisSegment(95, (1..95).toList()) +
+                "$patchId:2026-06-23 14:31:27 15.16 11505196.18"
+        )
+        assertTrue(result.reason, result.complete)
+        val summary = (result.groups.single() as V1GroupDto).summary
+        assertEquals("15.16", summary.ca)
+        assertEquals("11505196.18", summary.eis)
+    }
+
+    @Test
+    fun `old format summary time must match the type 1 segment`() {
+        val result = validatePlayback(
+            eisSegment(1, listOf(1)) +
+                "$patchId:2026-06-23 14:32:02 15.16 11505196.18"
+        )
+        assertFalse(result.complete)
+        assertTrue(result.reason, result.reason.orEmpty().contains("不一致"))
+    }
+
+    @Test
+    fun `old format summary with too few values is rejected`() {
+        // 单个值不是任何版本的合法摘要形状；2 值才是旧格式
+        val result = validatePlayback(
+            eisSegment(1, listOf(1)) +
+                "$patchId:2026-06-23 14:31:27 1"
+        )
+        assertFalse(result.complete)
+        assertTrue(result.reason, result.reason.orEmpty().contains("2 个值"))
+    }
+
+    @Test
+    fun `validated groups carry the lowercase patch id and time`() {
+        val upper = "550E8400-E29B-41D4-A716-446655440000"
+        val result = validatePlayback(
+            eisSegment(1, listOf(1)) + "$upper:2026-06-23 14:31:27 1 2"
+        )
+        assertTrue(result.reason, result.complete)
+        val group = result.groups.single() as V1GroupDto
+        assertEquals(patchId, group.patchId)
+        assertEquals("2026-06-23 14:31:27", group.measuredAt)
+        assertEquals("旧格式摘要顺序是 CA、EIS", "1", group.summary.ca)
+        assertEquals("2", group.summary.eis)
     }
 
     @Test
@@ -242,8 +354,8 @@ class CacheValidatorsTest {
             appendLine("EIS:1,60,-1.0,2.0,3.0,4.0")
             appendLine("Playback all done")
         })
-        val result = CacheStructureValidator.validate(parsed)
-        assertFalse(result.ok)
+        val result = CgmGroups.parse(parsed)
+        assertTrue(result is GroupParseResult.Failed)
     }
 
     // ── ⑤ 链式校验(全流程) ──
@@ -274,17 +386,14 @@ class CacheValidatorsTest {
     // ── ⑥ 真实样本集成(与解析管道对接) ──
 
     @Test
-    fun `validators accept all three real samples end to end`() = runBlocking {
-        val samples = listOf(
-            "../docs/数据样例/2026-07-15CGM_Cache_data.txt",
-            "../docs/数据样例/2026-07-20CGM_Cache_data.txt",
-            "../docs/数据样例/2026-07-21CGM_Cache_data.txt"
-        )
+    fun `validators accept all three real samples once upgraded to uuid summaries`() = runBlocking {
         for (sample in samples) {
             val file = File(sample)
             assertTrue("样本文件应存在: ${file.absolutePath}", file.exists())
 
-            val bytes = file.readBytes()
+            val bytes = upgradedFirstPush(file)
+                .joinToString("\n", postfix = "\n")
+                .toByteArray(Charsets.ISO_8859_1)
             val pipeline = SequentialCgmParsePipeline()
             val records = mutableListOf<CgmRecord>()
             var offset = 0
@@ -294,18 +403,42 @@ class CacheValidatorsTest {
                 offset += 100
             }
 
-            // 完整链路:首个 START..END → 相邻去重 → 按 LOG 校验各段
+            // 完整链路:首个 START..END → 段内去重 → 按 LOG 校验各段 → 组识别
             val conclusion = CacheValidators.validate(records)
             assertTrue("样本 ${file.name} 应校验通过,实际: ${conclusion.reason}", conclusion.complete)
             assertTrue("结论记录应含 EIS", conclusion.records.any { it is CgmRecord.Eis })
             assertTrue("结论记录应含 CA", conclusion.records.any { it is CgmRecord.Ca })
             assertTrue("结论记录应无 marker(render 补齐边界)", conclusion.records.none { it is CgmRecord.Marker })
+            assertTrue("每个测量组都要有摘要", conclusion.groups.isNotEmpty())
+            assertTrue(conclusion.groups.all { it.patchId == patchId })
+        }
+    }
+
+    @Test
+    fun `raw old firmware samples are rejected until the firmware is upgraded`() = runBlocking {
+        for (sample in samples) {
+            val bytes = File(sample).readBytes()
+            val pipeline = SequentialCgmParsePipeline()
+            val records = mutableListOf<CgmRecord>()
+            var offset = 0
+            while (offset < bytes.size) {
+                val chunk = bytes.copyOfRange(offset, minOf(offset + 100, bytes.size))
+                records += pipeline.parse(chunk)
+                offset += 100
+            }
+
+            val conclusion = CacheValidators.validate(records)
+            assertFalse("旧固件样本 ${File(sample).name} 应被拒绝", conclusion.complete)
+            assertTrue(
+                "应提示升级固件,实际: ${conclusion.reason}",
+                conclusion.reason.orEmpty().contains("固件未升级")
+            )
         }
     }
 
     @Test
     fun `real samples trim captures first push and dedupe keeps segment skeleton`() = runBlocking {
-        val file = File("../docs/数据样例/2026-07-21CGM_Cache_data.txt")
+        val file = File("../docs/02-支持信息/数据样例/2026-07-21CGM_Cache_data.txt")
         val bytes = file.readBytes()
         val pipeline = SequentialCgmParsePipeline()
         val records = mutableListOf<CgmRecord>()
@@ -328,6 +461,51 @@ class CacheValidatorsTest {
 
     // ── 工具 ──
 
+    private val samples = listOf(
+        "../docs/02-支持信息/数据样例/2026-07-15CGM_Cache_data.txt",
+        "../docs/02-支持信息/数据样例/2026-07-20CGM_Cache_data.txt",
+        "../docs/02-支持信息/数据样例/2026-07-21CGM_Cache_data.txt"
+    )
+
+    private fun summaryLine(time: String = "2026-06-23 14:31:27"): String =
+        "$patchId:$time 15.16 11505196.18"
+
+    /**
+     * 真实样本来自旧固件：摘要前缀是 `summarize:`，最后一组还可能没摘要。
+     * 只看第一份回放（trim 的输入），把摘要前缀换成 UUID，缺摘要的组补一条。
+     */
+    private fun upgradedFirstPush(file: File): List<String> {
+        val output = mutableListOf<String>()
+        var currentType1Time: String? = null
+        var summarySinceType1 = true
+        for (line in file.readLines()) {
+            val log = CgmRecordParser.parse(line) as? CgmRecord.Log
+            if (log != null && log.type == 1) {
+                if (currentType1Time != null && !summarySinceType1) {
+                    output += "$patchId:$currentType1Time 0 0"
+                }
+                currentType1Time = log.measuredAt
+                summarySinceType1 = false
+                output += line
+                continue
+            }
+            if (line.startsWith("summarize:")) {
+                output += line.replaceFirst("summarize:", "$patchId:")
+                summarySinceType1 = true
+                continue
+            }
+            if (line == "Playback all done") {
+                if (currentType1Time != null && !summarySinceType1) {
+                    output += "$patchId:$currentType1Time 0 0"
+                }
+                output += line
+                break   // 只为校验第一份回放准备输入
+            }
+            output += line
+        }
+        return output
+    }
+
     private fun eisSegment(count: Int, sequences: List<Int>): List<String> =
         listOf("LOG:1,1,$count,2026-06-23 14:31:27") + sequences.mapIndexed { index, seq ->
             "EIS:$seq,${60 + index * 10},-1.0,2.0,3.0,4.0"
@@ -341,5 +519,16 @@ class CacheValidatorsTest {
     private fun parseLines(text: String): List<CgmRecord> = runBlocking {
         val pipeline = SequentialCgmParsePipeline()
         pipeline.parse(text.toByteArray(Charsets.ISO_8859_1))
+    }
+
+    private fun log(text: String): CgmRecord.Log {
+        val parts = text.removePrefix("LOG:").split(",", limit = 4)
+        return CgmRecord.Log(
+            round = parts[0].toInt(),
+            type = parts[1].toInt(),
+            pointCount = parts[2].toInt(),
+            measuredAt = parts[3],
+            text = text,
+        )
     }
 }

@@ -21,8 +21,6 @@ import com.biosensor.migratedev.decisioncore.upload.UploadPhase
 import com.biosensor.migratedev.translation.cgm.CgmShortResult
 import com.biosensor.migratedev.translation.cgm.CgmUiState
 
-/** 状态区:阶段标签(带进度圈)+ 只在有细节时的第二行 + 短命令结果 + 冲突提示。
- *  失败原因经 readMessage 展示;冲突提示(hint)等价 toast,下次操作自动消失。 */
 @Composable
 fun CgmStatusArea(state: CgmUiState) {
     Column {
@@ -57,7 +55,6 @@ fun CgmStatusArea(state: CgmUiState) {
                 else MaterialTheme.colorScheme.error
             )
         }
-        // 没上传过就不占地方:两件事共用一个状态区,谁没话说谁不出现
         if (state.uploadPhase != UploadPhase.IDLE) {
             Spacer(Modifier.height(8.dp))
             UploadStatus(state.uploadPhase, state.uploadMessage)
@@ -65,7 +62,6 @@ fun CgmStatusArea(state: CgmUiState) {
     }
 }
 
-/** 上传与分析共用一个阶段标签:推进到哪一步说清楚,失败时下面再补一行原因。 */
 @Composable
 private fun UploadStatus(phase: UploadPhase, message: String?) {
     Row(

@@ -8,11 +8,15 @@ class CgmReadPresentationTest {
     private val session = CgmSession("s1", "AA:01")
     private val raw = listOf(
         CgmRecord.Marker(MarkerKind.START, "Start Playback"),
-        CgmRecord.Log("LOG:1,1,1,2026-06-23 14:31:27"),
+        CgmRecord.Log(1, 1, 1, "2026-06-23 14:31:27", "LOG:1,1,1,2026-06-23 14:31:27"),
         CgmRecord.Eis(1, 60, "a", "b", "c", "d", "EIS:1,60,a,b,c,d"),
-        CgmRecord.Log("LOG:2,2,2,2026-06-23 14:32:02"),
+        CgmRecord.Log(2, 2, 2, "2026-06-23 14:32:02", "LOG:2,2,2,2026-06-23 14:32:02"),
         CgmRecord.Ca(1, "10", "CA:1,10"),
         CgmRecord.Ca(2, "20", "CA:2,20"),
+        CgmRecord.Summarize(
+            "550e8400-e29b-41d4-a716-446655440000", "2026-06-23 14:31:27",
+            listOf("1.0", "2.0"),
+            "550e8400-e29b-41d4-a716-446655440000:2026-06-23 14:31:27 1.0 2.0"),
         CgmRecord.Marker(MarkerKind.END, "Playback all done")
     )
 
@@ -43,12 +47,13 @@ class CgmReadPresentationTest {
         assertEquals(saved, stopped.report!!.storage)
         assertTrue(stopped.report!!.checks.last().passed)
         val summary = summarizeRecords(stopped.displayRecords)
-        assertEquals(7, summary.recordCount)
+        assertEquals(8, summary.recordCount)
         assertEquals(1, summary.eisPoints)
         assertEquals(2, summary.caPoints)
         assertEquals(2, summary.segments)
         assertEquals("2026-06-23 14:31:27", summary.firstTime)
         assertEquals("2026-06-23 14:32:02", summary.lastTime)
+        assertFalse(summary.version2)
     }
 
     @Test

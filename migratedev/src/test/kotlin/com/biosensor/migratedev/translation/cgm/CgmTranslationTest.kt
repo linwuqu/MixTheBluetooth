@@ -13,9 +13,7 @@ import com.biosensor.migratedev.decisioncore.cgm.CgmShortEvent
 import com.biosensor.migratedev.decisioncore.cgm.MarkerKind
 import com.biosensor.migratedev.decisioncore.cgm.StopReason
 import com.biosensor.migratedev.decisioncore.patch.PatchGate
-import com.biosensor.migratedev.decisioncore.patch.PatchLease
 import com.biosensor.migratedev.decisioncore.patch.PatchUseSnapshot
-import com.biosensor.migratedev.decisioncore.patch.PatchUseState
 import com.biosensor.migratedev.decisioncore.upload.CgmResult
 import com.biosensor.migratedev.decisioncore.upload.PredictionStats
 import com.biosensor.migratedev.decisioncore.upload.ResultPoint
@@ -24,6 +22,7 @@ import com.biosensor.migratedev.decisioncore.upload.UploadEffect
 import com.biosensor.migratedev.decisioncore.upload.UploadEvent
 import com.biosensor.migratedev.decisioncore.upload.UploadPhase
 import com.biosensor.migratedev.port.cgm.CgmPort
+import com.biosensor.migratedev.port.cgm.cgmDeviceDirectory
 import com.biosensor.migratedev.port.upload.UploadPort
 import com.biosensor.migratedev.port.adapter.bluetoothport.BluetoothConnectionState
 import kotlinx.coroutines.Dispatchers
@@ -45,11 +44,13 @@ import org.junit.Test
 class CgmTranslationTest {
 
     private val deviceId = "AA:01"
+    private val patchId = "550e8400-e29b-41d4-a716-446655440000"
 
     private class FakeCgmPort : CgmPort {
         var readResults: (CgmReadEffect) -> Flow<CgmReadEvent> = { flowOf() }
         var shortResults: (CgmShortEffect) -> Flow<CgmShortEvent> = { flowOf() }
         val readEffects = mutableListOf<CgmReadEffect>()
+        val shortEffects = mutableListOf<CgmShortEffect>()
         val connection = kotlinx.coroutines.flow.MutableStateFlow(
             BluetoothConnectionState.CONNECTED
         )
@@ -59,26 +60,32 @@ class CgmTranslationTest {
             return readResults(effect)
         }
 
-        override fun execute(effect: CgmShortEffect): Flow<CgmShortEvent> = shortResults(effect)
+        override fun execute(effect: CgmShortEffect): Flow<CgmShortEvent> {
+            shortEffects += effect
+            return shortResults(effect)
+        }
 
         override fun observeConnectionState(): Flow<BluetoothConnectionState> = connection
     }
 
-    /** 完整单段缓存:EIS 段 95 点,收集校验必过。 */
+    /** 完整单段缓存:EIS 段 95 点 + UUID 摘要,收集校验必过。 */
     private fun fullCache(): List<CgmRecord> = buildList {
         add(CgmRecord.Marker(MarkerKind.START, "Start Playback"))
-        add(CgmRecord.Log("LOG:1,1,95,2026-07-21 12:10:45"))
+        add(CgmRecord.Log(1, 1, 95, "2026-07-21 12:10:45", "LOG:1,1,95,2026-07-21 12:10:45"))
         for (i in 1..95) {
             add(CgmRecord.Eis(i, 60 + (i - 1) * 10, "a", "b", "c", "d",
                 "EIS:$i,${60 + (i - 1) * 10},a,b,c,d"))
         }
+        add(CgmRecord.Summarize(
+            patchId, "2026-07-21 12:10:45", listOf("1.0", "2.0"),
+            "$patchId:2026-07-21 12:10:45 1.0 2.0"))
         add(CgmRecord.Marker(MarkerKind.END, "Playback all done"))
     }
 
     /** 声明 95 点只到 1 点:收集校验必不过,触发重读。 */
     private fun incompleteCache(): List<CgmRecord> = listOf(
         CgmRecord.Marker(MarkerKind.START, "Start Playback"),
-        CgmRecord.Log("LOG:1,1,95,2026-07-21 12:10:45"),
+        CgmRecord.Log(1, 1, 95, "2026-07-21 12:10:45", "LOG:1,1,95,2026-07-21 12:10:45"),
         CgmRecord.Eis(1, 60, "a", "b", "c", "d", "EIS:1,60,a,b,c,d"),
         CgmRecord.Marker(MarkerKind.END, "Playback all done")
     )
@@ -104,24 +111,16 @@ class CgmTranslationTest {
 
     private class FakePatchGate(
         var snapshotValue: PatchUseSnapshot? = PatchUseSnapshot(
-            useId = "use-1",
             patchId = "patch-1",
-            boundAtMillis = 0L,
-            firstSyncAtMillis = null,
-            archivePath = "cgm/patches/patch-1_1.txt",
-            archivedPoints = 95,
-            state = PatchUseState.ACTIVE,
+            active = true,
+            // 默认已首对：读/上传类用例直接可用；未对时门禁另有专门用例。
+            firstSyncAtMillis = 1_000L,
+            lastDataPointAtMillis = null,
             expired = false,
             overLimit = false,
-            archiving = false,
         ),
     ) : PatchGate {
         override fun snapshot(): PatchUseSnapshot? = snapshotValue
-
-        override fun acquireLease(): PatchLease? =
-            snapshotValue?.takeIf { it.state == PatchUseState.ACTIVE }?.let {
-                PatchLease(it.useId, it.patchId, it.archivePath)
-            }
     }
 
     private class FakeUploadPort : UploadPort {
@@ -155,7 +154,9 @@ class CgmTranslationTest {
         gate: FakePatchGate = FakePatchGate(),
     ): CgmTranslation = ViewModelProvider(
         store,
-        CgmTranslation.factory(deviceId, port, uploadPort, gate, report)
+        CgmTranslation.factory(
+            deviceId, port, uploadPort, gate, report, userId = "user-1"
+        )
     )[CgmTranslation::class.java]
 
     @Test
@@ -174,10 +175,7 @@ class CgmTranslationTest {
             // 收集校验过 → 入库 → Stopped → 上报 ReadCompleted(仅一次)
             assertEquals(
                 listOf<CgmOutput>(
-                    CgmOutput.ReadCompleted(
-                        path = "cgm/s1.txt",
-                        lease = PatchLease("use-1", "patch-1", "cgm/patches/patch-1_1.txt"),
-                    )
+                    CgmOutput.ReadCompleted(path = "cgm/s1.txt")
                 ),
                 outputs
             )
@@ -266,6 +264,11 @@ class CgmTranslationTest {
             advanceUntilIdle()
             assertEquals(CgmConnectionStatus.Connected, translation.uiState.value.connectionStatus)
 
+            // 已连接时点状态文字不触发重连
+            translation.submit(CgmIntent.Reconnect)
+            advanceUntilIdle()
+            assertTrue(outputs.isEmpty())
+
             port.connection.value = BluetoothConnectionState.DISCONNECTED
             advanceUntilIdle()
             assertEquals(CgmConnectionStatus.Reconnecting, translation.uiState.value.connectionStatus)
@@ -281,6 +284,13 @@ class CgmTranslationTest {
             translation.submit(CgmIntent.DeviceReconnectFailed)
             advanceUntilIdle()
             assertEquals(CgmConnectionStatus.Disconnected, translation.uiState.value.connectionStatus)
+
+            // 最终失败后点“已掉线”：重新上报 ConnectionLost，让 Root 再起一轮重连
+            outputs.clear()
+            translation.submit(CgmIntent.Reconnect)
+            advanceUntilIdle()
+            assertEquals(listOf(CgmOutput.ConnectionLost), outputs)
+            assertEquals(CgmConnectionStatus.Reconnecting, translation.uiState.value.connectionStatus)
         } finally {
             store.clear()
             Dispatchers.resetMain()
@@ -388,7 +398,15 @@ class CgmTranslationTest {
             advanceUntilIdle()
 
             assertEquals(
-                listOf(CgmOutput.ShortDone(CgmCommandPurpose.SYNC_TIME)), outputs)
+                listOf(
+                    CgmOutput.ShortDone(
+                        CgmCommandPurpose.SYNC_TIME,
+                        atMillis = 0L,
+                        patchId = "patch-1",
+                    )
+                ),
+                outputs
+            )
             assertEquals(
                 CgmShortResult(CgmCommandPurpose.SYNC_TIME, ok = true, message = "对时成功"),
                 translation.uiState.value.shortResult)
@@ -435,10 +453,7 @@ class CgmTranslationTest {
             assertEquals(
                 listOf(
                     CgmOutput.Failed("磁盘满"),
-                    CgmOutput.ReadCompleted(
-                        path = "cgm/s1.txt",
-                        lease = PatchLease("use-1", "patch-1", "cgm/patches/patch-1_1.txt"),
-                    )
+                    CgmOutput.ReadCompleted(path = "cgm/s1.txt")
                 ),
                 outputs)
             assertEquals(CgmReadPhase.STOPPED, translation.uiState.value.readPhase)
@@ -534,10 +549,10 @@ class CgmTranslationTest {
             advanceUntilIdle()
 
             // 一条链路三步:推文件 → 查任务 → 拉结果。
-            // 上传的是租约里的贴片归档文件，不是设备累计文件。
+            // Phase 5 起传当天 daily 文件；Phase 6 改为扫描目录取最新 .txt。
             assertEquals(
                 listOf(
-                    UploadEffect.UploadDataset("cgm/patches/patch-1_1.txt"),
+                    UploadEffect.UploadDataset(cgmDeviceDirectory("user-1", deviceId)),
                     UploadEffect.PollJob(42L),
                     UploadEffect.FetchResult(42L, 7L, 99L)
                 ),
@@ -641,6 +656,104 @@ class CgmTranslationTest {
             advanceUntilIdle()
 
             assertEquals(listOf(CgmOutput.Blocked("正在上传数据中,请等待执行完毕")), outputs)
+        } finally {
+            store.clear()
+            Dispatchers.resetMain()
+        }
+    }
+
+    // ── 07 §9 状态门禁：真正的按钮禁用由域层保证 ──
+
+    @Test
+    fun `an unsynced patch only opens time sync and replacement`() = runTest {
+        Dispatchers.setMain(StandardTestDispatcher(testScheduler))
+        val store = ViewModelStore()
+        val outputs = mutableListOf<CgmOutput>()
+        val uploadPort = FakeUploadPort()
+        val gate = FakePatchGate().apply {
+            snapshotValue = requireNotNull(snapshotValue).copy(
+                firstSyncAtMillis = null, lastDataPointAtMillis = null)
+        }
+        val port = FakeCgmPort()
+        try {
+            val translation = newTranslation(store, port, outputs::add, uploadPort, gate)
+
+            translation.submit(CgmIntent.ReadCache)
+            translation.submit(CgmIntent.UploadDataset)
+            translation.submit(CgmIntent.DeleteCache)
+            advanceUntilIdle()
+
+            assertEquals(emptyList<CgmReadEffect>(), port.readEffects)
+            assertEquals(emptyList<UploadEffect>(), uploadPort.effects)
+            assertEquals(emptyList<CgmShortEffect>(), port.shortEffects)
+            assertEquals(
+                List(3) { CgmOutput.Blocked("首次对时后才能读缓存、上传或删除") },
+                outputs
+            )
+
+            translation.submit(CgmIntent.SyncTime)
+            advanceUntilIdle()
+            val sync = port.shortEffects.single() as CgmShortEffect.SendCommand
+            assertEquals(CgmCommandPurpose.SYNC_TIME, sync.purpose)
+            assertEquals("patch-1", sync.session.patchId)
+            assertEquals("user-1", sync.session.userId)
+        } finally {
+            store.clear()
+            Dispatchers.resetMain()
+        }
+    }
+
+    @Test
+    fun `an expired patch keeps reads and uploads but closes time sync`() = runTest {
+        Dispatchers.setMain(StandardTestDispatcher(testScheduler))
+        val store = ViewModelStore()
+        val outputs = mutableListOf<CgmOutput>()
+        val uploadPort = FakeUploadPort()
+        val gate = FakePatchGate().apply {
+            snapshotValue = requireNotNull(snapshotValue).copy(expired = true)
+        }
+        val port = FakeCgmPort()
+        try {
+            val translation = newTranslation(store, port, outputs::add, uploadPort, gate)
+
+            translation.submit(CgmIntent.SyncTime)
+            advanceUntilIdle()
+            assertEquals(
+                listOf(CgmOutput.Blocked("贴片已到期或超过使用时长，不能再对时")), outputs)
+            assertEquals(emptyList<CgmShortEffect>(), port.shortEffects)
+
+            translation.submit(CgmIntent.ReadCache)
+            translation.submit(CgmIntent.UploadDataset)
+            advanceUntilIdle()
+            assertTrue(port.readEffects.any { it is CgmReadEffect.StartRead })
+            assertEquals(1, uploadPort.effects.size)
+        } finally {
+            store.clear()
+            Dispatchers.resetMain()
+        }
+    }
+
+    @Test
+    fun `no patch blocks every command`() = runTest {
+        Dispatchers.setMain(StandardTestDispatcher(testScheduler))
+        val store = ViewModelStore()
+        val outputs = mutableListOf<CgmOutput>()
+        val uploadPort = FakeUploadPort()
+        val gate = FakePatchGate().apply { snapshotValue = null }
+        val port = FakeCgmPort()
+        try {
+            val translation = newTranslation(store, port, outputs::add, uploadPort, gate)
+
+            translation.submit(CgmIntent.ReadCache)
+            translation.submit(CgmIntent.SyncTime)
+            translation.submit(CgmIntent.DeleteCache)
+            translation.submit(CgmIntent.UploadDataset)
+            advanceUntilIdle()
+
+            assertEquals(emptyList<CgmReadEffect>(), port.readEffects)
+            assertEquals(emptyList<CgmShortEffect>(), port.shortEffects)
+            assertEquals(emptyList<UploadEffect>(), uploadPort.effects)
+            assertEquals(List(4) { CgmOutput.Blocked("请先扫描贴片") }, outputs)
         } finally {
             store.clear()
             Dispatchers.resetMain()

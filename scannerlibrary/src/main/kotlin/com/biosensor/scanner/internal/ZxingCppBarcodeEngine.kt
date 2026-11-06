@@ -47,7 +47,6 @@ internal class ZxingCppBarcodeEngine : BarcodeEngine {
                     bottomRight = result.position.bottomRight.toScanPoint(),
                     bottomLeft = result.position.bottomLeft.toScanPoint(),
                 ),
-                // zxing-cpp 3.1.1 calls this orientation; 3.2 renames it to rotation.
                 rotationDegrees = result.orientation,
                 errorCorrectionLevel = result.ecLevel,
                 symbologyIdentifier = result.symbologyIdentifier,

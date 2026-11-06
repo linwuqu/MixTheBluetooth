@@ -1,0 +1,56 @@
+ALTER TABLE sensorPatch RENAME TO sensorPatch_old;
+
+CREATE TABLE sensorPatch (
+    patchId TEXT NOT NULL PRIMARY KEY,
+    modelId INTEGER,
+    lotNo TEXT,
+    manufacturedOn TEXT,
+    expiresOn TEXT,
+    maxUseMinutes INTEGER,
+    manufacturer TEXT,
+    traceabilityId TEXT,
+    createdAtMillis INTEGER NOT NULL
+);
+
+INSERT INTO sensorPatch(
+    patchId, modelId, lotNo, manufacturedOn, expiresOn,
+    maxUseMinutes, manufacturer, traceabilityId, createdAtMillis
+)
+SELECT patchId, modelId, lotNo, manufacturedOn, expiresOn,
+       maxUseMinutes, manufacturer, traceabilityId, parsedAtMillis
+FROM sensorPatch_old;
+
+DROP TABLE sensorPatch_old;
+
+DROP INDEX IF EXISTS patchUseActiveKey;
+DROP INDEX IF EXISTS patchUseOncePerDevice;
+DROP INDEX IF EXISTS patchUseByTime;
+
+ALTER TABLE patchUse RENAME TO patchUse_old;
+
+CREATE TABLE patchUse (
+    userId TEXT NOT NULL,
+    deviceId TEXT NOT NULL,
+    patchId TEXT NOT NULL,
+    activeKey TEXT,
+    createdAtMillis INTEGER NOT NULL,
+    firstSyncAtMillis INTEGER,
+    lastDataPointAtMillis INTEGER,
+    endedAtMillis INTEGER,
+    PRIMARY KEY (userId, deviceId, patchId)
+);
+
+INSERT INTO patchUse(
+    userId, deviceId, patchId, activeKey, createdAtMillis,
+    firstSyncAtMillis, lastDataPointAtMillis, endedAtMillis
+)
+SELECT userId, deviceId, patchId, activeKey, boundAtMillis,
+       firstSyncAtMillis, lastDataPointAtMillis, endedAtMillis
+FROM patchUse_old;
+
+DROP TABLE patchUse_old;
+
+CREATE UNIQUE INDEX patchUseActiveKey ON patchUse(activeKey);
+CREATE INDEX patchUseByTime ON patchUse(userId, deviceId, createdAtMillis);
+
+DROP TABLE IF EXISTS patchDataSegment;

@@ -50,6 +50,10 @@ import org.junit.Test
 @OptIn(ExperimentalCoroutinesApi::class)
 class RootWorkflowTest {
 
+    private companion object {
+        const val PATCH_ID = "550e8400-e29b-41d4-a716-446655440000"
+    }
+
     @Test
     fun `keeps auth and releases connection after logout`() =
         runTest {
@@ -148,7 +152,7 @@ class RootWorkflowTest {
             val cgmPort = FakeCgmPort()
             val cgmCache = buildList {
                 add(CgmRecord.Marker(MarkerKind.START, "Start Playback"))
-                add(CgmRecord.Log("LOG:1,1,95,2026-07-21 12:10:45"))
+                add(CgmRecord.Log(1, 1, 95, "2026-07-21 12:10:45", "LOG:1,1,95,2026-07-21 12:10:45"))
                 for (i in 1..95) {
                     add(
                         CgmRecord.Eis(
@@ -157,6 +161,9 @@ class RootWorkflowTest {
                         )
                     )
                 }
+                add(CgmRecord.Summarize(
+                    PATCH_ID, "2026-07-21 12:10:45", listOf("1.0", "2.0"),
+                    "$PATCH_ID:2026-07-21 12:10:45 1.0 2.0"))
                 add(CgmRecord.Marker(MarkerKind.END, "Playback all done"))
             }
             // 读流程:第一次读到一半断线(命令期消费者发现),重读(RetryRead)给完整缓存
@@ -227,31 +234,24 @@ class RootWorkflowTest {
     }
 
     /**
-     * 贴片域：这台设备已绑定一枚贴片。Cgm 命令的门禁要看到 ACTIVE 周期，
-     * 读完成后的归档在这里立即成功，避免 Root 测试被贴片整理卡住。
+     * 贴片域：这台设备已绑定并完成首次对时的贴片。Cgm 命令门禁（07 §9）要求
+     * ACTIVE + 已首对；对时记账由贴片域自己的测试覆盖，这里把事件吞掉即可。
      */
     private object BoundPatchPort : PatchPort {
         private val use = PatchUse(
-            useId = "use-1",
             info = PatchInfo(
                 patchId = "550e8400-e29b-41d4-a716-446655440000",
-                schemaVersion = 1,
                 maxUseMinutes = 120,
+                firstSyncAtMillis = 1L,
             ),
             userId = "user-1",
             deviceId = "AA:01",
-            boundAtMillis = 1L,
-            archivePath = "cgm/patches/550e8400-e29b-41d4-a716-446655440000_1.txt",
+            createdAtMillis = 1L,
         )
 
         override fun execute(effect: PatchEffect): Flow<PatchEvent> = when (effect) {
             is PatchEffect.LoadUses ->
                 flowOf(PatchEvent.UsesLoaded(use, listOf(use)))
-
-            is PatchEffect.ArchiveRead ->
-                flowOf(PatchEvent.ArchiveCompleted(use.copy(archivedPoints = 95)))
-
-            is PatchEffect.RebuildArchive -> flowOf(PatchEvent.RebuildFinished())
 
             else -> emptyFlow()
         }
@@ -370,7 +370,7 @@ class RootWorkflowTest {
     private fun FakeCgmPort.completeReadFlow() {
         val cache = buildList {
             add(CgmRecord.Marker(MarkerKind.START, "Start Playback"))
-            add(CgmRecord.Log("LOG:1,1,95,2026-07-21 12:10:45"))
+            add(CgmRecord.Log(1, 1, 95, "2026-07-21 12:10:45", "LOG:1,1,95,2026-07-21 12:10:45"))
             for (i in 1..95) {
                 add(
                     CgmRecord.Eis(
@@ -379,6 +379,9 @@ class RootWorkflowTest {
                     )
                 )
             }
+            add(CgmRecord.Summarize(
+                PATCH_ID, "2026-07-21 12:10:45", listOf("1.0", "2.0"),
+                "$PATCH_ID:2026-07-21 12:10:45 1.0 2.0"))
             add(CgmRecord.Marker(MarkerKind.END, "Playback all done"))
         }
         readResults = { effect ->

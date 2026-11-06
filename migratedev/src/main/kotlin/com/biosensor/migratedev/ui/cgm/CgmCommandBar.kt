@@ -23,10 +23,6 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.withTimeoutOrNull
 
-/** 命令栏:读缓存 / 上传分析 / 对时 / 删除。按钮常亮可点(1.7 ①)——冲突点击由 Translation
- *  拒绝并 report Blocked → 页面提示等待(1.7 ②),不做视觉禁用:
- *  禁用按钮无法给反馈,常亮 + 提示让用户明确知道"正在忙,命令被拒"。
- *  分两行:四个按钮挤一行时中文标签会被压到换行。 */
 @Composable
 fun CgmCommandBar(
     onRead: () -> Unit,
@@ -36,7 +32,8 @@ fun CgmCommandBar(
     onDelete: () -> Unit,
     readEnabled: Boolean = true,
     uploadEnabled: Boolean = true,
-    shortEnabled: Boolean = true,
+    syncTimeEnabled: Boolean = true,
+    deleteEnabled: Boolean = true,
 ) {
     val hapticFeedback = LocalHapticFeedback.current
     var suppressClickAfterForceStop by remember { mutableStateOf(false) }
@@ -59,8 +56,6 @@ fun CgmCommandBar(
                         if (!readEnabled) return@awaitEachGesture
                         awaitFirstDown(requireUnconsumed = false)
                         val released = withTimeoutOrNull(FORCE_STOP_HOLD_MILLIS) {
-                            // Button 自己会消费 pointer change；不能用 waitForUpOrCancellation，
-                            // 否则普通点击也会返回 null，被误判为“长按超时”。这里只看物理按压态。
                             while (true) {
                                 val event = awaitPointerEvent(PointerEventPass.Initial)
                                 if (event.changes.none { it.pressed }) break
@@ -71,7 +66,6 @@ fun CgmCommandBar(
                             suppressClickAfterForceStop = true
                             hapticFeedback.performHapticFeedback(HapticFeedbackType.LongPress)
                             onForceStopRead()
-                            // 强停只触发一次；消费阈值后的事件，避免 Button 在松手时补发普通点击。
                             while (true) {
                                 val event = awaitPointerEvent(PointerEventPass.Initial)
                                 event.changes.forEach { it.consume() }
@@ -93,12 +87,12 @@ fun CgmCommandBar(
         ) {
             OutlinedButton(
                 onClick = onSyncTime,
-                enabled = shortEnabled,
+                enabled = syncTimeEnabled,
                 modifier = Modifier.weight(1f)
             ) { Text("对时") }
             OutlinedButton(
                 onClick = onDelete,
-                enabled = shortEnabled,
+                enabled = deleteEnabled,
                 modifier = Modifier.weight(1f)
             ) { Text("删除") }
         }

@@ -37,7 +37,8 @@ import timber.log.Timber
 
 class UploadPortAdapterTest {
 
-    private val path = "cgm/AA_01.txt"
+    private val directory = "cgm/user-1/AA_01"
+    private val fileName = "2026-07-21.txt"
     private val now = 1_700_000_000_000L
     private val clock = Clock.fixed(Instant.ofEpochMilli(now), ZoneOffset.UTC)
 
@@ -62,9 +63,9 @@ class UploadPortAdapterTest {
         )
     }
 
-    private fun writeCacheFile(text: String) {
-        fileSystem.createDirectories("/app/received/cgm".toPath())
-        fileSystem.write("/app/received/$path".toPath()) { writeUtf8(text) }
+    private fun writeCacheFile(text: String, name: String = fileName) {
+        fileSystem.createDirectories("/app/received/$directory".toPath())
+        fileSystem.write("/app/received/$directory/$name".toPath()) { writeUtf8(text) }
     }
 
     private fun adapter(http: FakeHttpRemote) = UploadPortAdapter(
@@ -72,7 +73,7 @@ class UploadPortAdapterTest {
     )
 
     private suspend fun upload(api: FakeUploadApi, http: FakeHttpRemote = FakeHttpRemote(api)) =
-        adapter(http).execute(UploadEffect.UploadDataset(path)).first()
+        adapter(http).execute(UploadEffect.UploadDataset(directory)).first()
 
     private suspend fun poll(api: FakeUploadApi, http: FakeHttpRemote = FakeHttpRemote(api)) =
         adapter(http).execute(UploadEffect.PollJob(JOB_ID)).first()
@@ -91,18 +92,31 @@ class UploadPortAdapterTest {
         assertEquals(UploadEvent.DatasetAccepted(JOB_ID, DATASET_ID), result)
         assertEquals("token-1", api.token)
         assertEquals("0", api.parentId)
-        assertEquals("AA_01.txt", api.fileName)
+        assertEquals(fileName, api.fileName)
         // identify = 文件名_字节数_时间戳
         assertEquals(
-            "AA_01.txt_${cacheText.toByteArray(Charsets.UTF_8).size}_$now", api.identify
+            "${fileName}_${cacheText.toByteArray(Charsets.UTF_8).size}_$now", api.identify
         )
         assertEquals(cacheText.toByteArray(Charsets.UTF_8).size.toString(), api.fileSize)
         assertEquals(cacheText, api.fileText)
     }
 
     @Test
-    fun `missing cache file reports before any request`() = runTest {
-        fileSystem.delete("/app/received/$path".toPath())
+    fun `the latest day file in the directory is uploaded`() = runTest {
+        writeCacheFile("2026-07-20 08:00:00 1.0 正常\n", "2026-07-20.txt")
+        writeCacheFile(cacheText, "2026-07-22.txt")
+        val api = FakeUploadApi()
+
+        val result = upload(api)
+
+        assertEquals(UploadEvent.DatasetAccepted(JOB_ID, DATASET_ID), result)
+        assertEquals("2026-07-22.txt", api.fileName)
+        assertEquals(cacheText, api.fileText)
+    }
+
+    @Test
+    fun `directory without a txt reports before any request`() = runTest {
+        fileSystem.delete("/app/received/$directory/$fileName".toPath())
         val api = FakeUploadApi()
 
         val result = upload(api)

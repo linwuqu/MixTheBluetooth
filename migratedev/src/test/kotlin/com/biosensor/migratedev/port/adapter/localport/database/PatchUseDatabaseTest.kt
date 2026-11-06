@@ -10,7 +10,10 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 
-/** 使用周期的落库规矩：一台设备一个 ACTIVE、同片只能用一次、周期按时间倒排。 */
+/**
+ * 使用周期的落库规矩：一台设备一个 ACTIVE、同片只能用一次、周期按时间倒排；
+ * 贴片静态信息重扫不覆盖首次创建时间。
+ */
 class PatchUseDatabaseTest {
 
     private lateinit var driver: JdbcSqliteDriver
@@ -29,80 +32,68 @@ class PatchUseDatabaseTest {
     }
 
     private fun insertUse(
-        useId: String = "use-1",
-        patchId: String = "patch-a",
         userId: String = "user-1",
         deviceId: String = "AA:01",
-        boundAtMillis: Long = 10L,
-        state: String = "ACTIVE",
-        activeKey: String? = if (state == "ACTIVE") "$userId:$deviceId" else null,
-        firstSyncAtMillis: Long? = null,
+        patchId: String = "patch-a",
+        createdAtMillis: Long = 10L,
+        active: Boolean = true,
     ) = store.patchUse.insert(
-        useId = useId,
-        patchId = patchId,
         userId = userId,
         deviceId = deviceId,
-        boundAtMillis = boundAtMillis,
-        firstSyncAtMillis = firstSyncAtMillis,
-        lastDataPointAtMillis = null,
-        lastMeasuredAtText = null,
-        endedAtMillis = null,
-        state = state,
-        activeKey = activeKey,
-        archivePath = "cgm/patches/${patchId}_$boundAtMillis.txt",
-        archivedSegments = 0,
-        archivedMeasurements = 0,
-        archivedPoints = 0,
-        lastUploadAtMillis = null,
-        lastUploadResultId = null,
-        baselineDeviceBytes = 0,
-        baselineSegmentCount = 0,
-        baselineTailSha256 = null,
-        lastSummaryAtText = null,
-        lastSummaryEis1 = null,
-        lastSummaryEis2 = null,
-        lastSummaryCa = null,
-        createdAtMillis = boundAtMillis,
+        patchId = patchId,
+        activeKey = if (active) "$userId:$deviceId" else null,
+        createdAtMillis = createdAtMillis,
+        endedAtMillis = if (active) null else createdAtMillis + 1,
     )
 
-    private fun row(useId: String = "use-1") =
-        store.patchUse.selectById(useId).executeAsOne()
+    private fun insertPatch(patchId: String = "patch-a") = store.sensorPatch.insertIgnore(
+        patchId = patchId,
+        modelId = 1L,
+        lotNo = "LOT-1",
+        manufacturedOn = "2026-07-01",
+        expiresOn = "2027-07-01",
+        maxUseMinutes = 120L,
+        manufacturer = "VENDOR-A",
+        traceabilityId = "TRACE",
+        createdAtMillis = 10L,
+    )
+
+    private fun row(
+        userId: String = "user-1",
+        deviceId: String = "AA:01",
+        patchId: String = "patch-a",
+    ) = store.patchUse.selectByPatch(userId, deviceId, patchId).executeAsOne()
 
     @Test
     fun `the active cycle belongs to exactly one device`() {
-        insertUse(useId = "use-1", patchId = "patch-a", state = "ACTIVE")
-        insertUse(
-            useId = "use-2", patchId = "patch-b", userId = "user-2", state = "ENDED"
-        )
+        insertUse(patchId = "patch-a")
+        insertUse(userId = "user-2", patchId = "patch-b", active = false)
 
         assertEquals(
-            "use-1",
-            store.patchUse.selectActive("user-1", "AA:01").executeAsOneOrNull()?.useId
+            "patch-a",
+            store.patchUse.selectActive("user-1:AA:01").executeAsOneOrNull()?.patchId
         )
-        assertNull(store.patchUse.selectActive("user-2", "AA:01").executeAsOneOrNull())
-        assertNull(store.patchUse.selectActive("user-1", "BB:02").executeAsOneOrNull())
+        assertNull(store.patchUse.selectActive("user-2:AA:01").executeAsOneOrNull())
+        assertNull(store.patchUse.selectActive("user-1:BB:02").executeAsOneOrNull())
     }
 
     @Test
     fun `a second active cycle cannot steal the slot`() {
-        insertUse(useId = "use-1", patchId = "patch-a")
+        insertUse(patchId = "patch-a")
 
-        val failure = runCatching {
-            insertUse(useId = "use-2", patchId = "patch-b")
-        }.exceptionOrNull()
+        val failure = runCatching { insertUse(patchId = "patch-b") }
+            .exceptionOrNull()
 
         assertTrue("activeKey 唯一索引应拦住第二个 ACTIVE", failure != null)
     }
 
     @Test
     fun `the same patch cannot be used twice on one device`() {
-        insertUse(useId = "use-1", patchId = "patch-a", state = "ACTIVE")
-        store.patchUse.endActive(20L, "use-1")
+        insertUse(patchId = "patch-a")
+        store.patchUse.endActive(20L, "user-1:AA:01")
 
         val failure = runCatching {
-            insertUse(
-                useId = "use-2", patchId = "patch-a", boundAtMillis = 30L, state = "ENDED"
-            )
+            insertUse(patchId = "patch-a", active = false)
         }.exceptionOrNull()
 
         assertTrue("同设备同贴片只允许一个周期", failure != null)
@@ -110,136 +101,102 @@ class PatchUseDatabaseTest {
 
     @Test
     fun `cycles are listed newest first`() {
-        insertUse(useId = "use-a", patchId = "patch-a", boundAtMillis = 10L, state = "ENDED", activeKey = null)
-        insertUse(useId = "use-c", patchId = "patch-c", boundAtMillis = 30L)
-        store.patchUse.endActive(40L, "use-c")
-        insertUse(useId = "use-b", patchId = "patch-b", boundAtMillis = 20L, state = "ENDED", activeKey = null)
+        insertUse(patchId = "patch-a", createdAtMillis = 10L, active = false)
+        insertUse(patchId = "patch-c", createdAtMillis = 30L, active = false)
+        insertUse(patchId = "patch-b", createdAtMillis = 20L, active = false)
 
         assertEquals(
-            listOf("use-c", "use-b", "use-a"),
+            listOf("patch-c", "patch-b", "patch-a"),
             store.patchUse.selectByDevice("user-1", "AA:01")
-                .executeAsList().map { it.useId }
+                .executeAsList().map { it.patchId }
         )
     }
 
     @Test
     fun `ending a cycle frees the slot for the next patch`() {
-        insertUse(useId = "use-1", patchId = "patch-a")
+        insertUse(patchId = "patch-a")
 
-        store.patchUse.endActive(99L, "use-1")
-        insertUse(useId = "use-2", patchId = "patch-b", boundAtMillis = 100L)
+        store.patchUse.endActive(99L, "user-1:AA:01")
+        insertUse(patchId = "patch-b", createdAtMillis = 100L)
 
-        val ended = row("use-1")
-        assertEquals("ENDED", ended.state)
+        val ended = row(patchId = "patch-a")
         assertNull(ended.activeKey)
         assertEquals(99L, ended.endedAtMillis)
         assertEquals(
-            "use-2",
-            store.patchUse.selectActive("user-1", "AA:01").executeAsOneOrNull()?.useId
+            "patch-b",
+            store.patchUse.selectActive("user-1:AA:01").executeAsOneOrNull()?.patchId
         )
     }
 
     @Test
     fun `the first sync timestamp is written only once`() {
-        insertUse(firstSyncAtMillis = null)
+        insertPatch()
 
-        store.patchUse.recordFirstSync(5_000L, "use-1")
-        store.patchUse.recordFirstSync(9_000L, "use-1")
-
-        assertEquals(5_000L, row().firstSyncAtMillis)
-    }
-
-    @Test
-    fun `stats, last point, summary and upload all land on the cycle`() {
-        insertUse()
-
-        store.patchUse.updateStats(3L, 1L, 95L, "use-1")
-        store.patchUse.recordLastDataPoint(2_000L, "2026-10-01 08:00:00", "use-1")
-        store.patchUse.recordSummary(
-            "2026-10-01 08:00:00", "1", "2", "3", "use-1"
-        )
-        store.patchUse.recordUpload(3_000L, 42L, "use-1")
-
-        val stored = row()
-        assertEquals(3L, stored.archivedSegments)
-        assertEquals(1L, stored.archivedMeasurements)
-        assertEquals(95L, stored.archivedPoints)
-        assertEquals(2_000L, stored.lastDataPointAtMillis)
-        assertEquals("2026-10-01 08:00:00", stored.lastMeasuredAtText)
-        assertEquals("2026-10-01 08:00:00", stored.lastSummaryAtText)
-        assertEquals("1", stored.lastSummaryEis1)
-        assertEquals("2", stored.lastSummaryEis2)
-        assertEquals("3", stored.lastSummaryCa)
-        assertEquals(3_000L, stored.lastUploadAtMillis)
-        assertEquals(42L, stored.lastUploadResultId)
-    }
-
-    @Test
-    fun `a segment hash can only be booked once`() {
-        val insert = { useId: String ->
-            store.patchDataSegment.insert(
-                segmentHash = "hash-1",
-                useId = useId,
-                userId = "user-1",
-                deviceId = "AA:01",
-                patchId = "patch-a",
-                measurementKey = "AA:01:patch-a:2026-10-01 08:00:00",
-                kind = "EIS1",
-                logAtText = "2026-10-01 08:00:00",
-                logAtMillis = 1_000L,
-                pointCount = 95L,
-                eis1Summary = null,
-                eis2Summary = null,
-                caSummary = null,
-                createdAtMillis = 2_000L,
-            )
-        }
-        insert("use-1")
-        insert("use-2")
+        store.sensorPatch.recordFirstSync(5_000L, "patch-a")
+        store.sensorPatch.recordFirstSync(9_000L, "patch-a")
 
         assertEquals(
-            listOf("hash-1"),
-            store.patchDataSegment.selectHashesByUse("use-1").executeAsList()
+            5_000L,
+            store.sensorPatch.selectById("patch-a").executeAsOne().firstSyncAtMillis,
         )
-        assertEquals(
-            emptyList<String>(),
-            store.patchDataSegment.selectHashesByUse("use-2").executeAsList()
-        )
-        assertEquals(1, store.patchDataSegment.selectByDevice("user-1", "AA:01")
-            .executeAsList().size)
     }
 
     @Test
-    fun `patch static info is upserted by patch id`() {
-        fun upsert(vendor: String) = store.sensorPatch.upsert(
+    fun `the last data point only moves forward`() {
+        insertPatch()
+
+        store.sensorPatch.recordLastDataPointIfGreater(2_000L, "patch-a", 2_000L)
+        store.sensorPatch.recordLastDataPointIfGreater(1_000L, "patch-a", 1_000L)
+        assertEquals(
+            2_000L,
+            store.sensorPatch.selectById("patch-a").executeAsOne().lastDataPointAtMillis,
+        )
+
+        store.sensorPatch.recordLastDataPointIfGreater(3_000L, "patch-a", 3_000L)
+        assertEquals(
+            3_000L,
+            store.sensorPatch.selectById("patch-a").executeAsOne().lastDataPointAtMillis,
+        )
+    }
+
+    @Test
+    fun `patch static info keeps the first creation time`() {
+        store.sensorPatch.insertIgnore(
             patchId = "patch-a",
-            schemaVersion = 1L,
             modelId = 1L,
             lotNo = "LOT-1",
             manufacturedOn = "2026-07-01",
             expiresOn = "2027-07-01",
             maxUseMinutes = 120L,
-            calibrationRef = "CAL",
-            manufacturer = vendor,
+            manufacturer = "VENDOR-A",
             traceabilityId = "TRACE",
-            rawPayload = byteArrayOf(1, 2),
-            parsedAtMillis = 10L,
+            createdAtMillis = 10L,
         )
-
-        upsert("VENDOR-A")
-        upsert("VENDOR-B")
+        // 重扫同一枚：静态字段刷新，首次写入时刻不动（端口先 insertIgnore 再 updateStatic）
+        store.sensorPatch.insertIgnore(
+            patchId = "patch-a",
+            modelId = 1L,
+            lotNo = "LOT-1",
+            manufacturedOn = "2026-07-01",
+            expiresOn = "2027-07-01",
+            maxUseMinutes = 120L,
+            manufacturer = "VENDOR-B",
+            traceabilityId = "TRACE",
+            createdAtMillis = 20L,
+        )
+        store.sensorPatch.updateStatic(
+            modelId = 1L,
+            lotNo = "LOT-1",
+            manufacturedOn = "2026-07-01",
+            expiresOn = "2027-07-01",
+            maxUseMinutes = 120L,
+            manufacturer = "VENDOR-B",
+            traceabilityId = "TRACE",
+            patchId = "patch-a",
+        )
 
         val stored = store.sensorPatch.selectById("patch-a").executeAsOne()
         assertEquals("VENDOR-B", stored.manufacturer)
-        assertEquals(1L, stored.schemaVersion)
-    }
-
-    @Test
-    fun `the archive path can be corrected in place`() {
-        insertUse()
-
-        store.patchUse.updateArchivePath("cgm/patches/patch-a_10.txt", "use-1")
-
-        assertEquals("cgm/patches/patch-a_10.txt", row().archivePath)
+        assertEquals(10L, stored.createdAtMillis)
     }
 }

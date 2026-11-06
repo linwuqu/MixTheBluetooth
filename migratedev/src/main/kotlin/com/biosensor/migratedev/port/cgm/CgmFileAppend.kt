@@ -1,32 +1,114 @@
 package com.biosensor.migratedev.port.cgm
 
 import com.biosensor.migratedev.decisioncore.cgm.CgmFileAppendResult
+import com.biosensor.migratedev.decisioncore.cgm.CgmGroups
 import com.biosensor.migratedev.decisioncore.cgm.CgmRecord
+import com.biosensor.migratedev.decisioncore.cgm.CgmRecordParser
+import com.biosensor.migratedev.decisioncore.cgm.GroupDto
+import com.biosensor.migratedev.decisioncore.cgm.GroupParseResult
 
-/**
- * 入库校验:追加写之前,把本次记录和文件里已有的比一遍,整段重复的丢掉。
- * 例:文件已有 LOG A;本次收到 A、B。跳过整段 A,只追加完整的 B。
- */
+internal data class GroupKey(
+    val userId: String,
+    val deviceId: String,
+    val patchId: String,
+    val measuredAt: String,
+)
+
+internal data class CgmStoredFile(
+    val path: String,
+    val groups: List<GroupDto>,
+    val keptText: String,
+    val truncated: Boolean,
+) {
+    val points: Int get() = groups.sumOf { it.pointCount }
+}
+
 internal object CgmFileAppend {
     data class Plan(val text: String, val result: CgmFileAppendResult)
 
-    /**
-     * @param existing 文件里已有的记录(已解析,不是原始文本)
-     * @param records 本次待写入的记录
-     * @param appendLeadingNewline 文件非空且结尾没有换行时为 true——先补一个换行再接新段
-     */
+    fun keyOf(userId: String, deviceId: String, dto: GroupDto): GroupKey =
+        GroupKey(userId, deviceId, dto.patchId, dto.measuredAt)
+
+    fun scan(path: String, content: String): CgmStoredFile {
+        if (content.isBlank()) {
+            return CgmStoredFile(path, emptyList(), "", truncated = content.isNotEmpty())
+        }
+        val lines = content.lines()
+        val parsed = mutableListOf<Pair<Int, CgmRecord>>()
+        var badLine: Int? = null
+        for ((index, line) in lines.withIndex()) {
+            if (line.isBlank()) continue
+            val record = CgmRecordParser.parse(line)
+            if (record == null || record is CgmRecord.Invalid) {
+                badLine = index
+                break
+            }
+            parsed += index to record
+        }
+
+        val groups = mutableListOf<MutableList<Pair<Int, CgmRecord>>>()
+        for (item in parsed) {
+            when (val record = item.second) {
+                is CgmRecord.Marker -> return corrupt(
+                    path, "第 ${item.first + 1} 行不应出现回放边界: ${record.text}")
+                is CgmRecord.Log ->
+                    if (record.type == 1) {
+                        groups += mutableListOf(item)
+                    } else {
+                        if (groups.isEmpty()) return leadingFailure(path, item)
+                        groups.last() += item
+                    }
+                else -> {
+                    if (groups.isEmpty()) return leadingFailure(path, item)
+                    groups.last() += item
+                }
+            }
+        }
+
+        if (badLine != null) {
+            val laterType1 = lines.drop(badLine + 1).any {
+                (CgmRecordParser.parse(it) as? CgmRecord.Log)?.type == 1
+            }
+            val lastGroupStart = groups.lastOrNull()?.firstOrNull()?.first ?: -1
+            if (laterType1 || lastGroupStart < 0 || badLine < lastGroupStart) {
+                return corrupt(path, "第 ${badLine + 1} 行无法识别: ${lines[badLine]}")
+            }
+            groups.removeAt(groups.lastIndex)
+        }
+
+        val stored = mutableListOf<GroupDto>()
+        for ((index, group) in groups.withIndex()) {
+            val parsed = CgmGroups.parse(group.map { it.second })
+            if (parsed is GroupParseResult.Failed) {
+                if (index == groups.lastIndex) break
+                return corrupt(
+                    path,
+                    "第 ${group.first().first + 1} 行起的组损坏: ${parsed.reason}",
+                )
+            }
+            stored += (parsed as GroupParseResult.Ok).groups.singleOrNull()
+                ?: return corrupt(path, "第 ${group.first().first + 1} 行起的组缺少贴片编号")
+        }
+
+        val keptText = buildString {
+            stored.forEach { group -> group.lines.forEach { appendLine(it) } }
+        }
+        return CgmStoredFile(path, stored, keptText, truncated = keptText != content)
+    }
+
     fun plan(
+        userId: String,
+        deviceId: String,
         path: String,
-        existing: List<CgmRecord>,
-        records: List<CgmRecord>,
+        incoming: List<GroupDto>,
+        seen: Set<GroupKey>,
+        existingPoints: Int,
+        existingGroups: Int,
         appendLeadingNewline: Boolean,
     ): Plan {
-        val existingSegments = segments(existing)
-        val seen = existingSegments.mapTo(mutableSetOf()) { it.lines }
-        val added = mutableListOf<Segment>()
-        val duplicates = mutableListOf<Segment>()
-        for (segment in segments(records)) {
-            if (seen.add(segment.lines)) added += segment else duplicates += segment
+        val known = HashSet(seen)
+        val (added, duplicates) = incoming.partition {
+            known.add(keyOf(userId, deviceId, it))
         }
         val newLines = added.flatMap { it.lines }
         val text = if (newLines.isEmpty()) "" else buildString {
@@ -35,60 +117,24 @@ internal object CgmFileAppend {
         }
         return Plan(text, CgmFileAppendResult(
             path = path,
-            addedSegments = added.count { it.kind == SegmentKind.LOG },
-            duplicateSegments = duplicates.count { it.kind == SegmentKind.LOG },
+            addedSegments = added.sumOf { it.segmentCount() },
+            duplicateSegments = duplicates.sumOf { it.segmentCount() },
             addedPoints = added.sumOf { it.pointCount },
             duplicatePoints = duplicates.sumOf { it.pointCount },
-            totalPoints = existingSegments.sumOf { it.pointCount } + added.sumOf { it.pointCount },
-            addedSummaries = added.count { it.kind == SegmentKind.SUMMARY },
-            duplicateSummaries = duplicates.count { it.kind == SegmentKind.SUMMARY },
+            totalPoints = existingPoints + added.sumOf { it.pointCount },
+            addedSummaries = added.size,
+            duplicateSummaries = duplicates.size,
+            addedGroups = added.size,
+            duplicateGroups = duplicates.size,
+            groupCount = existingGroups + added.size,
         ))
     }
 
-    /**
-     * 分段:一个 LOG 声明带它后面的数据点;摘要单独成段。
-     *
-     * 摘要单独成段是为了重复读时的比对:整组重放时 LOG 段与数据点逐行相同,可以整段跳过;
-     * 若把摘要挂在 CA 段尾,摘要值一旦不同,整段 CA 都会被当成新数据重复写入。
-     * 边界标记不是数据,不参与分段。
-     */
-    private fun segments(records: List<CgmRecord>): List<Segment> {
-        val result = mutableListOf<Segment>()
-        var current: MutableList<CgmRecord>? = null
-        for (record in records) {
-            when (record) {
-                is CgmRecord.Marker -> Unit
-                is CgmRecord.Log -> {
-                    current = mutableListOf(record)
-                    result += Segment(current)
-                }
-                is CgmRecord.Summarize -> {
-                    result += Segment(mutableListOf(record))
-                    current = null
-                }
-                else -> {
-                    if (current == null) {
-                        current = mutableListOf()
-                        result += Segment(current)
-                    }
-                    current += record
-                }
-            }
-        }
-        return result
-    }
+    private fun GroupDto.segmentCount(): Int = lines.count { it.startsWith("LOG:") }
 
-    private enum class SegmentKind { LOG, SUMMARY, OTHER }
+    private fun leadingFailure(path: String, item: Pair<Int, CgmRecord>): Nothing =
+        corrupt(path, "第 ${item.first + 1} 行前缺少 EIS 段: ${item.second.text}")
 
-    /** `records` 在分段过程中还会增长，所以派生值用 getter 现算。 */
-    private class Segment(val records: List<CgmRecord>) {
-        val lines: List<String> get() = records.map { it.text }
-        val kind: SegmentKind
-            get() = when (records.firstOrNull()) {
-                is CgmRecord.Log -> SegmentKind.LOG
-                is CgmRecord.Summarize -> SegmentKind.SUMMARY
-                else -> SegmentKind.OTHER
-            }
-        val pointCount: Int get() = records.count { it is CgmRecord.Eis || it is CgmRecord.Ca }
-    }
+    private fun corrupt(path: String, reason: String): Nothing =
+        throw IllegalStateException("$path 损坏: $reason")
 }

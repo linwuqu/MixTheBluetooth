@@ -28,19 +28,12 @@ class OkioFileStore internal constructor(
     }
 
     companion object {
-        /**
-         * 分区根目录:
-         * - 业务文件(received / outgoing)放**外置**应用目录 `Android/data/<包名>/files`,
-         *   用户接 USB 或用文件管理器能看到;外置不可用时退回内部 filesDir。
-         * - 日志放内部 filesDir(随卸载清理),缓存放 cacheDir(系统可清)。
-         */
         fun create(context: Context): FileStore {
             val application = context.applicationContext
             val fileSystem = FileSystem.SYSTEM
             val internalRoot = application.filesDir.absolutePath.toPath()
             val externalRoot = application.getExternalFilesDir(null)?.absolutePath?.toPath()
             val dataRoot = externalRoot ?: internalRoot
-            // 首次切到外置存储:把内部目录里的旧业务文件搬过去,否则旧归档/设备文件会“消失”。
             if (externalRoot != null && externalRoot != internalRoot) {
                 listOf("received", "outgoing").forEach { name ->
                     runCatching {
@@ -91,7 +84,7 @@ class OkioFileStore internal constructor(
                 null
             } else {
                 FileEntry(
-                    relativePath = path.relativeTo(root).toString(),
+                    relativePath = path.relativeTo(root).toString().replace('\\', '/'),
                     size = metadata.size,
                     lastModifiedAtMillis = metadata.lastModifiedAtMillis,
                 )
@@ -137,10 +130,6 @@ class OkioFileStore internal constructor(
     }
 }
 
-/**
- * 把 [source] 下的文件逐个复制到 [target],已存在的目标不覆盖;返回复制了几个文件。
- * 源目录不存在时什么都不做。只用于第一次切换存储根目录。
- */
 internal fun migrateLegacyTree(fileSystem: FileSystem, source: Path, target: Path): Int {
     if (!fileSystem.exists(source)) return 0
     var copied = 0

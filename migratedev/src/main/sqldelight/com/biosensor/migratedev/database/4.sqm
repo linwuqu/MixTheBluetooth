@@ -1,0 +1,38 @@
+ALTER TABLE sensorPatch ADD COLUMN firstSyncAtMillis INTEGER;
+ALTER TABLE sensorPatch ADD COLUMN lastDataPointAtMillis INTEGER;
+
+UPDATE sensorPatch
+SET firstSyncAtMillis = (
+        SELECT MIN(patchUse.firstSyncAtMillis)
+        FROM patchUse
+        WHERE patchUse.patchId = sensorPatch.patchId
+    ),
+    lastDataPointAtMillis = (
+        SELECT MAX(patchUse.lastDataPointAtMillis)
+        FROM patchUse
+        WHERE patchUse.patchId = sensorPatch.patchId
+    );
+
+DROP INDEX IF EXISTS patchUseActiveKey;
+DROP INDEX IF EXISTS patchUseByTime;
+
+ALTER TABLE patchUse RENAME TO patchUse_old;
+
+CREATE TABLE patchUse (
+    userId TEXT NOT NULL,
+    deviceId TEXT NOT NULL,
+    patchId TEXT NOT NULL,
+    activeKey TEXT,
+    createdAtMillis INTEGER NOT NULL,
+    endedAtMillis INTEGER,
+    PRIMARY KEY (userId, deviceId, patchId)
+);
+
+INSERT INTO patchUse(userId, deviceId, patchId, activeKey, createdAtMillis, endedAtMillis)
+SELECT userId, deviceId, patchId, activeKey, createdAtMillis, endedAtMillis
+FROM patchUse_old;
+
+DROP TABLE patchUse_old;
+
+CREATE UNIQUE INDEX patchUseActiveKey ON patchUse(activeKey);
+CREATE INDEX patchUseByTime ON patchUse(userId, deviceId, createdAtMillis);

@@ -1,7 +1,3 @@
--- v2 -> v3：贴片从「绑定流水」升级为「使用周期 + 归档段」。
--- schema 版本 = .sqm 文件数 + 1；本文件落地后版本为 3。
--- 顺序：sensorPatch → patchUse → patchDataSegment → 索引 → 迁移旧行 → 删除旧表。
-
 CREATE TABLE sensorPatch (
     patchId TEXT NOT NULL PRIMARY KEY,
     schemaVersion INTEGER NOT NULL,
@@ -68,8 +64,6 @@ CREATE INDEX patchUseByTime ON patchUse(userId, deviceId, boundAtMillis);
 CREATE INDEX patchDataSegmentByUse ON patchDataSegment(useId, measurementKey, logAtText);
 CREATE INDEX patchDataSegmentByDevice ON patchDataSegment(userId, deviceId, logAtText);
 
--- 旧 patchBinding -> 静态信息（同 patchId 保留首次）。
--- schemaVersion 写 0：旧文本码不是 V1，不能混进版本序列。
 INSERT OR IGNORE INTO sensorPatch(
     patchId, schemaVersion, modelId, lotNo, manufacturedOn, expiresOn,
     maxUseMinutes, calibrationRef, manufacturer, traceabilityId,
@@ -79,8 +73,6 @@ SELECT patchId, 0, modelId, lotNo, manufacturedOn, expiresOn, maxUseMinutes,
        calibrationRef, NULL, NULL, CAST(rawCode AS BLOB), boundAtMillis
 FROM patchBinding;
 
--- 旧 patchBinding -> 使用周期：每个 (userId, deviceId) 最近一条 ACTIVE，其余 ENDED。
--- rowid 作为同毫秒并列的 tie-breaker。归档文件由 RebuildArchive 生成，这里只算路径。
 INSERT OR IGNORE INTO patchUse(
     useId, patchId, userId, deviceId, boundAtMillis,
     firstSyncAtMillis, lastDataPointAtMillis, lastMeasuredAtText,

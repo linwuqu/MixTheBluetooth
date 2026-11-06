@@ -27,6 +27,21 @@ class CgmShortDecisionTest {
     }
 
     @Test
+    fun `short request carries the patch identity into the session`() {
+        val result = reduce(
+            CgmShortState.Idle,
+            CgmShortEvent.ShortRequested(
+                "s2", "AA:01", CgmCommandPurpose.SYNC_TIME,
+                userId = "user-1", patchId = "patch-9",
+            )
+        )
+
+        val sent = result.effects.single() as CgmShortEffect.SendCommand
+        assertEquals("user-1", sent.session.userId)
+        assertEquals("patch-9", sent.session.patchId)
+    }
+
+    @Test
     fun `short command from done or failed restarts`() {
         for (terminal in listOf(
             CgmShortState.Done(session, CgmCommandPurpose.SYNC_TIME),

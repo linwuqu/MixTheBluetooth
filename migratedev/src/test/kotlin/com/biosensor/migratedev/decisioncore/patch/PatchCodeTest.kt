@@ -1,7 +1,6 @@
 package com.biosensor.migratedev.decisioncore.patch
 
 import java.time.LocalDate
-import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -22,7 +21,6 @@ class PatchCodeTest {
         manufacturedOn = LocalDate.parse("2026-07-01"),
         expiresOn = LocalDate.parse("2027-07-01"),
         maxUseMinutes = 120,
-        calibrationRef = "DEMO-CAL",
         manufacturer = manufacturer,
         traceabilityId = traceability,
     )
@@ -37,17 +35,14 @@ class PatchCodeTest {
     fun `encode decode round trips every V1 field`() {
         val code = ok(PatchCodec.encode(sample()))
 
-        assertEquals(PROTOCOL_VERSION, code.schemaVersion)
         assertEquals(uuid, code.patchId)
         assertEquals(1, code.modelId)
         assertEquals("DEMO-260701", code.lotNo)
         assertEquals(LocalDate.parse("2026-07-01"), code.manufacturedOn)
         assertEquals(LocalDate.parse("2027-07-01"), code.expiresOn)
         assertEquals(120, code.maxUseMinutes)
-        assertEquals("DEMO-CAL", code.calibrationRef)
         assertEquals("DEMO-VENDOR", code.manufacturer)
         assertEquals("TRACE-001", code.traceabilityId)
-        assertArrayEquals(PatchCodec.encode(sample()), code.rawPayload)
     }
 
     @Test
@@ -82,21 +77,31 @@ class PatchCodeTest {
     }
 
     @Test
-    fun `unknown optional extension survives round trip`() {
-        val code = sample().copy(extensions = mapOf(0x20 to "aGVsbG8="))
+    fun `reserved calibration tag is skipped without failing the code`() {
+        val decoded = ok(encodedWith(tlv(0x07, "DEMO-CAL".toByteArray())))
 
-        val decoded = ok(PatchCodec.encode(code))
+        assertEquals(uuid, decoded.patchId)
+    }
 
-        assertEquals(mapOf(0x20 to "aGVsbG8="), decoded.extensions)
+    @Test
+    fun `optional extension tags are skipped without failing the code`() {
+        val decoded = ok(encodedWith(tlv(0x20, "hello".toByteArray())))
+
+        assertEquals(uuid, decoded.patchId)
+    }
+
+    @Test
+    fun `duplicate skipped tag is still rejected`() {
+        val field = tlv(0x07, byteArrayOf(1))
+
+        val reason = rejected(encodedWith(field, field))
+
+        assertTrue(reason, reason.contains("重复"))
     }
 
     @Test
     fun `critical unknown extension asks for app upgrade`() {
-        val original = PatchCodec.encode(sample())
-        val payload = original.copyOfRange(PATCH_HEADER_SIZE, original.size) +
-            byteArrayOf(0x80.toByte(), 1, 0)
-
-        val reason = rejected(header(payload.size) + payload)
+        val reason = rejected(encodedWith(tlv(0x80, byteArrayOf(0))))
 
         assertTrue(reason, reason.contains("升级 App"))
     }
@@ -214,14 +219,25 @@ class PatchCodeTest {
 
     @Test
     fun `optional fields absent stay null`() {
-        val code = sample(traceability = null).copy(modelId = null, calibrationRef = null)
+        val code = sample(traceability = null).copy(modelId = null)
 
         val decoded = ok(PatchCodec.encode(code))
 
         assertNull(decoded.modelId)
-        assertNull(decoded.calibrationRef)
         assertNull(decoded.traceabilityId)
     }
+
+    /** 在合法样例的载荷末尾追加字段，重组头部的长度。 */
+    private fun encodedWith(vararg fields: ByteArray): ByteArray {
+        val original = PatchCodec.encode(sample())
+        val payload = fields.fold(
+            original.copyOfRange(PATCH_HEADER_SIZE, original.size)
+        ) { acc, field -> acc + field }
+        return header(payload.size) + payload
+    }
+
+    private fun tlv(tag: Int, value: ByteArray): ByteArray =
+        byteArrayOf(tag.toByte(), value.size.toByte()) + value
 
     private fun header(payloadLength: Int): ByteArray = byteArrayOf(
         0x43, 0x47, 1, 0, 0, 0,

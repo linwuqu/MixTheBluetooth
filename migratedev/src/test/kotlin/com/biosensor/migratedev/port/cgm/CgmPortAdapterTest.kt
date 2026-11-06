@@ -1,10 +1,14 @@
 package com.biosensor.migratedev.port.cgm
 
+import com.biosensor.migratedev.decisioncore.cgm.CgmGroups
+import com.biosensor.migratedev.decisioncore.cgm.GroupParseResult
 import com.biosensor.migratedev.decisioncore.cgm.CgmCommandPurpose
+import com.biosensor.migratedev.decisioncore.cgm.CgmPatchDataPoint
 import com.biosensor.migratedev.decisioncore.cgm.CgmReadEffect
 import com.biosensor.migratedev.decisioncore.cgm.CgmReadEvent
 import com.biosensor.migratedev.decisioncore.cgm.CgmRecord
 import com.biosensor.migratedev.decisioncore.cgm.CgmSession
+import com.biosensor.migratedev.decisioncore.cgm.GroupDto
 import com.biosensor.migratedev.decisioncore.cgm.CgmShortEffect
 import com.biosensor.migratedev.decisioncore.cgm.CgmShortEvent
 import com.biosensor.migratedev.decisioncore.cgm.MarkerKind
@@ -23,7 +27,9 @@ import com.biosensor.migratedev.decisioncore.cgm.CgmFileAppendResult
 import org.junit.Assert.assertFalse
 import java.time.Clock
 import java.time.Instant
+import java.time.LocalDateTime
 import java.time.ZoneOffset
+import java.time.format.DateTimeFormatter
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -44,7 +50,16 @@ import org.junit.Test
 
 class CgmPortAdapterTest {
 
-    private val session = CgmSession(id = "s1", deviceId = "AA:01")
+    private companion object {
+        const val PATCH_ID = "550e8400-e29b-41d4-a716-446655440000"
+    }
+
+    private val session = CgmSession(
+        id = "s1",
+        deviceId = "AA:01",
+        userId = "user-1",
+        patchId = "550e8400-e29b-41d4-a716-446655440000",
+    )
     private val clock = Clock.fixed(
         Instant.parse("2026-07-21T04:00:00Z"), ZoneOffset.UTC
     )
@@ -61,7 +76,7 @@ class CgmPortAdapterTest {
             bluetooth = bluetooth,
             files = files,
             clock = clock,
-            commandIdleTimeoutMillis = 100L
+            commandTimeoutMillis = 100L
         )
     }
 
@@ -293,22 +308,42 @@ class CgmPortAdapterTest {
     }
 
     @Test
-    fun `read flow does not time out while data keeps flowing`() = runTest {
-        // 空闲超时语义:数据流进行中不超时——大缓存回放可远超总时长窗(故障分析 12 §4.9)。
-        // 5 块 × 30ms 间隔 = 150ms 虚拟时长 > 100ms 空闲阈值;若按总时长算早已超时。
+    fun `read flow keeps receiving while data keeps arriving`() = runTest {
+        // 空闲超时语义:每来一批数据就重新计时,总时长超过 100ms 也不会被截断。
         bluetooth.results = flow {
             emit(BluetoothEvent.DataSentAck("ALL\n\r".encodeToByteArray().size))
+            emit(BluetoothEvent.DataReceived("Start Playback\n".encodeToByteArray()))
             repeat(5) {
                 delay(30)
                 emit(BluetoothEvent.DataReceived("$eisText\n".encodeToByteArray()))
             }
+            emit(BluetoothEvent.DataReceived("Playback all done\n".encodeToByteArray()))
         }
 
         val events = port.execute(CgmReadEffect.StartRead(session)).toList()
 
-        assertEquals(5, events.filterIsInstance<CgmReadEvent.RecordsProduced>().size)
+        val produced = events.filterIsInstance<CgmReadEvent.RecordsProduced>()
+        assertEquals("持续到达的数据都应收到", 7, produced.size)
         assertEquals(CgmReadEvent.CommandAccepted(session.id), events.first())
-        // 唯一一次超时来自流结束(全程没收到 END),不是空闲超时
+        assertTrue(events.none { it is CgmReadEvent.CommandTimeout })
+    }
+
+    @Test
+    fun `read flow times out after the last data arrives`() = runTest {
+        // 数据停了才开始计时:5 块 × 30ms 后静默 100ms → 空闲超时。
+        bluetooth.results = flow {
+            emit(BluetoothEvent.DataSentAck("ALL\n\r".encodeToByteArray().size))
+            emit(BluetoothEvent.DataReceived("Start Playback\n".encodeToByteArray()))
+            repeat(5) {
+                delay(30)
+                emit(BluetoothEvent.DataReceived("$eisText\n".encodeToByteArray()))
+            }
+            awaitCancellation()
+        }
+
+        val events = port.execute(CgmReadEffect.StartRead(session)).toList()
+
+        assertEquals(6, events.count { it is CgmReadEvent.RecordsProduced })
         assertEquals(CgmReadEvent.CommandTimeout(session.id), events.last())
     }
 
@@ -329,7 +364,8 @@ class CgmPortAdapterTest {
 
     @Test
     fun `send sync time waits for device data as ack`() = runTest {
-        val payload = "TIME,2026,07,21,04,00,00\n\r".encodeToByteArray()
+        // 07 §4：对时命令必须带贴片编号。
+        val payload = "TIME,2026,07,21,04,00,00,${session.patchId}\n\r".encodeToByteArray()
         bluetooth.results = flowOf(
             BluetoothEvent.DataSentAck(payload.size),
             BluetoothEvent.DataReceived(byteArrayOf(0x01))   // 设备确认文本(形态待实测)
@@ -407,45 +443,61 @@ class CgmPortAdapterTest {
         )
     }
 
-    // ── 落盘 ──
+    // ── 落盘：每日文件 + 组键去重 ──
+
+    private val dayPath = "cgm/user-1/AA_01/2026-07-21.txt"
 
     @Test
-    fun `write file appends data without playback boundaries`() = runTest {
+    fun `write file appends groups to the account device day file`() = runTest {
         val records = segment()
 
-        val events = port.execute(CgmReadEffect.WriteFile(session, records)).toList()
+        val events = writeRecords(records)
 
-        assertEquals(listOf(CgmReadEvent.FileWritten(session.id, "cgm/AA_01.txt",
-            CgmFileAppendResult("cgm/AA_01.txt", 1, 0, 1, 0, 1),
-            writtenAtMillis = clock.millis())), events)
+        assertEquals(listOf(CgmReadEvent.FileWritten(
+            sessionId = session.id,
+            path = dayPath,
+            result = CgmFileAppendResult(
+                dayPath, 1, 0, 1, 0, 1,
+                addedSummaries = 1, duplicateSummaries = 0,
+                addedGroups = 1, duplicateGroups = 0, groupCount = 1,
+            ),
+            writtenAtMillis = clock.millis(),
+            dataPoints = listOf(CgmPatchDataPoint(PATCH_ID, measuredAtMillis("2026-07-21 12:10:45"))),
+        )), events)
         assertEquals(FileSpace.RECEIVED, files.space)
-        assertEquals("cgm/AA_01.txt", files.path)
+        assertEquals(dayPath, files.path)
         assertEquals(true, files.append)
-        assertEquals("LOG:1,1,1,2026-07-21 12:10:45\n$eisText\n", files.written.clone().readUtf8())
+        assertEquals(
+            "LOG:1,1,1,2026-07-21 12:10:45\n$eisText\n" +
+                "$PATCH_ID:2026-07-21 12:10:45 1.0 2.0\n",
+            files.written.clone().readUtf8()
+        )
     }
 
     @Test
     fun `write file failure emits FileWriteFailed`() = runTest {
         files.failNext = true
 
-        val events = port.execute(
-            CgmReadEffect.WriteFile(session, segment())
-        ).toList()
+        val events = writeRecords(segment())
 
         assertEquals(listOf(CgmReadEvent.FileWriteFailed(session.id, "文件追加失败: 磁盘满")), events)
     }
 
     @Test
-    fun `second session appends only segments missing from the device file`() = runTest {
+    fun `second session appends only the groups missing from the day file`() = runTest {
         val first = segment()
         val second = segment(number = 2, time = "2026-07-21 12:20:45")
-        port.execute(CgmReadEffect.WriteFile(session, first)).toList()
-        val events = port.execute(CgmReadEffect.WriteFile(session.copy(id = "s2"), first + second)).toList()
+        writeRecords(first)
+        val events = writeRecords(first + second, session.copy(id = "s2"))
         val saved = (events.single() as CgmReadEvent.FileWritten).result!!
+        assertEquals(1, saved.addedGroups)
+        assertEquals(1, saved.duplicateGroups)
         assertEquals(1, saved.addedSegments)
         assertEquals(1, saved.duplicateSegments)
         assertEquals(1, saved.addedPoints)
+        assertEquals(1, saved.duplicatePoints)
         assertEquals(2, saved.totalPoints)
+        assertEquals(2, saved.groupCount)
         assertEquals(2, files.writes)
         val text = files.written.clone().readUtf8()
         assertEquals(2, text.lineSequence().count { it.startsWith("LOG:") })
@@ -456,60 +508,215 @@ class CgmPortAdapterTest {
     @Test
     fun `reading the same cache again does not append or change the file`() = runTest {
         val records = segment()
-        port.execute(CgmReadEffect.WriteFile(session, records)).toList()
+        writeRecords(records)
         val original = files.written.clone().readUtf8()
-        val events = port.execute(CgmReadEffect.WriteFile(session.copy(id = "s2"), records)).toList()
+        val events = writeRecords(records, session.copy(id = "s2"))
         val saved = (events.single() as CgmReadEvent.FileWritten).result!!
+        assertEquals(0, saved.addedGroups)
+        assertEquals(1, saved.duplicateGroups)
         assertEquals(0, saved.addedPoints)
         assertEquals(1, saved.duplicatePoints)
+        assertEquals(1, saved.groupCount)
         assertEquals(1, files.writes)
         assertEquals(original, files.written.clone().readUtf8())
+        // 重复组也上报归属：使用时长要算到最后一个数据点
+        assertEquals(
+            listOf(CgmPatchDataPoint(PATCH_ID, measuredAtMillis("2026-07-21 12:10:45"))),
+            (events.single() as CgmReadEvent.FileWritten).dataPoints,
+        )
     }
 
     @Test
     fun `same point values at a different LOG time are preserved`() = runTest {
-        port.execute(CgmReadEffect.WriteFile(session, segment())).toList()
-        val events = port.execute(CgmReadEffect.WriteFile(
-            session, segment(time = "2026-07-21 12:20:45")
-        )).toList()
-        assertEquals(1, (events.single() as CgmReadEvent.FileWritten).result!!.addedPoints)
+        writeRecords(segment())
+        val events = writeRecords(segment(time = "2026-07-21 12:20:45"))
+        val saved = (events.single() as CgmReadEvent.FileWritten).result!!
+        assertEquals(1, saved.addedGroups)
+        assertEquals(1, saved.addedPoints)
         assertEquals(2, files.written.clone().readUtf8().lineSequence().count { it.startsWith("EIS:") })
     }
 
     @Test
-    fun `devices use different cumulative files`() = runTest {
-        port.execute(CgmReadEffect.WriteFile(session, segment())).toList()
+    fun `devices use different day files`() = runTest {
+        writeRecords(segment())
         val other = session.copy(id = "s2", deviceId = "BB:02")
-        val event = port.execute(CgmReadEffect.WriteFile(other, segment())).toList().single() as CgmReadEvent.FileWritten
-        assertEquals("cgm/BB_02.txt", event.path)
-        assertEquals(0, event.result!!.duplicatePoints)
+        val event = writeRecords(segment(), other).single() as CgmReadEvent.FileWritten
+        assertEquals("cgm/user-1/BB_02/2026-07-21.txt", event.path)
+        assertEquals(0, event.result!!.duplicateGroups)
         assertEquals(2, files.list(FileSpace.RECEIVED).size)
     }
 
     @Test
     fun `file read failure is not treated as an empty file`() = runTest {
-        port.execute(CgmReadEffect.WriteFile(session, segment())).toList()
+        writeRecords(segment())
         val original = files.written.clone().readUtf8()
         files.failRead = true
-        val events = port.execute(CgmReadEffect.WriteFile(session, segment(number = 2))).toList()
+        val events = writeRecords(segment(number = 2))
         assertTrue(events.single() is CgmReadEvent.FileWriteFailed)
         assertEquals(1, files.writes)
         assertEquals(original, files.written.clone().readUtf8())
     }
 
     @Test
-    fun `an incomplete stored segment prevents further append`() = runTest {
-        files.write(FileSpace.RECEIVED, "cgm/AA_01.txt", false).use {
-            (it as Buffer).writeUtf8("LOG:1,1,95,2026-07-21 12:10:45\n$eisText\n")
-        }
-        val events = port.execute(CgmReadEffect.WriteFile(session, segment(number = 2))).toList()
-        val failure = events.single() as CgmReadEvent.FileWriteFailed
-        assertTrue(failure.message.contains("已有文件校验失败"))
-        assertEquals(1, files.writes)
+    fun `a tail half group is dropped before appending`() = runTest {
+        seed(
+            "LOG:1,1,1,2026-07-21 11:00:00\n$eisText\n" +
+                "$PATCH_ID:2026-07-21 11:00:00 1.0 2.0\n" +
+                "LOG:2,1,95,2026-07-21 12:10:45\n$eisText\n"      // 断电残行：只有 1 点，无摘要
+        )
+        val events = writeRecords(segment(number = 3, time = "2026-07-21 13:00:00"))
+        val saved = (events.single() as CgmReadEvent.FileWritten).result!!
+        assertEquals(1, saved.addedGroups)
+        assertEquals("残组被截掉，不算已有组也不进重复计数", 0, saved.duplicateGroups)
+        assertEquals(2, saved.groupCount)
+        val text = files.written.clone().readUtf8()
+        assertFalse(text.contains("LOG:2"))
+        assertEquals(2, text.lineSequence().count { it.startsWith("LOG:") })
+        assertEquals("2026-07-21 13:00:00", text.lineSequence().last { it.startsWith("LOG:") }
+            .substringAfterLast(','))
     }
 
+    @Test
+    fun `an incomplete group in the middle stops the write`() = runTest {
+        seed(
+            "LOG:1,1,95,2026-07-21 11:00:00\n$eisText\n" +      // 中间组：声明 95 点只有 1 点
+                "LOG:2,1,1,2026-07-21 12:10:45\n$eisText\n" +
+                "$PATCH_ID:2026-07-21 12:10:45 1.0 2.0\n"
+        )
+        val original = files.written.clone().readUtf8()
+        val events = writeRecords(segment(number = 3, time = "2026-07-21 13:00:00"))
+        val failure = events.single() as CgmReadEvent.FileWriteFailed
+        assertTrue(failure.message, failure.message.contains("损坏"))
+        assertEquals(1, files.writes)   // 只有 seed 那一次写入
+        assertEquals(original, files.written.clone().readUtf8())
+    }
+
+    @Test
+    fun `a read with no new groups does not create a file`() = runTest {
+        val events = port.execute(
+            CgmReadEffect.WriteFile(session, emptyList())
+        ).toList()
+        val saved = (events.single() as CgmReadEvent.FileWritten).result!!
+        assertEquals(dayPath, saved.path)
+        assertEquals(0, saved.groupCount)
+        assertEquals(0, files.writes)
+        assertTrue(files.list(FileSpace.RECEIVED).isEmpty())
+    }
+
+    @Test
+    fun `groups archived on an earlier day are deduplicated`() = runTest {
+        writeRecords(segment())
+        val nextDay = CgmPortAdapter(
+            bluetooth = bluetooth,
+            files = files,
+            clock = Clock.fixed(Instant.parse("2026-07-22T04:00:00Z"), ZoneOffset.UTC),
+            commandTimeoutMillis = 100L,
+        )
+        val repeated = nextDay.execute(CgmReadEffect.WriteFile(
+            session.copy(id = "s2"), groupsOf(segment())
+        )).toList().single() as CgmReadEvent.FileWritten
+        assertEquals("cgm/user-1/AA_01/2026-07-22.txt", repeated.path)
+        assertEquals(0, repeated.result!!.addedGroups)
+        assertEquals(1, files.list(FileSpace.RECEIVED).size)
+
+        val next = segment(number = 2, time = "2026-07-22 08:00:00")
+        val appended = nextDay.execute(CgmReadEffect.WriteFile(
+            session.copy(id = "s3"), groupsOf(next)
+        )).toList().single() as CgmReadEvent.FileWritten
+        assertEquals(1, appended.result!!.addedGroups)
+        assertEquals("2026-07-22.txt", appended.path.substringAfterLast('/'))
+    }
+
+    @Test
+    fun `a group measured on an earlier day lands in the read completion day file`() = runTest {
+        // 07 §8 /§10：文件名取读完成日，不是测量日。
+        val readOnLaterDay = CgmPortAdapter(
+            bluetooth = bluetooth,
+            files = files,
+            clock = Clock.fixed(Instant.parse("2026-07-30T04:00:00Z"), ZoneOffset.UTC),
+            commandTimeoutMillis = 100L,
+        )
+        val measuredOn27th = segment(time = "2026-07-27 12:10:45")
+
+        val event = readOnLaterDay.execute(CgmReadEffect.WriteFile(
+            session.copy(id = "s2"), groupsOf(measuredOn27th)
+        )).toList().single() as CgmReadEvent.FileWritten
+
+        assertEquals("cgm/user-1/AA_01/2026-07-30.txt", event.path)
+        assertEquals(1, event.result!!.addedGroups)
+        assertTrue(
+            "文件按读完成日命名，内容保留测量时间",
+            files.written.clone().readUtf8().contains("2026-07-27 12:10:45")
+        )
+    }
+
+    @Test
+    fun `multiple patches in one read share the day file and keep their own ids`() = runTest {
+        val otherPatch = "6ba7b810-9dad-11d1-80b4-00c04fd430c8"
+        val records = group(1, PATCH_ID, "2026-07-21 12:10:45") +
+            group(2, otherPatch, "2026-07-21 12:20:45")
+
+        val event = writeRecords(records).single() as CgmReadEvent.FileWritten
+
+        assertEquals(2, event.result!!.addedGroups)
+        assertEquals(2, event.result!!.groupCount)
+        assertEquals(2, event.result!!.addedPoints)
+        assertEquals(
+            listOf(
+                CgmPatchDataPoint(PATCH_ID, measuredAtMillis("2026-07-21 12:10:45")),
+                CgmPatchDataPoint(otherPatch, measuredAtMillis("2026-07-21 12:20:45")),
+            ),
+            event.dataPoints,
+        )
+        val text = files.written.clone().readUtf8()
+        assertEquals(2, text.lineSequence().count { it.startsWith("LOG:") })
+        assertEquals(2, text.lineSequence().count { it.startsWith("$otherPatch:") || it.startsWith("$PATCH_ID:") })
+    }
+
+    @Test
+    fun `unknown patch ids still write the file and are reported`() = runTest {
+        val unknown = "6ba7b810-9dad-11d1-80b4-00c04fd430c8"
+        val event = writeRecords(group(1, unknown, "2026-07-21 12:10:45"))
+            .single() as CgmReadEvent.FileWritten
+        assertEquals(1, event.result!!.addedGroups)
+        assertEquals(
+            listOf(CgmPatchDataPoint(unknown, measuredAtMillis("2026-07-21 12:10:45"))),
+            event.dataPoints,
+        )
+    }
+
+    private suspend fun writeRecords(
+        records: List<CgmRecord>,
+        target: CgmSession = session,
+        adapter: CgmPortAdapter = port,
+    ): List<CgmReadEvent> = adapter.execute(
+        CgmReadEffect.WriteFile(target, groupsOf(records))
+    ).toList()
+
+    private fun groupsOf(records: List<CgmRecord>): List<GroupDto> =
+        (CgmGroups.parse(records) as GroupParseResult.Ok).groups
+
+    /** 直接把已有文件塞进假存储，模拟上次断电/旧文件。 */
+    private fun seed(content: String) {
+        files.write(FileSpace.RECEIVED, dayPath, append = false).use {
+            (it as Buffer).writeUtf8(content)
+        }
+    }
+
+    private fun measuredAtMillis(text: String): Long =
+        LocalDateTime.parse(text, DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"))
+            .toInstant(ZoneOffset.UTC)
+            .toEpochMilli()
+
     private fun segment(number: Int = 1, time: String = "2026-07-21 12:10:45"): List<CgmRecord> =
-        listOf(CgmRecord.Log("LOG:$number,1,1,$time"), CgmRecord.Eis(1, 60, "a", "b", "c", "d", eisText))
+        group(number, PATCH_ID, time)
+
+    private fun group(number: Int, patchId: String, time: String): List<CgmRecord> =
+        listOf(
+            CgmRecord.Log(number, 1, 1, time, "LOG:$number,1,1,$time"),
+            CgmRecord.Eis(1, 60, "a", "b", "c", "d", eisText),
+            CgmRecord.Summarize(patchId, time, listOf("1.0", "2.0"), "$patchId:$time 1.0 2.0"),
+        )
 
     // ── 会话结束信号 ──
 
@@ -586,7 +793,8 @@ class CgmPortAdapterTest {
         }
 
         override fun list(space: FileSpace, relativePath: String): List<FileEntry> =
-            contents.map { (path, buffer) -> FileEntry(path, buffer.size, null) }
+            contents.filterKeys { relativePath.isEmpty() || it.startsWith("$relativePath/") }
+                .map { (path, buffer) -> FileEntry(path, buffer.size, null) }
 
         override fun delete(space: FileSpace, relativePath: String): FileDeleteResult =
             if (contents.remove(relativePath) != null) FileDeleteResult.Done else FileDeleteResult.None

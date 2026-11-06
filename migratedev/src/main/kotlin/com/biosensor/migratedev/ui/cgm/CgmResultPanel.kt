@@ -38,12 +38,6 @@ import com.biosensor.migratedev.translation.cgm.CgmUnitSummary
 import com.biosensor.migratedev.translation.cgm.toSummary
 import java.util.Locale
 
-/**
- * 分析结果面板:一个单元一张页签,一张曲线一组数字。
- *
- * 数字全部由曲线点算出(平均 / 高值占比 / 低值占比 / 时长),后端自己的那组统计单独一行标出来——
- * 两者口径不同(一个是这段曲线的,一个是整个数据集的),混在一起会让人以为对不上。
- */
 @Composable
 fun CgmResultPanel(
     state: CgmUiState,
@@ -52,12 +46,8 @@ fun CgmResultPanel(
     modifier: Modifier = Modifier
 ) {
     val result = state.result
-    // 滚动由 CgmScreen 的根 LazyColumn 统一负责,这里只铺内容;
-    // 若在 Lazy 条目里再套 verticalScroll,会因高度无界直接抛测量异常。
     Column(modifier.fillMaxWidth()) {
-        // 标题由页签给,这里只留一行概览
         if (result != null) {
-            // 点数据实算:后端的 point_count 实测给过 0,和下面画出来的曲线对不上会很难看
             val drawn = remember(result) { result.units.sumOf { it.points.size } }
             Text(
                 "共 ${result.unitCount} 个单元 · $drawn 个点",
@@ -114,7 +104,6 @@ private fun EmptyResult(phase: UploadPhase, onUpload: () -> Unit) {
     }
 }
 
-/** 后端自己那组统计:整个数据集的,不是当前这条曲线的。拉不到 info 时整段不出现。 */
 @Composable
 private fun BackendStats(stats: PredictionStats?) {
     if (stats == null) return
@@ -161,7 +150,6 @@ private fun UnitNumbers(summary: CgmUnitSummary, activeUse: PatchUse?) {
             Figure("高值", formatPercent(summary.highRatio))
             Figure("低值", formatPercent(summary.lowRatio))
         }
-        // MARD 拿不到就是"—":后端算不出来的值比不显示更糟,见 CgmResultPresentation 的说明
         val mard = summary.mard?.let { "MARD ${formatValue(it)}" } ?: "MARD —"
         Text(
             "时长 ${formatDuration(summary.durationMillis)} · ${summary.pointCount} 个点 · $mard",
@@ -228,22 +216,18 @@ private fun CgmResultPanelPreview() {
                 )
             ),
             activeUse = PatchUse(
-                useId = "preview-use",
                 info = PatchInfo(
                     patchId = "550e8400-e29b-41d4-a716-446655440000",
-                    schemaVersion = 1,
                     modelId = 1,
                     lotNo = "DEMO-260701",
                     manufacturedOn = java.time.LocalDate.parse("2026-07-01"),
                     expiresOn = java.time.LocalDate.parse("2027-07-01"),
                     maxUseMinutes = 120,
-                    calibrationRef = "DEMO-CAL",
                     manufacturer = "DEMO-VENDOR",
                 ),
                 userId = "u1",
                 deviceId = "AA:01",
-                boundAtMillis = 0,
-                archivePath = "cgm/patches/preview.txt",
+                createdAtMillis = 0,
             ),
             onUpload = {}
         )

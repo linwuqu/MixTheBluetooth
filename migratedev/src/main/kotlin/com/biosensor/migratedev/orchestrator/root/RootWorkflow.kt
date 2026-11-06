@@ -3,6 +3,7 @@ package com.biosensor.migratedev.orchestrator.root
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.ViewModelStore
 import com.biosensor.migratedev.decisioncore.cgm.CgmCommandPurpose
+import com.biosensor.migratedev.decisioncore.patch.PatchDataPoint
 import com.biosensor.migratedev.decisioncore.root.RootDecisionCore
 import com.biosensor.migratedev.decisioncore.root.RootEffect
 import com.biosensor.migratedev.decisioncore.root.RootEvent
@@ -28,20 +29,6 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.flow
 
-/**
- * 根工作流管理的是父编排器 RootWorkflow.orchestrator
- * 对于不同的业务域（登录、蓝牙连接等）他们各自由不同的子编排器进行管理（AuthTranslation.orchestrator等）
- * 他们是天然隔离的 但是这些子业务需要进行内容交换（session信息）、资源择机释放就使用父编排器 RootWorkflow.orchestrator进行管理
- *
- * 父子编排器并不需要双向通信
- * 父 -> 子:
- * 父通过调用子编排器的方法来下达指令 auth.submit(AuthIntent.Logout)
- * 子 -> 父:
- * 子通过构造时注入的 report 回调 向上输出事件 父在 report 函数中将子输出转化为自己的事件并 dispatch
- *
- * 我们在这里使用ViewModel进行子编排器的管理 即 AuthTranslation: ViewModel() 以此来确保 AutoClose
- * 同时 RootWorkflow: AutoCloseable 亦可以及时回收
- */
 class RootWorkflow(
     private val authPort: AuthPort,
     private val connectionPort: ConnectionPort,
@@ -60,7 +47,6 @@ class RootWorkflow(
     private var cgmStore: ViewModelStore? = null
     private var cgm: CgmTranslation? = null
 
-    /** 贴片是独立子域:与 Cgm 平级,各有各的 ViewModelStore(架构 13 §D3)。 */
     private var patchStore: ViewModelStore? = null
     private var patch: PatchTranslation? = null
 
@@ -149,13 +135,13 @@ class RootWorkflow(
             "PatchTranslation 已存在"
         }
 
-        // 先建贴片域:Cgm 的命令门禁要在构造时拿到 PatchGate,顺序不能反。
-        // 两者同生共死:都挂在 RunningCgm 上,各自一个 store 以便分开回收。
         val patchOwnStore = ViewModelStore()
         patchStore = patchOwnStore
         patch = ViewModelProvider(
             patchOwnStore, PatchTranslation.factory(
-                userId = userId, deviceId = deviceId, port = patchPort
+                userId = userId,
+                deviceId = deviceId,
+                port = patchPort,
             )
         )[PatchTranslation::class.java]
 
@@ -168,6 +154,7 @@ class RootWorkflow(
                 uploadPort = uploadPort,
                 patchGate = requireNotNull(patch),
                 report = ::report,
+                userId = userId,
             )
         )[CgmTranslation::class.java]
     }
@@ -183,9 +170,7 @@ class RootWorkflow(
     }
 
     private fun report(output: ConnectionOutput) {
-        // 重连成功:cgm 在 RunningCgm 时 CgmConnectedEvent 不改状态(幂等),此分支转发重连信号
         if (output is ConnectionOutput.Connected) cgm?.submit(CgmIntent.DeviceReconnected)
-        // 重连失败:转发 Cgm 域闭环终止(Root 状态不变,仅记录结论)
         if (output is ConnectionOutput.ReconnectFailed) {
             cgm?.submit(CgmIntent.DeviceReconnectFailed)
         }
@@ -207,26 +192,27 @@ class RootWorkflow(
     private fun report(output: CgmOutput) {
         when (output) {
             is CgmOutput.ReadCompleted -> {
-                // 贴片归档跟着读完成走:设备文件已落盘,把新段归到读开始时捕获的周期
-                output.lease?.let { lease ->
-                    patch?.onDataArchived(output.path, lease, output.writtenAtMillis)
-                }
                 orchestrator.dispatch(RootEvent.CgmCompletedEvent(output.path))
+                if (output.dataPoints.isNotEmpty()) {
+                    patch?.onDataPoints(output.dataPoints.map {
+                        PatchDataPoint(it.patchId, it.measuredAtMillis)
+                    })
+                }
             }
 
             is CgmOutput.ShortDone -> {
-                // 短命令结果由 UI 展示,不扰 Root;但对时成功要写贴片「首次对时」
-                if (output.purpose == CgmCommandPurpose.SYNC_TIME) {
-                    patch?.onSyncSucceeded(output.atMillis)
+                if (output.purpose == CgmCommandPurpose.SYNC_TIME &&
+                    output.patchId != null
+                ) {
+                    patch?.onSyncSucceeded(output.patchId, output.atMillis)
                 }
             }
 
             is CgmOutput.Failed ->
                 orchestrator.dispatch(RootEvent.CgmFailedEvent(output.message))
 
-            is CgmOutput.Blocked -> Unit     // 冲突提示走 CgmUiState.hint 页面内展示
+            is CgmOutput.Blocked -> Unit
 
-            // 断线:命令期消费者(Cgm flow)发现断线,连接域听不到(消费权转移)→ 转回驱动重连
             is CgmOutput.ConnectionLost ->
                 connection?.submit(ConnectionIntent.Reconnect)
         }

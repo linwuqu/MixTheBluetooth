@@ -7,15 +7,19 @@ import org.junit.Test
 class CgmReadDecisionTest {
 
     private val session = CgmSession(id = "s1", deviceId = "AA:01")
+    private val patchId = "550e8400-e29b-41d4-a716-446655440000"
 
-    /** 完整单段缓存:EIS 段 95 点 + LOG 声明 + START/END 边界。 */
+    /** 完整单段缓存:EIS 段 95 点 + LOG 声明 + UUID 摘要 + START/END 边界。 */
     private val fullCache = buildList {
         add(CgmRecord.Marker(MarkerKind.START, "Start Playback"))
-        add(CgmRecord.Log("LOG:1,1,95,2026-07-21 12:10:45"))
+        add(CgmRecord.Log(1, 1, 95, "2026-07-21 12:10:45", "LOG:1,1,95,2026-07-21 12:10:45"))
         for (i in 1..95) {
             add(CgmRecord.Eis(
                 i, 60 + (i - 1) * 10, "a", "b", "c", "d", "EIS:$i,${60 + (i - 1) * 10},a,b,c,d"))
         }
+        add(CgmRecord.Summarize(
+            patchId, "2026-07-21 12:10:45", listOf("1.0", "2.0"),
+            "$patchId:2026-07-21 12:10:45 1.0 2.0"))
         add(CgmRecord.Marker(MarkerKind.END, "Playback all done"))
     }
 
@@ -129,7 +133,10 @@ class CgmReadDecisionTest {
         assertEquals(fullCache, state.records)
         assertEquals(fullCache, state.report?.receivedRecords)
         // 写盘只写校验后的数据(已去重、已去边界标记)
-        assertEquals(listOf(CgmReadEffect.WriteFile(session, conclusion.records)), result.effects)
+        assertEquals(
+            listOf(CgmReadEffect.WriteFile(session, conclusion.groups)),
+            result.effects,
+        )
     }
 
     @Test
@@ -137,7 +144,7 @@ class CgmReadDecisionTest {
         // 声明 95 点只到 2 点:结构不完整 → 重读(累积保留)
         val incomplete = listOf(
             CgmRecord.Marker(MarkerKind.START, "Start Playback"),
-            CgmRecord.Log("LOG:1,1,95,2026-07-21 12:10:45"),
+            CgmRecord.Log(1, 1, 95, "2026-07-21 12:10:45", "LOG:1,1,95,2026-07-21 12:10:45"),
             CgmRecord.Eis(1, 60, "a", "b", "c", "d", "EIS:1,60,a,b,c,d"),
             CgmRecord.Eis(2, 70, "a", "b", "c", "d", "EIS:2,70,a,b,c,d"),
             CgmRecord.Marker(MarkerKind.END, "Playback all done")

@@ -11,8 +11,6 @@ import com.biosensor.migratedev.decisioncore.patch.PatchHistoryResult
 import com.biosensor.migratedev.decisioncore.patch.PatchHistoryState
 import com.biosensor.migratedev.decisioncore.patch.PatchInfo
 import com.biosensor.migratedev.decisioncore.patch.PatchUse
-import com.biosensor.migratedev.decisioncore.patch.PatchUseState
-import com.biosensor.migratedev.decisioncore.patch.patchArchivePath
 import com.biosensor.migratedev.port.patch.PatchPort
 import java.time.LocalDate
 import kotlinx.coroutines.Dispatchers
@@ -31,7 +29,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** 贴片翻译层：读周期、强制绑定、门禁租约、过期提醒、归档与后端历史。 */
+/** 贴片翻译层：读周期、强制绑定、门禁快照、过期提醒、后端历史。 */
 @OptIn(ExperimentalCoroutinesApi::class)
 class PatchTranslationTest {
 
@@ -50,50 +48,46 @@ class PatchTranslationTest {
         String(PatchCodec.encode(patchCode()), Charsets.ISO_8859_1)
 
     private fun use(
-        useId: String = "use-1",
+        active: Boolean = true,
         firstSyncAtMillis: Long? = null,
         lastDataPointAtMillis: Long? = null,
         expiresOn: LocalDate? = LocalDate.parse("2027-07-01"),
         maxUseMinutes: Int? = 120,
     ) = PatchUse(
-        useId = useId,
         info = PatchInfo(
             patchId = patchId,
-            schemaVersion = 1,
             lotNo = "DEMO-260701",
             expiresOn = expiresOn,
             maxUseMinutes = maxUseMinutes,
             manufacturer = "DEMO-VENDOR",
+            createdAtMillis = 1_000L,
+            firstSyncAtMillis = firstSyncAtMillis,
+            lastDataPointAtMillis = lastDataPointAtMillis,
         ),
         userId = "user-1",
         deviceId = "AA:01",
-        boundAtMillis = 1_000L,
-        firstSyncAtMillis = firstSyncAtMillis,
-        lastDataPointAtMillis = lastDataPointAtMillis,
-        archivePath = patchArchivePath(patchId, 1_000L),
+        createdAtMillis = 1_000L,
+        endedAtMillis = if (active) null else 2_000L,
     )
 
     private fun historyItem() = PatchHistoryItem(
-        useId = "use-1", patchId = patchId, lotNo = "DEMO-260701",
-        manufacturer = "DEMO-VENDOR", boundAtMillis = 1_000L,
-        firstSyncAtMillis = 2_000L, lastDataPointAtMillis = 3_000L,
-        measurementCount = 1, segmentCount = 4, pointCount = 95,
-        summaryAtText = "2026-10-01 08:00:00",
-        summaryEis1 = "1", summaryEis2 = "2", summaryCa = "3",
+        patchId = patchId,
+        lotNo = "DEMO-260701",
+        manufacturer = "DEMO-VENDOR",
+        createdAtMillis = 1_000L,
+        firstSyncAtMillis = 2_000L,
+        lastDataPointAtMillis = 3_000L,
+        endedAtMillis = null,
     )
 
     /**
      * 假端口：按真库的行为记账——绑定后旧周期结束、新周期成为 ACTIVE。
-     * 归档默认把新段记到对应周期上；测试要观察「整理中」时把 [holdArchive] 打开。
      */
     private class RecordingPatchPort : PatchPort {
         val effects = mutableListOf<PatchEffect>()
         var uses: List<PatchUse> = emptyList()
         var loadFailure: String? = null
         var bindFailure: String? = null
-        var archiveFailure: String? = null
-        var holdArchive = false
-        var rebuildReason: String? = null
         var historyResult: PatchHistoryResult = PatchHistoryResult.NotConfigured
         var measurementsResult: PatchHistoryResult = PatchHistoryResult.NotConfigured
 
@@ -103,7 +97,7 @@ class PatchTranslationTest {
                 is PatchEffect.LoadUses -> emit(
                     loadFailure?.let { PatchEvent.LoadFailed(it) }
                         ?: PatchEvent.UsesLoaded(
-                            uses.firstOrNull { it.state == PatchUseState.ACTIVE },
+                            uses.firstOrNull { it.active },
                             uses,
                         )
                 )
@@ -115,30 +109,23 @@ class PatchTranslationTest {
                     } else {
                         val code = effect.code
                         val use = PatchUse(
-                            useId = "use-bound",
                             info = PatchInfo(
                                 patchId = code.patchId,
-                                schemaVersion = code.schemaVersion,
                                 modelId = code.modelId,
                                 lotNo = code.lotNo,
                                 manufacturedOn = code.manufacturedOn,
                                 expiresOn = code.expiresOn,
                                 maxUseMinutes = code.maxUseMinutes,
-                                calibrationRef = code.calibrationRef,
                                 manufacturer = code.manufacturer,
                                 traceabilityId = code.traceabilityId,
+                                createdAtMillis = effect.atMillis,
                             ),
                             userId = effect.userId,
                             deviceId = effect.deviceId,
-                            boundAtMillis = effect.atMillis,
-                            archivePath = patchArchivePath(code.patchId, effect.atMillis),
+                            createdAtMillis = effect.atMillis,
                         )
                         uses = listOf(use) + uses.map {
-                            if (it.state == PatchUseState.ACTIVE) {
-                                it.copy(state = PatchUseState.ENDED)
-                            } else {
-                                it
-                            }
+                            if (it.active) it.copy(endedAtMillis = effect.atMillis) else it
                         }
                         emit(PatchEvent.Bound)
                     }
@@ -146,27 +133,7 @@ class PatchTranslationTest {
 
                 is PatchEffect.RecordFirstSync -> Unit
 
-                is PatchEffect.ArchiveRead -> if (!holdArchive) {
-                    val target = uses.firstOrNull { it.useId == effect.useId }
-                    val failure = archiveFailure
-                    when {
-                        failure != null -> emit(PatchEvent.ArchiveFailed(failure))
-                        target != null -> {
-                            val updated = target.copy(
-                                archivedSegments = target.archivedSegments + 3,
-                                archivedMeasurements = target.archivedMeasurements + 1,
-                                archivedPoints = target.archivedPoints + 95,
-                            )
-                            uses = uses.map {
-                                if (it.useId == updated.useId) updated else it
-                            }
-                            emit(PatchEvent.ArchiveCompleted(updated))
-                        }
-                    }
-                }
-
-                is PatchEffect.RebuildArchive ->
-                    emit(PatchEvent.RebuildFinished(rebuildReason))
+                is PatchEffect.RecordDataPoints -> Unit
 
                 is PatchEffect.LoadHistory -> emit(
                     PatchEvent.HistoryLoaded(
@@ -176,7 +143,7 @@ class PatchTranslationTest {
 
                 is PatchEffect.LoadMeasurements -> emit(
                     PatchEvent.MeasurementsLoaded(
-                        effect.useId, measurementsResult, effect.fromText, effect.toText
+                        effect.patchId, measurementsResult, effect.fromText, effect.toText
                     )
                 )
             }
@@ -341,21 +308,35 @@ class PatchTranslationTest {
     }
 
     @Test
-    fun `the gate hands out the active cycle and its archive path`() {
+    fun `the gate snapshot exposes the active cycle without ids`() {
         val active = use()
         val port = RecordingPatchPort().apply { uses = listOf(active) }
 
         patchTest(port) { translation ->
             val snapshot = requireNotNull(translation.snapshot())
-            assertEquals("use-1", snapshot.useId)
             assertEquals(patchId, snapshot.patchId)
-            assertEquals(PatchUseState.ACTIVE, snapshot.state)
-            assertFalse(snapshot.archiving)
+            assertTrue(snapshot.active)
+            assertFalse(snapshot.synced)
+            assertEquals(null, snapshot.firstSyncAtMillis)
+            assertEquals(
+                "UI 用同一份快照计算按钮可用性",
+                snapshot, translation.uiState.value.snapshot
+            )
+        }
+    }
 
-            val lease = requireNotNull(translation.acquireLease())
-            assertEquals("use-1", lease.useId)
-            assertEquals(patchId, lease.patchId)
-            assertEquals(active.archivePath, lease.archivePath)
+    @Test
+    fun `a late sync result for another patch is ignored`() {
+        val port = RecordingPatchPort().apply { uses = listOf(use()) }
+
+        patchTest(port) { translation ->
+            translation.onSyncSucceeded("6ba7b810-9dad-11d1-80b4-00c04fd430c8", 5_000L)
+            advanceUntilIdle()
+
+            assertEquals(null, translation.uiState.value.activeUse?.firstSyncAtMillis)
+            assertEquals(
+                0, port.effects.filterIsInstance<PatchEffect.RecordFirstSync>().size
+            )
         }
     }
 
@@ -363,7 +344,6 @@ class PatchTranslationTest {
     fun `the gate refuses commands without an active cycle`() {
         patchTest { translation ->
             assertNull(translation.snapshot())
-            assertNull(translation.acquireLease())
         }
     }
 
@@ -373,12 +353,10 @@ class PatchTranslationTest {
         val port = RecordingPatchPort().apply { uses = listOf(active) }
 
         patchTest(port) { translation ->
-            assertEquals("贴片已过期，建议更换", translation.uiState.value.warning)
-            assertTrue(requireNotNull(translation.snapshot()).expired)
-            assertTrue(
-                "产品口径：过期只提醒，不硬阻断",
-                translation.acquireLease() != null
+            assertEquals(
+                listOf("贴片已超过有效期，建议更换"), translation.uiState.value.warnings
             )
+            assertTrue(requireNotNull(translation.snapshot()).expired)
         }
     }
 
@@ -392,9 +370,28 @@ class PatchTranslationTest {
         val port = RecordingPatchPort().apply { uses = listOf(active) }
 
         patchTest(port) { translation ->
-            assertEquals("使用时长已超过上限，建议更换", translation.uiState.value.warning)
+            assertEquals(
+                listOf("使用时长已超过上限，建议更换"), translation.uiState.value.warnings
+            )
             assertTrue(requireNotNull(translation.snapshot()).overLimit)
-            assertTrue(translation.acquireLease() != null)
+        }
+    }
+
+    @Test
+    fun `expired and over limit warn on two separate lines`() {
+        val active = use(
+            expiresOn = LocalDate.parse("2026-10-01"),
+            firstSyncAtMillis = 1_000_000L,
+            lastDataPointAtMillis = 1_000_000L + 2 * 60 * 60_000L,
+            maxUseMinutes = 60,
+        )
+        val port = RecordingPatchPort().apply { uses = listOf(active) }
+
+        patchTest(port) { translation ->
+            assertEquals(
+                listOf("贴片已超过有效期，建议更换", "使用时长已超过上限，建议更换"),
+                translation.uiState.value.warnings,
+            )
         }
     }
 
@@ -403,11 +400,11 @@ class PatchTranslationTest {
         val port = RecordingPatchPort().apply { uses = listOf(use()) }
 
         patchTest(port) { translation ->
-            translation.onSyncSucceeded(5_000L)
+            translation.onSyncSucceeded(patchId, 5_000L)
             advanceUntilIdle()
             assertEquals(5_000L, translation.uiState.value.activeUse?.firstSyncAtMillis)
 
-            translation.onSyncSucceeded(9_000L)
+            translation.onSyncSucceeded(patchId, 9_000L)
             advanceUntilIdle()
 
             assertEquals(
@@ -417,44 +414,6 @@ class PatchTranslationTest {
             assertEquals(
                 1, port.effects.filterIsInstance<PatchEffect.RecordFirstSync>().size
             )
-        }
-    }
-
-    @Test
-    fun `a finished read archives into the leased cycle and refreshes the card`() {
-        val port = RecordingPatchPort().apply { uses = listOf(use()) }
-
-        patchTest(port) { translation ->
-            val lease = requireNotNull(translation.acquireLease())
-            translation.onDataArchived("cgm/AA_01.txt", lease, 6_000L)
-            advanceUntilIdle()
-
-            val effect = port.effects.filterIsInstance<PatchEffect.ArchiveRead>().single()
-            assertEquals("use-1", effect.useId)
-            assertEquals("cgm/AA_01.txt", effect.devicePath)
-            assertEquals(6_000L, effect.writtenAtMillis)
-
-            val state = translation.uiState.value
-            assertFalse(state.archiving)
-            assertEquals(95, state.activeUse?.archivedPoints)
-        }
-    }
-
-    @Test
-    fun `commands are blocked while a read is being archived`() {
-        val port = RecordingPatchPort().apply {
-            uses = listOf(use())
-            holdArchive = true
-        }
-
-        patchTest(port) { translation ->
-            val lease = requireNotNull(translation.acquireLease())
-            translation.onDataArchived("cgm/AA_01.txt", lease, 6_000L)
-            advanceUntilIdle()
-
-            assertTrue(translation.uiState.value.archiving)
-            assertTrue(requireNotNull(translation.snapshot()).archiving)
-            assertNull("整理期间不能再取租约", translation.acquireLease())
         }
     }
 
@@ -499,38 +458,18 @@ class PatchTranslationTest {
     }
 
     @Test
-    fun `expanding a cycle stores its measurement result`() {
+    fun `expanding a patch stores its measurement result`() {
         val result = PatchHistoryResult.Ok(emptyList())
         val port = RecordingPatchPort().apply { measurementsResult = result }
 
         patchTest(port) { translation ->
-            translation.submit(PatchIntent.ExpandUse("use-1", "甲", "乙"))
+            translation.submit(PatchIntent.ExpandPatch(patchId, "甲", "乙"))
             advanceUntilIdle()
 
             val effect = port.effects
                 .filterIsInstance<PatchEffect.LoadMeasurements>().single()
-            assertEquals("use-1", effect.useId)
-            assertEquals(mapOf("use-1" to result), translation.uiState.value.measurements)
-        }
-    }
-
-    @Test
-    fun `manual rebuild reports partial results and reloads the cycles`() {
-        val port = RecordingPatchPort().apply { uses = listOf(use()) }
-
-        patchTest(port) { translation ->
-            port.rebuildReason = "2 个测量组不完整"
-            val before = port.effects.filterIsInstance<PatchEffect.RebuildArchive>().size
-
-            translation.submit(PatchIntent.Rebuild)
-            advanceUntilIdle()
-
-            assertEquals(
-                before + 1,
-                port.effects.filterIsInstance<PatchEffect.RebuildArchive>().size
-            )
-            assertFalse(translation.uiState.value.rebuilding)
-            assertEquals("2 个测量组不完整", translation.uiState.value.message)
+            assertEquals(patchId, effect.patchId)
+            assertEquals(mapOf(patchId to result), translation.uiState.value.measurements)
         }
     }
 }

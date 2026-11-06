@@ -8,10 +8,11 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** 使用周期状态机：读周期 → 扫码 → 绑定 → 归档 → 历史。 */
+/** 使用周期状态机：读周期 → 扫码 → 绑定 → 对时 → 历史。 */
 class PatchDecisionTest {
 
     private val patchId = "550e8400-e29b-41d4-a716-446655440000"
+    private val otherPatchId = "6ba7b810-9dad-11d1-80b4-00c04fd430c8"
 
     private fun code(): PatchCode = PatchCode(
         patchId = patchId,
@@ -20,7 +21,6 @@ class PatchDecisionTest {
         manufacturedOn = LocalDate.parse("2026-07-01"),
         expiresOn = LocalDate.parse("2027-07-01"),
         maxUseMinutes = 120,
-        calibrationRef = "DEMO-CAL",
         manufacturer = "DEMO-VENDOR",
     )
 
@@ -28,27 +28,25 @@ class PatchDecisionTest {
         String(PatchCodec.encode(code()), Charsets.ISO_8859_1)
 
     private fun use(
-        useId: String = "use-1",
-        state: PatchUseState = PatchUseState.ACTIVE,
+        id: String = patchId,
+        active: Boolean = true,
         firstSyncAtMillis: Long? = null,
         lastDataPointAtMillis: Long? = null,
     ) = PatchUse(
-        useId = useId,
         info = PatchInfo(
-            patchId = patchId,
-            schemaVersion = 1,
+            patchId = id,
             lotNo = "DEMO-260701",
             expiresOn = LocalDate.parse("2027-07-01"),
             maxUseMinutes = 120,
             manufacturer = "DEMO-VENDOR",
+            createdAtMillis = 1_000L,
+            firstSyncAtMillis = firstSyncAtMillis,
+            lastDataPointAtMillis = lastDataPointAtMillis,
         ),
         userId = "user-1",
         deviceId = "AA:01",
-        boundAtMillis = 1_000L,
-        firstSyncAtMillis = firstSyncAtMillis,
-        lastDataPointAtMillis = lastDataPointAtMillis,
-        state = state,
-        archivePath = patchArchivePath(patchId, 1_000L),
+        createdAtMillis = 1_000L,
+        endedAtMillis = if (active) null else 2_000L,
     )
 
     private fun reduce(
@@ -66,19 +64,15 @@ class PatchDecisionTest {
         reduce(session(active), PatchEvent.ScanRequested).newState
 
     @Test
-    fun `session start loads uses and queues an idempotent rebuild`() {
+    fun `session start loads uses`() {
         val transition = reduce(
             PatchState(), PatchEvent.SessionRequested("user-1", "AA:01")
         )
 
         assertEquals("user-1", transition.newState.userId)
         assertEquals("AA:01", transition.newState.deviceId)
-        assertTrue("重建在后台进行，期间不挡读库", transition.newState.rebuilding)
         assertEquals(
-            listOf(
-                PatchEffect.LoadUses("user-1", "AA:01"),
-                PatchEffect.RebuildArchive("user-1", "AA:01"),
-            ),
+            listOf(PatchEffect.LoadUses("user-1", "AA:01")),
             transition.effects
         )
     }
@@ -86,7 +80,7 @@ class PatchDecisionTest {
     @Test
     fun `loaded uses pick the active cycle newest first`() {
         val active = use()
-        val ended = use(useId = "use-0", state = PatchUseState.ENDED)
+        val ended = use(id = otherPatchId, active = false)
 
         val loaded = reduce(
             reduce(PatchState(), PatchEvent.SessionRequested("user-1", "AA:01")).newState,
@@ -218,7 +212,7 @@ class PatchDecisionTest {
     }
 
     @Test
-    fun `a finished bind reloads uses and rebuilds the archive`() {
+    fun `a finished bind reloads uses`() {
         val binding = reduce(
             scanning(), PatchEvent.CodeScanned(codeText(), null, 5_000L)
         ).newState
@@ -227,10 +221,7 @@ class PatchDecisionTest {
 
         assertEquals(PatchPhase.IDLE, transition.newState.phase)
         assertEquals(
-            listOf(
-                PatchEffect.LoadUses("user-1", "AA:01"),
-                PatchEffect.RebuildArchive("user-1", "AA:01"),
-            ),
+            listOf(PatchEffect.LoadUses("user-1", "AA:01")),
             transition.effects
         )
     }
@@ -250,15 +241,20 @@ class PatchDecisionTest {
     @Test
     fun `only the first time sync is recorded`() {
         val state = session(use())
-        val first = reduce(state, PatchEvent.SyncSucceeded(5_000L))
+        val first = reduce(state, PatchEvent.SyncSucceeded(patchId, 5_000L))
 
         assertEquals(5_000L, first.newState.activeUse?.firstSyncAtMillis)
         assertEquals(
-            listOf(PatchEffect.RecordFirstSync("use-1", 5_000L)),
+            listOf(
+                PatchEffect.RecordFirstSync(
+                    patchId = patchId,
+                    atMillis = 5_000L,
+                )
+            ),
             first.effects
         )
 
-        val second = reduce(first.newState, PatchEvent.SyncSucceeded(9_000L))
+        val second = reduce(first.newState, PatchEvent.SyncSucceeded(patchId, 9_000L))
 
         assertEquals(
             "首次对时是使用时长起点，后面对时不能改写",
@@ -269,105 +265,137 @@ class PatchDecisionTest {
 
     @Test
     fun `a time sync without an active cycle is ignored`() {
-        val transition = reduce(session(), PatchEvent.SyncSucceeded(5_000L))
+        val transition = reduce(session(), PatchEvent.SyncSucceeded(patchId, 5_000L))
 
         assertEquals(emptyList<PatchEffect>(), transition.effects)
         assertNull(transition.newState.activeUse)
     }
 
     @Test
-    fun `a finished read asks the port to archive against that exact use`() {
+    fun `a time sync for a patch that is no longer active is ignored`() {
+        val state = session(use())
         val transition = reduce(
-            session(use()),
-            PatchEvent.DataArchived("cgm/AA_01.txt", "use-1", 6_000L)
+            state, PatchEvent.SyncSucceeded(otherPatchId, 5_000L)
         )
 
-        assertEquals("use-1", transition.newState.archivingUseId)
         assertEquals(
-            listOf(PatchEffect.ArchiveRead("use-1", "cgm/AA_01.txt", 6_000L)),
-            transition.effects
+            "命令途中换片：迟到的成功不能记到新片上",
+            emptyList<PatchEffect>(), transition.effects
         )
+        assertNull(transition.newState.activeUse?.firstSyncAtMillis)
     }
 
     @Test
-    fun `a second archive notice is ignored while one is running`() {
-        val archiving = reduce(
-            session(use()),
-            PatchEvent.DataArchived("cgm/AA_01.txt", "use-1", 6_000L)
-        ).newState
+    fun `data points advance the active cycle to the latest measurement`() {
+        val state = session(use(firstSyncAtMillis = 1_000L))
 
         val transition = reduce(
-            archiving,
-            PatchEvent.DataArchived("cgm/AA_01.txt", "use-1", 6_500L)
+            state,
+            PatchEvent.DataPointsRecorded(
+                listOf(
+                    PatchDataPoint(patchId, 5_000L),
+                    PatchDataPoint(patchId, 4_000L),
+                )
+            )
         )
 
-        assertEquals(archiving, transition.newState)
-        assertEquals(emptyList<PatchEffect>(), transition.effects)
-    }
-
-    @Test
-    fun `archive completion refreshes the active and recent cycles`() {
-        val active = use()
-        val ended = use(useId = "use-0", state = PatchUseState.ENDED)
-        val state = reduce(
-            session(active).copy(recentUses = listOf(active, ended)),
-            PatchEvent.DataArchived("cgm/AA_01.txt", "use-1", 6_000L)
-        ).newState
-        val updated = active.copy(archivedSegments = 3, archivedMeasurements = 1, archivedPoints = 95)
-
-        val completed = reduce(state, PatchEvent.ArchiveCompleted(updated)).newState
-
-        assertEquals(updated, completed.activeUse)
-        assertEquals(listOf(updated, ended), completed.recentUses)
-        assertNull(completed.archivingUseId)
-    }
-
-    @Test
-    fun `archive completion for another cycle does not replace the active one`() {
-        val active = use()
-        val updated = use(useId = "use-2", state = PatchUseState.ENDED)
-
-        val completed = reduce(
-            session(active), PatchEvent.ArchiveCompleted(updated)
-        ).newState
-
-        assertEquals(active, completed.activeUse)
-    }
-
-    @Test
-    fun `archive failure clears the lock and tells the user`() {
-        val archiving = reduce(
-            session(use()), PatchEvent.DataArchived("cgm/AA_01.txt", "use-1", 6_000L)
-        ).newState
-
-        val failed = reduce(archiving, PatchEvent.ArchiveFailed("磁盘已满")).newState
-
-        assertNull(failed.archivingUseId)
-        assertEquals("磁盘已满", failed.message)
-    }
-
-    @Test
-    fun `manual rebuild runs once and reports partial results`() {
-        val idle = reduce(session(use()), PatchEvent.RebuildFinished()).newState
-        assertFalse(idle.rebuilding)
-
-        val started = reduce(idle, PatchEvent.RebuildRequested)
-
-        assertTrue(started.newState.rebuilding)
+        assertEquals(5_000L, transition.newState.activeUse?.lastDataPointAtMillis)
         assertEquals(
-            listOf(PatchEffect.RebuildArchive("user-1", "AA:01")),
-            started.effects
+            listOf(
+                PatchEffect.RecordDataPoints(
+                    points = listOf(
+                        PatchDataPoint(patchId, 5_000L),
+                        PatchDataPoint(patchId, 4_000L),
+                    ),
+                )
+            ),
+            transition.effects,
         )
+    }
+
+    @Test
+    fun `older data points never move the last data point backwards`() {
+        val state = session(use(firstSyncAtMillis = 1_000L, lastDataPointAtMillis = 9_000L))
+
+        val transition = reduce(
+            state, PatchEvent.DataPointsRecorded(listOf(PatchDataPoint(patchId, 5_000L)))
+        )
+
+        assertEquals(9_000L, transition.newState.activeUse?.lastDataPointAtMillis)
+        assertEquals("仍交给端口，由 SQL 判断不倒退", 1, transition.effects.size)
+    }
+
+    @Test
+    fun `data points also update ended cycles`() {
+        val active = use()
+        val ended = use(id = otherPatchId, active = false)
+        val loaded = reduce(
+            reduce(PatchState(), PatchEvent.SessionRequested("user-1", "AA:01")).newState,
+            PatchEvent.UsesLoaded(active, listOf(active, ended))
+        ).newState
+
+        val transition = reduce(
+            loaded, PatchEvent.DataPointsRecorded(listOf(PatchDataPoint(otherPatchId, 7_000L)))
+        )
+
         assertEquals(
-            "重建中重复点击不再排队",
-            started.newState, reduce(started.newState, PatchEvent.RebuildRequested).newState
+            "已结束的周期同样更新最后数据点",
+            7_000L,
+            transition.newState.recentUses.single { it.patchId == otherPatchId }.lastDataPointAtMillis,
+        )
+    }
+
+    @Test
+    fun `unknown patch ids do not change state but are still handed to the port`() {
+        val state = session(use())
+
+        val transition = reduce(
+            state,
+            PatchEvent.DataPointsRecorded(
+                listOf(PatchDataPoint("00000000-0000-0000-0000-000000000000", 5_000L))
+            )
         )
 
-        val finished = reduce(started.newState, PatchEvent.RebuildFinished("2 个测量组不完整"))
+        assertEquals(state.activeUse, transition.newState.activeUse)
+        assertEquals("未知编号更新 0 行，不影响已加载周期", 1, transition.effects.size)
+    }
 
-        assertFalse(finished.newState.rebuilding)
-        assertEquals("2 个测量组不完整", finished.newState.message)
-        assertEquals(listOf(PatchEffect.LoadUses("user-1", "AA:01")), finished.effects)
+    @Test
+    fun `expiry is strictly after the expires date`() {
+        val use = use()
+
+        assertFalse(use.expiredAt(LocalDate.parse("2027-07-01")))
+        assertTrue(use.expiredAt(LocalDate.parse("2027-07-02")))
+    }
+
+    @Test
+    fun `usage is the last data point minus the first sync`() {
+        // 07 §10：首对 10:00、末数据 12:30 → 150 分钟。
+        val use = use(
+            firstSyncAtMillis = (10 * 60) * 60_000L,
+            lastDataPointAtMillis = (12 * 60 + 30) * 60_000L,
+        )
+
+        assertEquals(150 * 60_000L, use.usageMillis)
+        assertEquals("没同步过就没有计时起点", null, use().usageMillis)
+    }
+
+    @Test
+    fun `over limit uses first sync to last data point`() {
+        val atLimit = use(
+            firstSyncAtMillis = 0L,
+            lastDataPointAtMillis = 120 * 60_000L,
+        )
+        val overLimit = atLimit.copy(
+            info = atLimit.info.copy(lastDataPointAtMillis = 120 * 60_000L + 1)
+        )
+
+        assertFalse(atLimit.overLimit())
+        assertTrue(overLimit.overLimit())
+        assertFalse(
+            "未对时不算超限，计时还没开始",
+            use().overLimit()
+        )
     }
 
     @Test
@@ -388,11 +416,13 @@ class PatchDecisionTest {
     fun `history result maps every backend outcome`() {
         val state = session()
         val item = PatchHistoryItem(
-            useId = "use-1", patchId = patchId, lotNo = "LOT", manufacturer = "VENDOR",
-            boundAtMillis = 1_000L, firstSyncAtMillis = 2_000L,
-            lastDataPointAtMillis = 3_000L, measurementCount = 1, segmentCount = 4,
-            pointCount = 95, summaryAtText = "2026-10-01 08:00:00",
-            summaryEis1 = "1", summaryEis2 = "2", summaryCa = "3",
+            patchId = patchId,
+            lotNo = "LOT",
+            manufacturer = "VENDOR",
+            createdAtMillis = 1_000L,
+            firstSyncAtMillis = 2_000L,
+            lastDataPointAtMillis = 3_000L,
+            endedAtMillis = null,
         )
 
         val loaded = reduce(
@@ -416,23 +446,23 @@ class PatchDecisionTest {
     }
 
     @Test
-    fun `measurement results are kept per cycle`() {
+    fun `measurement results are kept per patch`() {
         val transition = reduce(
-            session(), PatchEvent.MeasurementsRequested("use-1", "甲", "乙")
+            session(), PatchEvent.MeasurementsRequested(patchId, "甲", "乙")
         )
 
         assertEquals(
-            listOf(PatchEffect.LoadMeasurements("use-1", "甲", "乙")),
+            listOf(PatchEffect.LoadMeasurements(patchId, "甲", "乙")),
             transition.effects
         )
 
         val result = PatchHistoryResult.NotConfigured
         val loaded = reduce(
             transition.newState,
-            PatchEvent.MeasurementsLoaded("use-1", result, "甲", "乙")
+            PatchEvent.MeasurementsLoaded(patchId, result, "甲", "乙")
         ).newState
 
-        assertEquals(mapOf("use-1" to result), loaded.measurements)
+        assertEquals(mapOf(patchId to result), loaded.measurements)
     }
 
     @Test

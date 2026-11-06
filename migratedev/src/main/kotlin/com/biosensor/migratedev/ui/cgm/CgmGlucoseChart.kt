@@ -35,14 +35,6 @@ import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
 
-/**
- * 一条单元的预测曲线:目标区间底纹 + 折线 + 实测点,点一下看某点的值。
- *
- * 刻度文字直接画进画布——只有几张标签,再拆一层布局去对齐反而更绕。
- * 横轴按点序均分:后端给的点本来就是等间隔采样的,按时间画反而会被采集中断拉出假空隙。
- *
- * 点选的回读放在画布外的 Text 里,不画进画布:那样不用在画布里排版,也不会让图跳高。
- */
 @Composable
 fun CgmGlucoseChart(points: List<ResultPoint>, modifier: Modifier = Modifier) {
     if (points.isEmpty()) {
@@ -80,14 +72,12 @@ fun CgmGlucoseChart(points: List<ResultPoint>, modifier: Modifier = Modifier) {
 
             val dataMin = points.minOf { it.predicted }
             val dataMax = points.maxOf { it.predicted }
-            // 目标区间始终留在视野里,否则"全都在范围内"和"全都很高"看起来一模一样
             val yMin = min(dataMin, CGM_RANGE_LOW) - Y_MARGIN
             val yMax = max(dataMax, CGM_RANGE_HIGH) + Y_MARGIN
             val ySpan = (yMax - yMin).toFloat()
             fun yOf(value: Double): Float =
                 plot.bottom - plot.height * ((value - yMin) / ySpan).toFloat()
 
-            // 目标区间底纹
             val bandTop = yOf(CGM_RANGE_HIGH)
             val bandBottom = yOf(CGM_RANGE_LOW)
             drawRect(
@@ -96,7 +86,6 @@ fun CgmGlucoseChart(points: List<ResultPoint>, modifier: Modifier = Modifier) {
                 size = Size(plot.width, bandBottom - bandTop)
             )
 
-            // 横向刻度:上界 / 下界 / 目标区间两条边
             for (value in listOf(yMax, CGM_RANGE_HIGH, CGM_RANGE_LOW, yMin)) {
                 val y = yOf(value)
                 drawLine(
@@ -115,7 +104,6 @@ fun CgmGlucoseChart(points: List<ResultPoint>, modifier: Modifier = Modifier) {
                 )
             }
 
-            // 预测折线
             val line = Path()
             points.forEachIndexed { index, point ->
                 val x = xOf(index, plot, points.size)
@@ -124,7 +112,6 @@ fun CgmGlucoseChart(points: List<ResultPoint>, modifier: Modifier = Modifier) {
             }
             drawPath(line, color = lineColor, style = Stroke(width = 2.dp.toPx()))
 
-            // 实测点:后端给了才画
             points.forEachIndexed { index, point ->
                 val actual = point.actual ?: return@forEachIndexed
                 drawCircle(
@@ -134,7 +121,6 @@ fun CgmGlucoseChart(points: List<ResultPoint>, modifier: Modifier = Modifier) {
                 )
             }
 
-            // 选中点:一条竖线指出位置,再给折线上的点套个圈
             selected?.let { index ->
                 val point = points.getOrNull(index) ?: return@let
                 val x = xOf(index, plot, points.size)
@@ -152,7 +138,6 @@ fun CgmGlucoseChart(points: List<ResultPoint>, modifier: Modifier = Modifier) {
                 )
             }
 
-            // 横轴首末时刻:只标两端,中间靠折线和点选说话
             val first = points.first().rawTime
             val last = points.last().rawTime
             if (first != null && last != null) {
@@ -182,7 +167,6 @@ private fun PointReadout(point: ResultPoint?) {
     )
 }
 
-/** 画布尺寸 → 绘图区矩形。画和点选都用它,免得两边各算一遍还慢慢走偏。 */
 private fun Density.plotRect(canvas: Size): Rect = Rect(
     left = LABEL_WIDTH.toPx(),
     top = TOP_PADDING.toPx(),
@@ -193,7 +177,6 @@ private fun Density.plotRect(canvas: Size): Rect = Rect(
 private fun xOf(index: Int, plot: Rect, count: Int): Float =
     if (count <= 1) plot.left else plot.left + plot.width / (count - 1) * index
 
-/** 点在哪就取最近的点;点在绘图区外视为取消选择。 */
 private fun indexAt(x: Float, plot: Rect, count: Int): Int? {
     if (count <= 0) return null
     if (count == 1) return if (x in plot.left..plot.right) 0 else null
@@ -212,5 +195,4 @@ private val LABEL_HEIGHT = 16.dp
 private val TOP_PADDING = 8.dp
 private val END_PADDING = 8.dp
 
-/** 上下各留一点:最低点贴边会被裁掉半个圆。 */
 private const val Y_MARGIN = 0.5

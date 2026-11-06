@@ -1,6 +1,5 @@
 package com.biosensor.scanner.api
 
-/** Barcode symbologies exposed by scannerlibrary without leaking the decoder SDK. */
 enum class BarcodeFormat {
     QR_CODE,
     MICRO_QR,

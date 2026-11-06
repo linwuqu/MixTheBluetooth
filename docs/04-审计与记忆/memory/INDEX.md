@@ -4,7 +4,9 @@
 
 ## 待确认（proposed）
 
-（无）
+| ID | 范围 | 摘要 | 来源提交 |
+|---|---|---|---|
+| [patch-usage-facts-in-sensor-patch](patch-usage-facts-in-sensor-patch.md) | patch | 贴片使用事实 firstSyncAtMillis / lastDataPointAtMillis 归 sensorPatch；同步时间由用户手动触发并代表使用开始 |  |
 
 ## 已确认（confirmed）
 

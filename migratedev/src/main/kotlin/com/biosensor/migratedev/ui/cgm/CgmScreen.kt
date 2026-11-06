@@ -46,21 +46,15 @@ import com.biosensor.migratedev.translation.cgm.CgmConnectionStatus
 import com.biosensor.migratedev.translation.cgm.CgmDataSummary
 import com.biosensor.migratedev.translation.cgm.CgmShortResult
 import com.biosensor.migratedev.translation.cgm.CgmUiState
+import com.biosensor.migratedev.translation.cgm.cgmCommandAvailability
 import com.biosensor.migratedev.translation.patch.PatchUiState
 
-/** 页面三块内容：设备读回来的缓存明文流、上传后的分析结果、后端历史。 */
 private enum class CgmScreenTab(val title: String) {
     CACHE("缓存数据"),
     RESULT("分析结果"),
     HISTORY("历史数据")
 }
 
-/**
- * 纯呈现：标题/连接态 + 强制绑定 + 贴片卡 + 命令栏 + 状态区 + 三个页签。
- *
- * [patch] 来自贴片域，不是 [CgmUiState] 的一部分——CGM 页只是它的读者。
- * 贴片门禁是双层：这里禁用按钮并盖透明点击层，域层（CgmTranslation）再挡一次。
- */
 @Composable
 fun CgmScreen(
     state: CgmUiState,
@@ -71,21 +65,26 @@ fun CgmScreen(
     onUpload: () -> Unit,
     onSyncTime: () -> Unit,
     onDelete: () -> Unit,
-    onRebuild: () -> Unit,
     onQueryHistory: (fromText: String, toText: String) -> Unit,
-    onExpandUse: (useId: String, fromText: String, toText: String) -> Unit,
+    onExpandPatch: (patchId: String, fromText: String, toText: String) -> Unit,
+    onReconnect: () -> Unit = {},
 ) {
     var tab by remember { mutableStateOf(CgmScreenTab.CACHE) }
-    // 上传真的跑起来了才翻页：被拒绝的命令不该把用户从当前页拽走
     LaunchedEffect(state.uploadPhase) {
         if (state.uploadPhase.running) tab = CgmScreenTab.RESULT
     }
 
-    // 「稍后」只关弹窗；点任一禁用命令会重新弹。activeUse 变化（绑定成功/换片）时重置。
     var dialogDismissed by remember(patch.activeUse, patch.loaded) { mutableStateOf(false) }
     val patchLocked = patch.bindingRequired
-    val commandDisabled = patchLocked || patch.sessionError != null
-    val commandRunning = state.readPhase.running || state.uploadPhase.running
+    val commandRunning = state.readPhase.running ||
+        state.uploadPhase.running || state.shortRunning
+    val availability = cgmCommandAvailability(
+        patch = patch.snapshot,
+        online = state.connectionStatus == CgmConnectionStatus.Connected,
+        readRunning = state.readPhase.running,
+        uploadRunning = state.uploadPhase.running,
+        shortRunning = state.shortRunning,
+    )
 
     if (patchLocked && !dialogDismissed && !patch.scanning) {
         AlertDialog(
@@ -109,8 +108,6 @@ fun CgmScreen(
     val listState = rememberLazyListState()
     val scrollScope = rememberCoroutineScope()
 
-    // 整个页面只有一个滚动容器:头部、页签、数据一起滚,不再出现“只有下半截能滚”。
-    // 数据行仍是 LazyColumn 条目,18k+ 行按需组合,不会一次性铺开。
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         state = listState,
@@ -129,18 +126,16 @@ fun CgmScreen(
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        // 常驻入口：有周期时是「更换贴片」，没周期时是唯一起点
                         TextButton(
                             onClick = onScanPatch,
                             enabled = !commandRunning,
                         ) {
                             Text(if (patch.activeUse == null) "扫码绑定" else "更换贴片")
                         }
-                        CgmConnectionIndicator(state.connectionStatus)
+                        CgmConnectionIndicator(state.connectionStatus, onReconnect)
                     }
                 }
 
-                // 读库失败：不显示「请先绑定」，那是骗用户去绑一枚可能已经绑过的
                 if (patch.sessionError != null) {
                     PatchBanner(
                         text = "读取贴片信息失败：${patch.sessionError}",
@@ -158,7 +153,6 @@ fun CgmScreen(
                         }
                     )
                 }
-                // 贴片域的事故（解析失败 / 写库失败 / 归档失败）在这里出声，不挤进 CgmStatusArea
                 if (patch.message != null) {
                     Text(
                         text = patch.message,
@@ -166,30 +160,21 @@ fun CgmScreen(
                         color = MaterialTheme.colorScheme.error
                     )
                 }
-                // 过期/超限：常驻提醒，不阻断命令
-                if (patch.warning != null) {
+                if (patch.warnings.isNotEmpty()) {
                     PatchBanner(
-                        text = patch.warning,
+                        text = patch.warnings.joinToString("\n"),
                         error = true,
                         actionLabel = "更换贴片",
                         onAction = onScanPatch,
                     )
                 }
-                // 只有 activeUse 存在才出现贴片卡：贴片必须在扫描以后出现
                 patch.activeUse?.let { use ->
                     Spacer(Modifier.height(8.dp))
                     PatchCard(
                         use = use,
-                        warning = patch.warning,
+                        warnings = patch.warnings,
                         onReplace = onScanPatch,
-                        onRebuild = onRebuild,
-                    )
-                }
-                if (patch.archiving) {
-                    Text(
-                        "正在整理贴片数据，请稍候",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        replaceEnabled = availability.replacePatch,
                     )
                 }
                 Spacer(Modifier.height(12.dp))
@@ -200,11 +185,11 @@ fun CgmScreen(
                         onUpload = onUpload,
                         onSyncTime = onSyncTime,
                         onDelete = onDelete,
-                        readEnabled = !commandDisabled && !patch.archiving,
-                        uploadEnabled = !commandDisabled && !patch.archiving,
-                        shortEnabled = !commandDisabled,
+                        readEnabled = availability.read || state.readPhase.running,
+                        uploadEnabled = availability.upload,
+                        syncTimeEnabled = availability.syncTime,
+                        deleteEnabled = availability.delete,
                     )
-                    // 禁用按钮不回调点击：透明层把「点命令」变成「弹绑定窗」
                     if (patchLocked) {
                         Box(
                             Modifier
@@ -212,6 +197,16 @@ fun CgmScreen(
                                 .clickable { dialogDismissed = false }
                         )
                     }
+                }
+                if (!patchLocked && patch.sessionError == null && !commandRunning &&
+                    patch.snapshot != null && !patch.snapshot.synced &&
+                    availability.reason != null
+                ) {
+                    Text(
+                        text = availability.reason,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
                 }
                 Spacer(Modifier.height(8.dp))
                 CgmStatusArea(state)
@@ -229,7 +224,6 @@ fun CgmScreen(
             }
         }
         when (tab) {
-            // 数据看板把条目直接加进这个滚动容器,下标从头部 + 页签之后算起
             CgmScreenTab.CACHE -> cgmDataBoardItems(
                 state = state,
                 listState = listState,
@@ -250,14 +244,13 @@ fun CgmScreen(
                     history = patch.history,
                     measurements = patch.measurements,
                     onQuery = onQueryHistory,
-                    onExpand = onExpandUse,
+                    onExpand = onExpandPatch,
                 )
             }
         }
     }
 }
 
-/** 根列表里缓存数据看板之前的条目数:头部 + 页签。 */
 private const val CACHE_CONTENT_START_INDEX = 2
 
 @Composable
@@ -300,7 +293,7 @@ private fun PatchBanner(
 }
 
 @Composable
-private fun CgmConnectionIndicator(status: CgmConnectionStatus) {
+private fun CgmConnectionIndicator(status: CgmConnectionStatus, onReconnect: () -> Unit) {
     Row(
         horizontalArrangement = Arrangement.spacedBy(6.dp),
         verticalAlignment = Alignment.CenterVertically
@@ -318,6 +311,11 @@ private fun CgmConnectionIndicator(status: CgmConnectionStatus) {
                 CgmConnectionStatus.Connected -> MaterialTheme.colorScheme.primary
                 CgmConnectionStatus.Reconnecting -> MaterialTheme.colorScheme.tertiary
                 CgmConnectionStatus.Disconnected -> MaterialTheme.colorScheme.error
+            },
+            modifier = if (status == CgmConnectionStatus.Disconnected) {
+                Modifier.clickable(onClickLabel = "重新连接", onClick = onReconnect)
+            } else {
+                Modifier
             }
         )
     }
@@ -352,7 +350,11 @@ private fun CgmScreenPreview() {
                     ValidationCheck("LOG:1 EIS / 点数", true, "声明 1 点，实际 1 点"),
                     ValidationCheck("LOG:2 CA / seq", true, "seq 从 1 连续到 2")
                 ),
-                storageResult = CgmFileAppendResult("cgm/AA_01.txt", 1, 1, 2, 1, 3),
+                storageResult = CgmFileAppendResult(
+                    "cgm/user-1/AA_01/2026-07-15.txt", 3, 2, 2, 2, 4,
+                    addedSummaries = 1, duplicateSummaries = 1,
+                    addedGroups = 1, duplicateGroups = 1, groupCount = 2
+                ),
                 sessionId = "preview", deviceId = "AA:01",
                 result = CgmResult(
                     resultId = 99, jobId = 42, datasetId = 7,
@@ -372,8 +374,8 @@ private fun CgmScreenPreview() {
             patch = PatchUiState(loaded = true, bindingRequired = true),
             onScanPatch = {},
             onRead = {}, onForceStopRead = {}, onUpload = {}, onSyncTime = {}, onDelete = {},
-            onRebuild = {}, onQueryHistory = { _, _ -> },
-            onExpandUse = { _, _, _ -> }
+            onQueryHistory = { _, _ -> },
+            onExpandPatch = { _, _, _ -> }
         )
     }
 }

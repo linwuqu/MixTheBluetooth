@@ -6,7 +6,7 @@ import org.junit.Test
 
 class UploadDecisionTest {
 
-    private val path = "cgm/AA_01.txt"
+    private val directory = "cgm/user-1/AA_01"
     private val jobId = 42L
     private val datasetId = 7L
     private val resultId = 99L
@@ -14,20 +14,20 @@ class UploadDecisionTest {
     private fun reduce(state: UploadState, event: UploadEvent) =
         UploadDecisionCore.reduce(state, event)
 
-    private fun uploading() = UploadState.Uploading(path)
+    private fun uploading() = UploadState.Uploading(directory)
 
     private fun polling(attempt: Int) =
-        UploadState.Polling(path, jobId, datasetId, attempt)
+        UploadState.Polling(directory, jobId, datasetId, attempt)
 
-    private fun fetching() = UploadState.Fetching(path, jobId, datasetId, resultId)
+    private fun fetching() = UploadState.Fetching(directory, jobId, datasetId, resultId)
 
     // ── 发起上传:Idle/终态可发起,运行中忽略 ──
 
     @Test
     fun `upload from idle pushes the file`() {
-        val result = reduce(UploadState.Idle, UploadEvent.UploadRequested(path))
+        val result = reduce(UploadState.Idle, UploadEvent.UploadRequested(directory))
         assertEquals(uploading(), result.newState)
-        assertEquals(listOf(UploadEffect.UploadDataset(path)), result.effects)
+        assertEquals(listOf(UploadEffect.UploadDataset(directory)), result.effects)
     }
 
     @Test
@@ -36,7 +36,7 @@ class UploadDecisionTest {
             UploadState.Done(result(unitCount = 1)),
             UploadState.Failed("网络不通")
         )) {
-            val result = reduce(terminal, UploadEvent.UploadRequested(path))
+            val result = reduce(terminal, UploadEvent.UploadRequested(directory))
             assertEquals(uploading(), result.newState)
         }
     }
@@ -44,7 +44,7 @@ class UploadDecisionTest {
     @Test
     fun `upload while running is ignored`() {
         for (running in listOf(uploading(), polling(1), fetching())) {
-            val result = reduce(running, UploadEvent.UploadRequested(path))
+            val result = reduce(running, UploadEvent.UploadRequested(directory))
             assertEquals(running, result.newState)
             assertEquals(emptyList<UploadEffect>(), result.effects)
         }
@@ -186,7 +186,7 @@ class UploadDecisionTest {
             UploadState.Done(result(1)), UploadState.Failed("x")
         )
         val events = listOf<UploadEvent>(
-            UploadEvent.UploadRequested(path),
+            UploadEvent.UploadRequested(directory),
             UploadEvent.DatasetAccepted(jobId, datasetId),
             UploadEvent.DatasetRejected("x"),
             UploadEvent.JobPending("RUNNING"),

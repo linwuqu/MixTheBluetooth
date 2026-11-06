@@ -1,104 +1,37 @@
--- 使用周期：某账号在某台设备上，从扫到某枚贴片到换片为止。
--- activeKey：ACTIVE 时 = userId:deviceId，ENDED 时 NULL；SQLite 唯一索引允许多个 NULL。
 CREATE TABLE patchUse (
-    useId TEXT NOT NULL PRIMARY KEY,
-    patchId TEXT NOT NULL,
     userId TEXT NOT NULL,
     deviceId TEXT NOT NULL,
-    boundAtMillis INTEGER NOT NULL,
-    firstSyncAtMillis INTEGER,
-    lastDataPointAtMillis INTEGER,
-    lastMeasuredAtText TEXT,
-    endedAtMillis INTEGER,
-    state TEXT NOT NULL CHECK (state IN ('ACTIVE', 'ENDED')),
+    patchId TEXT NOT NULL,
     activeKey TEXT,
-    archivePath TEXT NOT NULL,
-    archivedSegments INTEGER NOT NULL DEFAULT 0,
-    archivedMeasurements INTEGER NOT NULL DEFAULT 0,
-    archivedPoints INTEGER NOT NULL DEFAULT 0,
-    lastUploadAtMillis INTEGER,
-    lastUploadResultId INTEGER,
-    baselineDeviceBytes INTEGER NOT NULL DEFAULT 0,
-    baselineSegmentCount INTEGER NOT NULL DEFAULT 0,
-    baselineTailSha256 TEXT,
-    lastSummaryAtText TEXT,
-    lastSummaryEis1 TEXT,
-    lastSummaryEis2 TEXT,
-    lastSummaryCa TEXT,
-    createdAtMillis INTEGER NOT NULL
+    createdAtMillis INTEGER NOT NULL,
+    endedAtMillis INTEGER,
+    PRIMARY KEY (userId, deviceId, patchId)
 );
 
 CREATE UNIQUE INDEX patchUseActiveKey ON patchUse(activeKey);
-CREATE UNIQUE INDEX patchUseOncePerDevice ON patchUse(userId, deviceId, patchId);
-CREATE INDEX patchUseByTime ON patchUse(userId, deviceId, boundAtMillis);
+CREATE INDEX patchUseByTime ON patchUse(userId, deviceId, createdAtMillis);
 
 insert:
 INSERT INTO patchUse(
-    useId, patchId, userId, deviceId, boundAtMillis,
-    firstSyncAtMillis, lastDataPointAtMillis, lastMeasuredAtText,
-    endedAtMillis, state, activeKey, archivePath,
-    archivedSegments, archivedMeasurements, archivedPoints,
-    lastUploadAtMillis, lastUploadResultId,
-    baselineDeviceBytes, baselineSegmentCount, baselineTailSha256,
-    lastSummaryAtText, lastSummaryEis1, lastSummaryEis2, lastSummaryCa,
-    createdAtMillis
-) VALUES (
-    ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?
-);
+    userId, deviceId, patchId, activeKey, createdAtMillis, endedAtMillis
+) VALUES (?, ?, ?, ?, ?, ?);
 
 selectActive:
 SELECT * FROM patchUse
-WHERE userId = ? AND deviceId = ? AND state = 'ACTIVE'
+WHERE activeKey = ?
 LIMIT 1;
 
 selectByDevice:
 SELECT * FROM patchUse
 WHERE userId = ? AND deviceId = ?
-ORDER BY boundAtMillis DESC;
-
-selectById:
-SELECT * FROM patchUse WHERE useId = ?;
+ORDER BY createdAtMillis DESC, patchId;
 
 selectByPatch:
 SELECT * FROM patchUse
 WHERE userId = ? AND deviceId = ? AND patchId = ?
-ORDER BY boundAtMillis DESC
 LIMIT 1;
 
 endActive:
 UPDATE patchUse
-SET state = 'ENDED', activeKey = NULL, endedAtMillis = ?
-WHERE useId = ? AND state = 'ACTIVE';
-
-recordFirstSync:
-UPDATE patchUse
-SET firstSyncAtMillis = ?
-WHERE useId = ? AND firstSyncAtMillis IS NULL;
-
-recordLastDataPoint:
-UPDATE patchUse
-SET lastDataPointAtMillis = ?, lastMeasuredAtText = ?
-WHERE useId = ?;
-
-recordSummary:
-UPDATE patchUse
-SET lastSummaryAtText = ?, lastSummaryEis1 = ?, lastSummaryEis2 = ?, lastSummaryCa = ?
-WHERE useId = ?;
-
-updateStats:
-UPDATE patchUse
-SET archivedSegments = ?, archivedMeasurements = ?, archivedPoints = ?
-WHERE useId = ?;
-
-updateBaseline:
-UPDATE patchUse
-SET baselineDeviceBytes = ?, baselineSegmentCount = ?, baselineTailSha256 = ?
-WHERE useId = ?;
-
-updateArchivePath:
-UPDATE patchUse SET archivePath = ? WHERE useId = ?;
-
-recordUpload:
-UPDATE patchUse
-SET lastUploadAtMillis = ?, lastUploadResultId = ?
-WHERE useId = ?;
+SET endedAtMillis = ?, activeKey = NULL
+WHERE activeKey = ?;

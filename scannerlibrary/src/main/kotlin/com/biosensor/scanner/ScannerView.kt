@@ -54,7 +54,6 @@ class ScannerView @JvmOverloads constructor(
     private val stabilizer = ResultStabilizer()
     private val multiCodeTracker = MultiCodeTracker()
 
-    /** 当前屏上的框,主线程独占。点选时按它做命中判定。 */
     private var boxesOnScreen: List<Pair<ResultKey, BoxPx>> = emptyList()
 
     private var cameraProvider: ProcessCameraProvider? = null
@@ -168,12 +167,6 @@ class ScannerView @JvmOverloads constructor(
         scannerListener?.onScannerReady(camera?.cameraInfo?.hasFlashUnit() == true)
     }
 
-    /**
-     * 点选模式的每帧处理:攒够帧数的码上框,孤单的一枚自动确认,其余的等手指。
-     *
-     * 跑在分析线程上,只把"算好的一帧快照"丢给主线程。投递是单线程 FIFO,所以主线程上
-     * 晚到的帧不会盖掉早到的——顺序天然是对的。
-     */
     private fun analyzeForTapToSelect(
         image: ImageProxy,
         decoded: List<ScanResult>,
@@ -200,7 +193,6 @@ class ScannerView @JvmOverloads constructor(
         mainExecutor.execute { renderBoxes(boxes, frameSize) }
     }
 
-    /** 分析缓冲坐标 → 预览缓冲坐标 → 视图坐标。两跳,不能并成一跳(见 [CoordinateMapper])。 */
     private fun renderBoxes(boxes: List<Pair<ResultKey, BoxPx>>, frameSize: SizePx) {
         if (released) return
         val viewSize = SizePx(width, height)
@@ -216,10 +208,6 @@ class ScannerView @JvmOverloads constructor(
         overlayView.setBoxes(boxesOnScreen.map { it.second })
     }
 
-    /**
-     * 预览流的扶正尺寸。拿不到(还没绑上)就退回分析流尺寸——此时画面还没有预览可对,
-     * 差一帧也无所谓,绑定完成的下一帧就正了。
-     */
     private fun previewSizeOr(fallback: SizePx): SizePx {
         val info = preview?.resolutionInfo ?: return fallback
         return CoordinateMapper.uprightSize(
@@ -274,7 +262,6 @@ class ScannerView @JvmOverloads constructor(
     }
 
     private fun installTouchHandling() {
-        // 覆盖层在预览之上,触摸全落到这里:先看点没点到框,没点中才当对焦。
         overlayView.setOnTouchListener { _, event ->
             if (event.action == MotionEvent.ACTION_UP) {
                 performClick()
@@ -286,7 +273,6 @@ class ScannerView @JvmOverloads constructor(
 
     private fun selectBoxAt(x: Float, y: Float): Boolean {
         val slop = 12f * resources.displayMetrics.density
-        // 后画的在上层,命中判定从后往前找,跟肉眼看到的一致。
         val hit = boxesOnScreen.lastOrNull { (_, box) -> box.contains(x, y, slop) } ?: return false
         val result = multiCodeTracker.select(hit.first) ?: return false
         scannerListener?.onCodeSelected(result)

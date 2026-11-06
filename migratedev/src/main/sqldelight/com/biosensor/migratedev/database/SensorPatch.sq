@@ -1,25 +1,40 @@
--- 贴片静态信息：一枚贴片一行。V1 二进制码解码后写入；迁移来的旧文本行 schemaVersion=0。
 CREATE TABLE sensorPatch (
     patchId TEXT NOT NULL PRIMARY KEY,
-    schemaVersion INTEGER NOT NULL,
     modelId INTEGER,
     lotNo TEXT,
     manufacturedOn TEXT,
     expiresOn TEXT,
     maxUseMinutes INTEGER,
-    calibrationRef TEXT,
     manufacturer TEXT,
     traceabilityId TEXT,
-    rawPayload BLOB NOT NULL,
-    parsedAtMillis INTEGER NOT NULL
+    createdAtMillis INTEGER NOT NULL,
+    firstSyncAtMillis INTEGER,
+    lastDataPointAtMillis INTEGER
 );
 
-upsert:
-INSERT OR REPLACE INTO sensorPatch(
-    patchId, schemaVersion, modelId, lotNo, manufacturedOn, expiresOn,
-    maxUseMinutes, calibrationRef, manufacturer, traceabilityId,
-    rawPayload, parsedAtMillis
-) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+insertIgnore:
+INSERT OR IGNORE INTO sensorPatch(
+    patchId, modelId, lotNo, manufacturedOn, expiresOn,
+    maxUseMinutes, manufacturer, traceabilityId, createdAtMillis
+) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?);
+
+updateStatic:
+UPDATE sensorPatch
+SET modelId = ?, lotNo = ?, manufacturedOn = ?, expiresOn = ?,
+    maxUseMinutes = ?, manufacturer = ?, traceabilityId = ?
+WHERE patchId = ?;
+
+recordFirstSync:
+UPDATE sensorPatch
+SET firstSyncAtMillis = ?
+WHERE patchId = ?
+  AND firstSyncAtMillis IS NULL;
+
+recordLastDataPointIfGreater:
+UPDATE sensorPatch
+SET lastDataPointAtMillis = ?
+WHERE patchId = ?
+  AND (lastDataPointAtMillis IS NULL OR lastDataPointAtMillis < ?);
 
 selectById:
 SELECT * FROM sensorPatch WHERE patchId = ?;

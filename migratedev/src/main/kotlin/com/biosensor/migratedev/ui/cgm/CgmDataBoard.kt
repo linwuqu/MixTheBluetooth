@@ -22,23 +22,13 @@ import com.biosensor.migratedev.translation.cgm.CgmUiState
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 
-/**
- * 缓存页的全部条目：标题行 + 基本信息 + 校验 + 文件保存 + 完整数据。
- *
- * 不再自己持有 LazyColumn——整个页面（头部、页签、看板）共用一个滚动容器，
- * 这里只向宿主列表追加条目，18k+ 行数据仍按需组合。
- * [firstItemIndex] 是本区块第一条在宿主列表中的下标，用于“数据开头/末尾”跳转；
- * 接收新数据时不强制跳到底部，便于检查前面的数据。
- */
 fun LazyListScope.cgmDataBoardItems(
     state: CgmUiState,
     listState: LazyListState,
     scrollScope: CoroutineScope,
     firstItemIndex: Int,
 ) {
-    // 每条校验都是一个 Lazy 条目;失败原因在同一个条目里换行,不额外占用条目
     val checkRows = state.validationChecks.size.coerceAtLeast(1)
-    // 本区块内:标题行 + 基本信息 + 校验标题 + 校验行(checkRows) + 文件保存 + 完整数据标题
     val dataStartIndex = firstItemIndex + 5 + checkRows
     val scrollTo: (Int) -> Unit = { target ->
         scrollScope.launch { listState.scrollToItem(target) }
@@ -72,15 +62,34 @@ fun LazyListScope.cgmDataBoardItems(
             Text("设备：${state.deviceId ?: "—"}")
             Text("会话：${state.sessionId ?: "—"}", style = MaterialTheme.typography.bodySmall)
             Text("已接收 ${state.summary.recordCount} 条记录 · ${state.summary.segments} 段 · ${state.summary.measurements} 组")
-            Text("数据点 ${state.progressPoints} · EIS1 ${state.summary.eis1Points} · EIS2 ${state.summary.eis2Points} · CA ${state.summary.caPoints}")
+            if (state.summary.recordCount > 0) {
+                Text(
+                    if (state.summary.version2) "格式：Version II（EIS1 / EIS2 / CA）"
+                    else "格式：Version I（EIS / CA）"
+                )
+            }
+            Text(
+                if (state.summary.version2) {
+                    "数据点 ${state.progressPoints} · EIS1 ${state.summary.eis1Points} · " +
+                        "EIS2 ${state.summary.eis2Points} · CA ${state.summary.caPoints}"
+                } else {
+                    "数据点 ${state.progressPoints} · EIS ${state.summary.eisPoints} · " +
+                        "CA ${state.summary.caPoints}"
+                }
+            )
             Text("首段时间：${state.summary.firstTime ?: "—"}")
             Text("末段时间：${state.summary.lastTime ?: "—"}")
             Text("摘要 ${state.summary.summaries} 条 · 最近：${state.summary.lastSummaryAt ?: "—"}")
             if (state.summary.summaries > 0) {
                 Text(
-                    "EIS1 ${state.summary.lastSummaryEis1 ?: "—"} · " +
-                        "EIS2 ${state.summary.lastSummaryEis2 ?: "—"} · " +
-                        "CA ${state.summary.lastSummaryCa ?: "—"}",
+                    if (state.summary.version2) {
+                        "EIS1 ${state.summary.lastSummaryEis1 ?: "—"} · " +
+                            "EIS2 ${state.summary.lastSummaryEis2 ?: "—"} · " +
+                            "CA ${state.summary.lastSummaryCa ?: "—"}"
+                    } else {
+                        "EIS ${state.summary.lastSummaryEis1 ?: "—"} · " +
+                            "CA ${state.summary.lastSummaryCa ?: "—"}"
+                    },
                     style = MaterialTheme.typography.bodySmall
                 )
             }
@@ -97,7 +106,6 @@ fun LazyListScope.cgmDataBoardItems(
             )
         }
     } else {
-        // 通过只报项目名,失败才展开原因——逐项细节会把这一屏刷满
         items(state.validationChecks) { check ->
             if (check.passed) {
                 Text("通过 · ${check.name}", color = MaterialTheme.colorScheme.primary)
@@ -114,8 +122,9 @@ fun LazyListScope.cgmDataBoardItems(
             Text("文件保存", style = MaterialTheme.typography.titleMedium)
             val saved = state.storageResult
             if (saved != null) {
-                Text("新增 ${saved.addedSegments} 段 / ${saved.addedPoints} 点 / ${saved.addedSummaries} 条摘要")
-                Text("文件已有，跳过 ${saved.duplicateSegments} 段 / ${saved.duplicatePoints} 点 / ${saved.duplicateSummaries} 条摘要")
+                Text("${saved.path.substringAfterLast('/')} · ${saved.groupCount} 组")
+                Text("新增 ${saved.addedGroups} 组 / ${saved.addedPoints} 点 / ${saved.addedSummaries} 条摘要")
+                Text("文件已有，跳过 ${saved.duplicateGroups} 组 / ${saved.duplicatePoints} 点 / ${saved.duplicateSummaries} 条摘要")
                 Text("文件累计 ${saved.totalPoints} 点")
                 SelectionContainer { Text(saved.path, style = MaterialTheme.typography.bodySmall) }
             } else {

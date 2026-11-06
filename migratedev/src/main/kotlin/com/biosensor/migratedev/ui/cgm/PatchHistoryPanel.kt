@@ -19,7 +19,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import com.biosensor.migratedev.decisioncore.patch.PatchArchive
 import com.biosensor.migratedev.decisioncore.patch.PatchHistoryItem
 import com.biosensor.migratedev.decisioncore.patch.PatchHistoryResult
 import com.biosensor.migratedev.decisioncore.patch.PatchHistoryState
@@ -30,25 +29,18 @@ import java.time.format.DateTimeFormatter
 
 private val TEXT_FORMAT: DateTimeFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")
 
-/**
- * 历史数据页签：App 不存历史，查询结果全部来自后端。
- *
- * 后端接口未接入时只显示说明，不拿本地账本冒充历史——本地 `patchDataSegment`
- * 只用于归档去重与计数。
- */
 @Composable
 fun PatchHistoryPanel(
     history: PatchHistoryState,
     measurements: Map<String, PatchHistoryResult>,
     onQuery: (fromText: String, toText: String) -> Unit,
-    onExpand: (useId: String, fromText: String, toText: String) -> Unit,
+    onExpand: (patchId: String, fromText: String, toText: String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val today = remember { LocalDate.now() }
     var fromText by remember { mutableStateOf(today.atStartOfDay().format(TEXT_FORMAT)) }
     var toText by remember { mutableStateOf(today.atTime(LocalTime.MAX).format(TEXT_FORMAT)) }
 
-    // 滚动由 CgmScreen 的根 LazyColumn 统一负责(条目内不能再套同方向滚动)
     Column(
         modifier = modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(8.dp)
@@ -99,7 +91,7 @@ fun PatchHistoryPanel(
             PatchHistoryState.NotConfigured -> Card {
                 Text(
                     "历史查询需要后端接口，当前版本尚未接入。\n" +
-                        "数据已按贴片归档，可在贴片卡详情里查看本机文件。",
+                        "本机数据按日期保存在 cgm/<账号>/<设备>/ 目录，可先读缓存再上传。",
                     modifier = Modifier.padding(12.dp),
                     style = MaterialTheme.typography.bodySmall
                 )
@@ -120,9 +112,9 @@ fun PatchHistoryPanel(
                 history.items.forEach { item ->
                     HistoryItemCard(
                         item = item,
-                        measurement = measurements[item.useId],
+                        measurement = measurements[item.patchId],
                         onExpand = {
-                            onExpand(item.useId, history.fromText, history.toText)
+                            onExpand(item.patchId, history.fromText, history.toText)
                         }
                     )
                 }
@@ -143,22 +135,21 @@ private fun HistoryItemCard(
             verticalArrangement = Arrangement.spacedBy(3.dp)
         ) {
             Text(
-                "贴片 ${item.patchId.take(8)} · 批次 ${item.lotNo ?: "—"}",
+                "贴片 ${item.shortId} · 批次 ${item.lotNo ?: "—"}",
                 style = MaterialTheme.typography.titleSmall
             )
             Text(
-                "${PatchArchive.formatTime(item.boundAtMillis)} ~ " +
-                    (item.lastDataPointAtMillis?.let(PatchArchive::formatTime) ?: "—"),
+                "厂商 ${item.manufacturer ?: "—"}",
                 style = MaterialTheme.typography.bodySmall
             )
             Text(
-                "${item.measurementCount} 次测量 · ${item.segmentCount} 段 · ${item.pointCount} 点",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                "${formatPatchTime(item.createdAtMillis)} 绑定 ~ " +
+                    (item.lastDataPointAtMillis?.let(::formatPatchTime) ?: "—"),
+                style = MaterialTheme.typography.bodySmall
             )
             Text(
-                "摘要 ${item.summaryEis1 ?: "—"} / ${item.summaryEis2 ?: "—"} / " +
-                    "${item.summaryCa ?: "—"}  ${item.summaryAtText ?: ""}",
+                "首次对时 ${item.firstSyncAtMillis?.let(::formatPatchTime) ?: "—"} · " +
+                    "结束 ${item.endedAtMillis?.let(::formatPatchTime) ?: "使用中"}",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -166,9 +157,9 @@ private fun HistoryItemCard(
             when (measurement) {
                 is PatchHistoryResult.Ok -> measurement.items.forEach { detail ->
                     Text(
-                        "${detail.summaryAtText ?: "—"} · ${detail.pointCount} 点 · " +
-                            "摘要 ${detail.summaryEis1 ?: "—"} / ${detail.summaryEis2 ?: "—"} / " +
-                            "${detail.summaryCa ?: "—"}",
+                        "${detail.shortId} · 绑定 ${formatPatchTime(detail.createdAtMillis)} · " +
+                            "最后数据点 " +
+                            (detail.lastDataPointAtMillis?.let(::formatPatchTime) ?: "—"),
                         style = MaterialTheme.typography.bodySmall
                     )
                 }
@@ -186,7 +177,6 @@ private fun HistoryItemCard(
     }
 }
 
-/** 本文件读设备时间格式；保留一处给未来从后端文本转墙钟用。 */
 internal fun parseHistoryTime(text: String): Long? = runCatching {
     LocalDateTime.parse(text, TEXT_FORMAT).atZone(java.time.ZoneId.systemDefault())
         .toInstant().toEpochMilli()

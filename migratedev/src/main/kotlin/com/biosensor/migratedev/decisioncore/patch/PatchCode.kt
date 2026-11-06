@@ -7,76 +7,24 @@ import java.nio.charset.CodingErrorAction
 import java.nio.charset.StandardCharsets
 import java.time.LocalDate
 import java.util.UUID
-import okio.ByteString.Companion.decodeBase64
-import okio.ByteString.Companion.toByteString
 
-/**
- * 贴片码 V1（二进制 TLV）。协议与样例见 docs/SOP/架构/14 §4。
- *
- * 数据类只表达「码里写了什么」：不判断过期、不判断型号兼容、不碰数据库。
- * `manufacturedOn` / `expiresOn` / `maxUseMinutes` 允许 null，是因为迁移来的旧文本行
- * 没有这些字段；V1 解码器本身要求对应 tag 必须存在。
- */
 data class PatchCode(
-    val schemaVersion: Int = PROTOCOL_VERSION,
-    /** UUID 小写字符串，业务主键。 */
     val patchId: String,
     val modelId: Int? = null,
     val lotNo: String,
     val manufacturedOn: LocalDate? = null,
     val expiresOn: LocalDate? = null,
     val maxUseMinutes: Int? = null,
-    val calibrationRef: String? = null,
-    /** V1 必填；旧文本码没有厂商信息。 */
     val manufacturer: String? = null,
     val traceabilityId: String? = null,
-    /** 未知可选扩展：tag -> Base64。进 State 时不带 ByteArray，避免相等性陷阱。 */
-    val extensions: Map<Int, String> = emptyMap(),
-    /** 整枚码的原始字节，入库审计。 */
-    val rawPayload: ByteArray = byteArrayOf(),
-) {
-    override fun equals(other: Any?): Boolean {
-        if (this === other) return true
-        if (other !is PatchCode) return false
-        return schemaVersion == other.schemaVersion &&
-            patchId == other.patchId &&
-            modelId == other.modelId &&
-            lotNo == other.lotNo &&
-            manufacturedOn == other.manufacturedOn &&
-            expiresOn == other.expiresOn &&
-            maxUseMinutes == other.maxUseMinutes &&
-            calibrationRef == other.calibrationRef &&
-            manufacturer == other.manufacturer &&
-            traceabilityId == other.traceabilityId &&
-            extensions == other.extensions &&
-            rawPayload.contentEquals(other.rawPayload)
-    }
-
-    override fun hashCode(): Int {
-        var result = schemaVersion
-        result = 31 * result + patchId.hashCode()
-        result = 31 * result + (modelId ?: 0)
-        result = 31 * result + lotNo.hashCode()
-        result = 31 * result + (manufacturedOn?.hashCode() ?: 0)
-        result = 31 * result + (expiresOn?.hashCode() ?: 0)
-        result = 31 * result + (maxUseMinutes ?: 0)
-        result = 31 * result + (calibrationRef?.hashCode() ?: 0)
-        result = 31 * result + (manufacturer?.hashCode() ?: 0)
-        result = 31 * result + (traceabilityId?.hashCode() ?: 0)
-        result = 31 * result + extensions.hashCode()
-        result = 31 * result + rawPayload.contentHashCode()
-        return result
-    }
-}
+)
 
 sealed interface PatchCodeResult {
     data class Ok(val code: PatchCode) : PatchCodeResult
 
-    /** 认得出不是贴片码，或者贴片码本身有毛病。原因直接给用户看。 */
     data class Rejected(val reason: String) : PatchCodeResult
 }
 
-/** 协议常量。样例生成器与 App 侧共用同一套数字。 */
 const val PROTOCOL_VERSION = 1
 const val PATCH_MAGIC_0: Int = 0x43
 const val PATCH_MAGIC_1: Int = 0x47
@@ -87,7 +35,6 @@ const val PATCH_MAX_TOTAL = PATCH_HEADER_SIZE + PATCH_MAX_PAYLOAD
 private val BASE_DATE: LocalDate = LocalDate.of(2020, 1, 1)
 private val BASE_EPOCH_DAY: Long = BASE_DATE.toEpochDay()
 
-/** V1 字段 tag。0x0A–0x7F 是可选扩展，0x80–0xFF 是关键扩展。 */
 object PatchTag {
     const val PATCH_ID = 0x01
     const val MODEL_ID = 0x02
@@ -95,21 +42,17 @@ object PatchTag {
     const val MANUFACTURED_ON = 0x04
     const val EXPIRES_ON = 0x05
     const val MAX_USE_MINUTES = 0x06
-    const val CALIBRATION_REF = 0x07
+    const val RESERVED_CALIBRATION_REF = 0x07
     const val MANUFACTURER = 0x08
     const val TRACEABILITY_ID = 0x09
+    const val OPTIONAL_EXTENSION_START = 0x0A
+    const val OPTIONAL_EXTENSION_END = 0x7F
 
     val required = setOf(
         PATCH_ID, LOT_NO, MANUFACTURED_ON, EXPIRES_ON, MAX_USE_MINUTES, MANUFACTURER,
     )
 }
 
-/**
- * V1 编解码。
- *
- * 解码顺序（§4.5）：长度 → magic → version → flags/keyId → payloadLength →
- * 逐个 TLV（重复/越界/必填）→ 严格 UTF-8 → 值域 → 未知扩展。
- */
 object PatchCodec {
 
     fun decode(bytes: ByteArray): PatchCodeResult {
@@ -119,9 +62,7 @@ object PatchCodec {
         if (bytes.size > PATCH_MAX_TOTAL) {
             return PatchCodeResult.Rejected("贴片码超过 $PATCH_MAX_TOTAL 字节")
         }
-        if (bytes[0].toInt() and 0xFF != PATCH_MAGIC_0 ||
-            bytes[1].toInt() and 0xFF != PATCH_MAGIC_1
-        ) {
+        if (bytes[0].toInt() and 0xFF != PATCH_MAGIC_0 || bytes[1].toInt() and 0xFF != PATCH_MAGIC_1) {
             return PatchCodeResult.Rejected("这不是贴片码")
         }
         val version = bytes[2].toInt() and 0xFF
@@ -146,7 +87,7 @@ object PatchCodec {
         }
 
         val values = linkedMapOf<Int, ByteArray>()
-        val extensions = linkedMapOf<Int, String>()
+        val seenTags = mutableSetOf<Int>()
         var offset = PATCH_HEADER_SIZE
         while (offset < bytes.size) {
             if (offset + 2 > bytes.size) {
@@ -160,22 +101,18 @@ object PatchCodec {
             }
             val value = bytes.copyOfRange(offset, offset + length)
             offset += length
-            if (values.containsKey(tag) || extensions.containsKey(tag)) {
+            if (!seenTags.add(tag)) {
                 return PatchCodeResult.Rejected("字段 0x${hex(tag)} 重复")
             }
             when (tag) {
-                PatchTag.PATCH_ID, PatchTag.MODEL_ID, PatchTag.LOT_NO,
-                PatchTag.MANUFACTURED_ON, PatchTag.EXPIRES_ON, PatchTag.MAX_USE_MINUTES,
-                PatchTag.CALIBRATION_REF, PatchTag.MANUFACTURER, PatchTag.TRACEABILITY_ID ->
-                    values[tag] = value
+                PatchTag.PATCH_ID, PatchTag.MODEL_ID, PatchTag.LOT_NO, PatchTag.MANUFACTURED_ON, PatchTag.EXPIRES_ON, PatchTag.MAX_USE_MINUTES, PatchTag.MANUFACTURER, PatchTag.TRACEABILITY_ID -> values[tag] =
+                    value
 
-                in 0x0A..0x7F ->
-                    extensions[tag] = value.toByteString().base64()
+                PatchTag.RESERVED_CALIBRATION_REF, in PatchTag.OPTIONAL_EXTENSION_START..PatchTag.OPTIONAL_EXTENSION_END -> Unit
 
-                else ->
-                    return PatchCodeResult.Rejected(
-                        "不支持的贴片码扩展字段 0x${hex(tag)}，请升级 App"
-                    )
+                else -> return PatchCodeResult.Rejected(
+                    "不支持的贴片码扩展字段 0x${hex(tag)}，请升级 App"
+                )
             }
         }
 
@@ -224,10 +161,6 @@ object PatchCodec {
         val maxUseMinutes = readU16(maxUseBytes, 0)
         if (maxUseMinutes <= 0) return PatchCodeResult.Rejected("最大使用时长必须大于 0")
 
-        val calibrationRef = values[PatchTag.CALIBRATION_REF]?.let { bytes ->
-            optionalText(bytes, "校准引用", 16)
-                ?: return PatchCodeResult.Rejected("校准引用不是合法 UTF-8 或超过 16 字节")
-        }
         val traceabilityId = values[PatchTag.TRACEABILITY_ID]?.let { bytes ->
             optionalText(bytes, "溯源编码", 24)
                 ?: return PatchCodeResult.Rejected("溯源编码不是合法 UTF-8 或超过 24 字节")
@@ -235,23 +168,18 @@ object PatchCodec {
 
         return PatchCodeResult.Ok(
             PatchCode(
-                schemaVersion = version,
                 patchId = patchId,
                 modelId = modelId,
                 lotNo = lotNo,
                 manufacturedOn = manufacturedOn,
                 expiresOn = expiresOn,
                 maxUseMinutes = maxUseMinutes,
-                calibrationRef = calibrationRef,
                 manufacturer = manufacturer,
                 traceabilityId = traceabilityId,
-                extensions = extensions,
-                rawPayload = bytes.copyOf(),
             )
         )
     }
 
-    /** 产线工具 / 单测用。字段值非法时抛 [IllegalArgumentException]，不产出坏码。 */
     fun encode(code: PatchCode): ByteArray {
         val body = ByteArrayOutputStream()
         fun tlv(tag: Int, value: ByteArray) {
@@ -262,10 +190,11 @@ object PatchCodec {
         }
 
         val uuid = UUID.fromString(code.patchId)
-        tlv(PatchTag.PATCH_ID, ByteBuffer.allocate(16)
-            .putLong(uuid.mostSignificantBits)
-            .putLong(uuid.leastSignificantBits)
-            .array())
+        tlv(
+            PatchTag.PATCH_ID,
+            ByteBuffer.allocate(16).putLong(uuid.mostSignificantBits)
+                .putLong(uuid.leastSignificantBits).array()
+        )
         code.modelId?.let { tlv(PatchTag.MODEL_ID, u16(it)) }
         val lotBytes = code.lotNo.toByteArray(StandardCharsets.UTF_8)
         require(lotBytes.size in 1..16) { "批次号长度应为 1–16 字节" }
@@ -278,24 +207,14 @@ object PatchCodec {
         val maxUse = code.maxUseMinutes ?: error("maxUseMinutes 必填")
         require(maxUse in 1..0xFFFF) { "最大使用时长应为 1–65535 分钟" }
         tlv(PatchTag.MAX_USE_MINUTES, u16(maxUse))
-        code.calibrationRef?.takeIf { it.isNotEmpty() }?.let {
-            val text = it.toByteArray(StandardCharsets.UTF_8)
-            require(text.size <= 16) { "校准引用超过 16 字节" }
-            tlv(PatchTag.CALIBRATION_REF, text)
-        }
-        val manufacturer = (code.manufacturer ?: error("manufacturer 必填"))
-            .toByteArray(StandardCharsets.UTF_8)
+        val manufacturer =
+            (code.manufacturer ?: error("manufacturer 必填")).toByteArray(StandardCharsets.UTF_8)
         require(manufacturer.size in 1..90) { "厂商信息长度应为 1–90 字节" }
         tlv(PatchTag.MANUFACTURER, manufacturer)
         code.traceabilityId?.takeIf { it.isNotEmpty() }?.let {
             val text = it.toByteArray(StandardCharsets.UTF_8)
             require(text.size <= 24) { "溯源编码超过 24 字节" }
             tlv(PatchTag.TRACEABILITY_ID, text)
-        }
-        code.extensions.toSortedMap().forEach { (tag, base64) ->
-            require(tag in 0x0A..0x7F) { "扩展字段 tag 必须在 0x0A–0x7F" }
-            tlv(tag, base64.decodeBase64()?.toByteArray()
-                ?: error("扩展字段 0x${hex(tag)} 不是合法 Base64"))
         }
 
         val payload = body.toByteArray()
@@ -304,8 +223,8 @@ object PatchCodec {
             write(PATCH_MAGIC_0)
             write(PATCH_MAGIC_1)
             write(PROTOCOL_VERSION)
-            write(0)               // flags：本期无签名、无加密
-            write(0); write(0)     // keyId
+            write(0)
+            write(0); write(0)
             write((payload.size ushr 8) and 0xFF)
             write(payload.size and 0xFF)
             write(payload)
@@ -313,16 +232,13 @@ object PatchCodec {
     }
 
     private fun decodeText(bytes: ByteArray, label: String): String? = try {
-        StandardCharsets.UTF_8.newDecoder()
-            .onMalformedInput(CodingErrorAction.REPORT)
-            .onUnmappableCharacter(CodingErrorAction.REPORT)
-            .decode(ByteBuffer.wrap(bytes))
+        StandardCharsets.UTF_8.newDecoder().onMalformedInput(CodingErrorAction.REPORT)
+            .onUnmappableCharacter(CodingErrorAction.REPORT).decode(ByteBuffer.wrap(bytes))
             .toString()
     } catch (_: CharacterCodingException) {
         null
     }
 
-    /** 可选文本：缺省或空串 → null；非法 UTF-8 或超长 → null（调用方给具体原因）。 */
     private fun optionalText(bytes: ByteArray?, label: String, maxBytes: Int): String? {
         if (bytes == null) return null
         val text = decodeText(bytes, label) ?: return null
@@ -352,31 +268,20 @@ object PatchCodec {
         PatchTag.MANUFACTURED_ON -> "制造日期"
         PatchTag.EXPIRES_ON -> "有效期"
         PatchTag.MAX_USE_MINUTES -> "最大使用时长"
-        PatchTag.CALIBRATION_REF -> "校准引用"
         PatchTag.MANUFACTURER -> "厂商信息"
         PatchTag.TRACEABILITY_ID -> "溯源编码"
         else -> "0x${hex(tag)}"
     }
 }
 
-/**
- * 扫码入口：先看原始字节，再看文本。
- *
- * 顺序很重要：旧文本码要给出「请换新码」的明确原因，而不是笼统的「这不是贴片码」；
- * 二进制内容即使被相机库转成乱码文本，也不能靠文本误判。
- */
 fun decodePatchCode(text: String?, rawBytes: ByteArray?): PatchCodeResult {
     val trimmed = text?.trim().orEmpty()
     if (rawBytes != null && rawBytes.isNotEmpty()) {
-        if (rawBytes[0].toInt() and 0xFF == PATCH_MAGIC_0 &&
-            rawBytes.size >= 2 &&
-            rawBytes[1].toInt() and 0xFF == PATCH_MAGIC_1
-        ) {
+        if (rawBytes[0].toInt() and 0xFF == PATCH_MAGIC_0 && rawBytes.size >= 2 && rawBytes[1].toInt() and 0xFF == PATCH_MAGIC_1) {
             return PatchCodec.decode(rawBytes)
         }
         if (trimmed.startsWith(LEGACY_TEXT_PREFIX)) return legacyRejected()
         if (trimmed.startsWith("CG", ignoreCase = false)) {
-            // 少数相机不给 rawBytes：试图按 ISO-8859-1 字节还原一次
             return PatchCodec.decode(trimmed.toByteArray(StandardCharsets.ISO_8859_1))
         }
         return PatchCodeResult.Rejected("这不是贴片码")
