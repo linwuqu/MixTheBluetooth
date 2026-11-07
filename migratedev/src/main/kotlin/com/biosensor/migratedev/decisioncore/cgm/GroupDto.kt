@@ -4,13 +4,13 @@ data class GroupDto(
     val patchId: String,
     val measuredAt: String,
     val eis: EisSegmentDto,
-    val ca: CaSegmentDto?,
+    val ca: CaSegmentDto,
     val summary: SummaryDto,
 ) {
     val lines: List<String>
-        get() = eis.lines + ca?.lines.orEmpty() + summary.text
+        get() = eis.lines + ca.lines + summary.text
     val pointCount: Int
-        get() = eis.points.size + (ca?.points?.size ?: 0)
+        get() = eis.points.size + ca.points.size
 }
 
 data class EisPointDto(
@@ -137,7 +137,7 @@ object CgmGroups {
 
     private fun parseGroup(segments: List<Segment>): GroupDto? {
         val types = segments.map { it.log.type }
-        if (types != listOf(1) && types != listOf(1, 2)) return null
+        if (types != listOf(1, 2)) return null
         val summary = segments.flatMap { it.summaries }.singleOrNull() ?: return null
         if (summary.values.size != 2) return null
         val patchId = summary.patchId ?: return null
@@ -147,7 +147,7 @@ object CgmGroups {
             patchId = patchId,
             measuredAt = measuredAt,
             eis = segments[0].toEisSegmentDto(),
-            ca = segments.getOrNull(1)?.toCaSegmentDto(),
+            ca = segments[1].toCaSegmentDto(),
             summary = SummaryDto(
                 patchId = patchId,
                 measuredAt = summary.measuredAt,
@@ -171,7 +171,8 @@ object CgmGroups {
                 "第 $number 个测量组摘要应为 2 个值（CA/EIS），实际 ${summary.values.size} 个"
             summary.measuredAt != group.first().log.measuredAt ->
                 "第 $number 个测量组摘要时间 ${summary.measuredAt} 与 EIS 段 ${group.first().log.measuredAt} 不一致"
-            else -> "第 $number 个测量组旧格式应为 1 或 1→2，实际 ${types.joinToString("→")}"
+            2 !in types -> "第 $number 个测量组缺少 CA(类型 2)段"
+            else -> "第 $number 个测量组顺序应为 1→2，实际 ${types.joinToString("→")}"
         }
     }
 

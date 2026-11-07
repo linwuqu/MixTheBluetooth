@@ -154,7 +154,7 @@ class CacheValidatorsTest {
 
     @Test
     fun `95 EIS points pass only with seq 1 through 95 in order`() {
-        val result = validatePlayback(eisSegment(95, (1..95).toList()) + summaryLine())
+        val result = validatePlayback(eisSegment(95, (1..95).toList()) + caSegment + summaryLine())
         assertTrue(result.reason, result.complete)
         assertEquals(95, result.records.filterIsInstance<CgmRecord.Eis>().size)
         assertEquals(95, result.records.filterIsInstance<CgmRecord.Eis>().last().seq)
@@ -207,6 +207,7 @@ class CacheValidatorsTest {
     fun `identical adjacent retransmission does not inflate declared count`() {
         val lines = eisSegment(95, (1..95).toList()).toMutableList()
         lines.add(49, lines[48])
+        lines += caSegment
         lines += summaryLine()
         val result = validatePlayback(lines)
         assertTrue(result.reason, result.complete)
@@ -250,6 +251,13 @@ class CacheValidatorsTest {
     }
 
     @Test
+    fun `an EIS group without a CA segment is rejected`() {
+        val result = validatePlayback(eisSegment(1, listOf(1)) + summaryLine())
+        assertFalse(result.complete)
+        assertTrue(result.reason.orEmpty().contains("缺少 CA"))
+    }
+
+    @Test
     fun `a CA only group is rejected`() {
         val result = validatePlayback(listOf(
             "LOG:2,2,1,2026-06-23 14:32:02", "CA:1,10", summaryLine()
@@ -269,7 +277,7 @@ class CacheValidatorsTest {
 
     @Test
     fun `summary is retained but does not count as a data point`() {
-        val result = validatePlayback(eisSegment(95, (1..95).toList()) + summaryLine())
+        val result = validatePlayback(eisSegment(95, (1..95).toList()) + caSegment + summaryLine())
         assertTrue(result.reason, result.complete)
         assertEquals(95, result.records.filterIsInstance<CgmRecord.Eis>().size)
         assertTrue(result.records.last() is CgmRecord.Summarize)
@@ -296,7 +304,7 @@ class CacheValidatorsTest {
     fun `version one summary parses ca before eis`() {
         // 75:A1 实测摘要：CA 约 15，EIS 约 1.15e7
         val result = validatePlayback(
-            eisSegment(95, (1..95).toList()) +
+            eisSegment(95, (1..95).toList()) + caSegment +
                 "$patchId:2026-06-23 14:31:27 15.16 11505196.18"
         )
         assertTrue(result.reason, result.complete)
@@ -330,7 +338,7 @@ class CacheValidatorsTest {
     fun `validated groups carry the lowercase patch id and time`() {
         val upper = "550E8400-E29B-41D4-A716-446655440000"
         val result = validatePlayback(
-            eisSegment(1, listOf(1)) + "$upper:2026-06-23 14:31:27 1 2"
+            eisSegment(1, listOf(1)) + caSegment + "$upper:2026-06-23 14:31:27 1 2"
         )
         assertTrue(result.reason, result.complete)
         val group = result.groups.single()
@@ -395,7 +403,7 @@ class CacheValidatorsTest {
     // ── ⑥ 真实样本集成(与解析管道对接) ──
 
     @Test
-    fun `validators accept all three real samples once upgraded to uuid summaries`() = runBlocking {
+    fun `upgraded samples pass only when every EIS group has a CA segment`() = runBlocking {
         for (sample in samples) {
             val file = File(sample)
             assertTrue("样本文件应存在: ${file.absolutePath}", file.exists())
@@ -414,6 +422,11 @@ class CacheValidatorsTest {
 
             // 完整链路:首个 START..END → 段内去重 → 按 LOG 校验各段 → 组识别
             val conclusion = CacheValidators.validate(records)
+            if (file.name.startsWith("2026-07-21")) {
+                assertFalse(conclusion.complete)
+                assertTrue(conclusion.reason.orEmpty().contains("缺少 CA"))
+                continue
+            }
             assertTrue("样本 ${file.name} 应校验通过,实际: ${conclusion.reason}", conclusion.complete)
             assertTrue("结论记录应含 EIS", conclusion.records.any { it is CgmRecord.Eis })
             assertTrue("结论记录应含 CA", conclusion.records.any { it is CgmRecord.Ca })
@@ -475,6 +488,8 @@ class CacheValidatorsTest {
         "../docs/02-支持信息/数据样例/2026-07-20CGM_Cache_data.txt",
         "../docs/02-支持信息/数据样例/2026-07-21CGM_Cache_data.txt"
     )
+
+    private val caSegment = listOf("LOG:2,2,1,2026-06-23 14:32:02", "CA:1,15.16")
 
     private fun summaryLine(time: String = "2026-06-23 14:31:27"): String =
         "$patchId:$time 15.16 11505196.18"

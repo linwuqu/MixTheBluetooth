@@ -139,6 +139,7 @@ class AuthPortAdapter(
             else -> return outcome.toRejected()
         }
         val account = detail.data
+        if (account != null && account.id <= 0L) return AuthEvent.RemoteRejected("用户详情缺少有效账号 ID")
         return if (!detail.isOk() || account == null) {
             AuthEvent.RemoteRejected(detail.msg ?: "用户详情验证失败")
         } else {
@@ -178,6 +179,7 @@ class AuthPortAdapter(
         if (!detail.isOk() || account == null) {
             return AuthEvent.SessionRejected(detail.msg ?: "token 已失效")
         }
+        if (account.id <= 0L) return AuthEvent.SessionRejected("用户详情缺少有效账号 ID")
         return AuthEvent.SessionVerified(
             AuthSession(account.toDomainUser(), session.token, session.expiresAtMillis)
         )

@@ -45,6 +45,7 @@ import java.time.Clock
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
+import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
 
 class CgmPortAdapter(
@@ -239,6 +240,10 @@ class CgmPortAdapter(
                 for (entry in entries) {
                     val stored = CgmFileAppend.scan(entry.relativePath, readText(entry.relativePath))
                     if (stored.truncated) {
+                        val originalPath = "preserved/repair/${UUID.randomUUID()}/${entry.relativePath}"
+                        files.read(FileSpace.RECEIVED, entry.relativePath).use { source ->
+                            files.write(FileSpace.RECEIVED, originalPath).buffer().use { it.writeAll(source) }
+                        }
                         rewriteOrDelete(entry.relativePath, stored.keptText)
                     }
                     stored.groups.forEach {

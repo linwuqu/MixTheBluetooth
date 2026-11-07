@@ -41,6 +41,7 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runCurrent
 import okio.Buffer
+import okio.buffer
 import okio.Sink
 import okio.Source
 import org.junit.Assert.assertEquals
@@ -445,7 +446,7 @@ class CgmPortAdapterTest {
 
     // ── 落盘：每日文件 + 组键去重 ──
 
-    private val dayPath = "cgm/user-1/AA_01/2026-07-21.txt"
+    private val dayPath = "v1/user-1/AA_01/2026-07-21.txt"
 
     @Test
     fun `write file appends groups to the account device day file`() = runTest {
@@ -457,7 +458,7 @@ class CgmPortAdapterTest {
             sessionId = session.id,
             path = dayPath,
             result = CgmFileAppendResult(
-                dayPath, 1, 0, 1, 0, 1,
+                dayPath, 2, 0, 2, 0, 2,
                 addedSummaries = 1, duplicateSummaries = 0,
                 addedGroups = 1, duplicateGroups = 0, groupCount = 1,
             ),
@@ -469,6 +470,7 @@ class CgmPortAdapterTest {
         assertEquals(true, files.append)
         assertEquals(
             "LOG:1,1,1,2026-07-21 12:10:45\n$eisText\n" +
+                "LOG:1,2,1,2026-07-21 12:10:45\nCA:1,1.0\n" +
                 "$PATCH_ID:2026-07-21 12:10:45 1.0 2.0\n",
             files.written.clone().readUtf8()
         )
@@ -492,15 +494,15 @@ class CgmPortAdapterTest {
         val saved = (events.single() as CgmReadEvent.FileWritten).result!!
         assertEquals(1, saved.addedGroups)
         assertEquals(1, saved.duplicateGroups)
-        assertEquals(1, saved.addedSegments)
-        assertEquals(1, saved.duplicateSegments)
-        assertEquals(1, saved.addedPoints)
-        assertEquals(1, saved.duplicatePoints)
-        assertEquals(2, saved.totalPoints)
+        assertEquals(2, saved.addedSegments)
+        assertEquals(2, saved.duplicateSegments)
+        assertEquals(2, saved.addedPoints)
+        assertEquals(2, saved.duplicatePoints)
+        assertEquals(4, saved.totalPoints)
         assertEquals(2, saved.groupCount)
         assertEquals(2, files.writes)
         val text = files.written.clone().readUtf8()
-        assertEquals(2, text.lineSequence().count { it.startsWith("LOG:") })
+        assertEquals(4, text.lineSequence().count { it.startsWith("LOG:") })
         assertEquals(2, text.lineSequence().count { it.startsWith("EIS:") })
         assertFalse(text.contains("Playback"))
     }
@@ -515,7 +517,7 @@ class CgmPortAdapterTest {
         assertEquals(0, saved.addedGroups)
         assertEquals(1, saved.duplicateGroups)
         assertEquals(0, saved.addedPoints)
-        assertEquals(1, saved.duplicatePoints)
+        assertEquals(2, saved.duplicatePoints)
         assertEquals(1, saved.groupCount)
         assertEquals(1, files.writes)
         assertEquals(original, files.written.clone().readUtf8())
@@ -532,7 +534,7 @@ class CgmPortAdapterTest {
         val events = writeRecords(segment(time = "2026-07-21 12:20:45"))
         val saved = (events.single() as CgmReadEvent.FileWritten).result!!
         assertEquals(1, saved.addedGroups)
-        assertEquals(1, saved.addedPoints)
+        assertEquals(2, saved.addedPoints)
         assertEquals(2, files.written.clone().readUtf8().lineSequence().count { it.startsWith("EIS:") })
     }
 
@@ -541,7 +543,7 @@ class CgmPortAdapterTest {
         writeRecords(segment())
         val other = session.copy(id = "s2", deviceId = "BB:02")
         val event = writeRecords(segment(), other).single() as CgmReadEvent.FileWritten
-        assertEquals("cgm/user-1/BB_02/2026-07-21.txt", event.path)
+        assertEquals("v1/user-1/BB_02/2026-07-21.txt", event.path)
         assertEquals(0, event.result!!.duplicateGroups)
         assertEquals(2, files.list(FileSpace.RECEIVED).size)
     }
@@ -561,17 +563,21 @@ class CgmPortAdapterTest {
     fun `a tail half group is dropped before appending`() = runTest {
         seed(
             "LOG:1,1,1,2026-07-21 11:00:00\n$eisText\n" +
+                "LOG:1,2,1,2026-07-21 11:00:00\nCA:1,1.0\n" +
                 "$PATCH_ID:2026-07-21 11:00:00 1.0 2.0\n" +
                 "LOG:2,1,95,2026-07-21 12:10:45\n$eisText\n"      // 断电残行：只有 1 点，无摘要
         )
+        val original = files.written.clone().readUtf8()
         val events = writeRecords(segment(number = 3, time = "2026-07-21 13:00:00"))
         val saved = (events.single() as CgmReadEvent.FileWritten).result!!
         assertEquals(1, saved.addedGroups)
         assertEquals("残组被截掉，不算已有组也不进重复计数", 0, saved.duplicateGroups)
         assertEquals(2, saved.groupCount)
+        val backup = files.list(FileSpace.RECEIVED, "preserved/repair").single()
+        assertEquals(original, files.read(FileSpace.RECEIVED, backup.relativePath).buffer().use { it.readUtf8() })
         val text = files.written.clone().readUtf8()
         assertFalse(text.contains("LOG:2"))
-        assertEquals(2, text.lineSequence().count { it.startsWith("LOG:") })
+        assertEquals(4, text.lineSequence().count { it.startsWith("LOG:") })
         assertEquals("2026-07-21 13:00:00", text.lineSequence().last { it.startsWith("LOG:") }
             .substringAfterLast(','))
     }
@@ -615,7 +621,7 @@ class CgmPortAdapterTest {
         val repeated = nextDay.execute(CgmReadEffect.WriteFile(
             session.copy(id = "s2"), groupsOf(segment())
         )).toList().single() as CgmReadEvent.FileWritten
-        assertEquals("cgm/user-1/AA_01/2026-07-22.txt", repeated.path)
+        assertEquals("v1/user-1/AA_01/2026-07-22.txt", repeated.path)
         assertEquals(0, repeated.result!!.addedGroups)
         assertEquals(1, files.list(FileSpace.RECEIVED).size)
 
@@ -642,7 +648,7 @@ class CgmPortAdapterTest {
             session.copy(id = "s2"), groupsOf(measuredOn27th)
         )).toList().single() as CgmReadEvent.FileWritten
 
-        assertEquals("cgm/user-1/AA_01/2026-07-30.txt", event.path)
+        assertEquals("v1/user-1/AA_01/2026-07-30.txt", event.path)
         assertEquals(1, event.result!!.addedGroups)
         assertTrue(
             "文件按读完成日命名，内容保留测量时间",
@@ -660,7 +666,7 @@ class CgmPortAdapterTest {
 
         assertEquals(2, event.result!!.addedGroups)
         assertEquals(2, event.result!!.groupCount)
-        assertEquals(2, event.result!!.addedPoints)
+        assertEquals(4, event.result!!.addedPoints)
         assertEquals(
             listOf(
                 CgmPatchDataPoint(PATCH_ID, measuredAtMillis("2026-07-21 12:10:45")),
@@ -669,7 +675,7 @@ class CgmPortAdapterTest {
             event.dataPoints,
         )
         val text = files.written.clone().readUtf8()
-        assertEquals(2, text.lineSequence().count { it.startsWith("LOG:") })
+        assertEquals(4, text.lineSequence().count { it.startsWith("LOG:") })
         assertEquals(2, text.lineSequence().count { it.startsWith("$otherPatch:") || it.startsWith("$PATCH_ID:") })
     }
 
@@ -715,6 +721,8 @@ class CgmPortAdapterTest {
         listOf(
             CgmRecord.Log(number, 1, 1, time, "LOG:$number,1,1,$time"),
             CgmRecord.Eis(1, 60, "a", "b", "c", "d", eisText),
+            CgmRecord.Log(number, 2, 1, time, "LOG:$number,2,1,$time"),
+            CgmRecord.Ca(1, "1.0", "CA:1,1.0"),
             CgmRecord.Summarize(patchId, time, listOf("1.0", "2.0"), "$patchId:$time 1.0 2.0"),
         )
 

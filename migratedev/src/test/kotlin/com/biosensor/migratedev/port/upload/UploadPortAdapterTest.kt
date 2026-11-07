@@ -37,7 +37,7 @@ import timber.log.Timber
 
 class UploadPortAdapterTest {
 
-    private val directory = "cgm/user-1/AA_01"
+    private val directory = "v1/7/AA_01"
     private val fileName = "2026-07-21.txt"
     private val now = 1_700_000_000_000L
     private val clock = Clock.fixed(Instant.ofEpochMilli(now), ZoneOffset.UTC)
@@ -123,6 +123,13 @@ class UploadPortAdapterTest {
 
         assertEquals(UploadEvent.FileMissing, result)
         assertNull("不该发出任何请求", api.token)
+    }
+
+    @Test
+    fun `upload rejects a directory belonging to another account`() = runTest {
+        val http = FakeHttpRemote(FakeUploadApi())
+        val event = adapter(http).execute(UploadEffect.UploadDataset("v1/8/AA_01")).first()
+        assertEquals(UploadEvent.TransferFailed("缓存目录与当前账号不匹配"), event)
     }
 
     @Test

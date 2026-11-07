@@ -68,13 +68,17 @@ class CgmTranslationTest {
         override fun observeConnectionState(): Flow<BluetoothConnectionState> = connection
     }
 
-    /** 完整单段缓存:EIS 段 95 点 + UUID 摘要,收集校验必过。 */
+    /** 完整单段缓存:EIS + CA 各 95 点 + UUID 摘要,收集校验必过。 */
     private fun fullCache(): List<CgmRecord> = buildList {
         add(CgmRecord.Marker(MarkerKind.START, "Start Playback"))
         add(CgmRecord.Log(1, 1, 95, "2026-07-21 12:10:45", "LOG:1,1,95,2026-07-21 12:10:45"))
         for (i in 1..95) {
             add(CgmRecord.Eis(i, 60 + (i - 1) * 10, "a", "b", "c", "d",
                 "EIS:$i,${60 + (i - 1) * 10},a,b,c,d"))
+        }
+        add(CgmRecord.Log(1, 2, 95, "2026-07-21 12:10:45", "LOG:1,2,95,2026-07-21 12:10:45"))
+        for (i in 1..95) {
+            add(CgmRecord.Ca(i, "1.0", "CA:$i,1.0"))
         }
         add(CgmRecord.Summarize(
             patchId, "2026-07-21 12:10:45", listOf("1.0", "2.0"),
@@ -180,7 +184,7 @@ class CgmTranslationTest {
                 outputs
             )
             assertEquals(CgmReadPhase.STOPPED, translation.uiState.value.readPhase)
-            assertEquals(95, translation.uiState.value.progressPoints)
+            assertEquals(190, translation.uiState.value.progressPoints)
             assertTrue(translation.uiState.value.dataLines.isNotEmpty())
             assertEquals(fullCache().size, translation.uiState.value.dataLines.size)
             assertEquals("Start Playback", translation.uiState.value.dataLines.first())

@@ -60,6 +60,10 @@ class CgmAppendIntegrationTest {
         val newSegment = listOf(
             CgmRecord.Log(999, 1, 95, "2026-10-09 12:00:00", "LOG:999,1,95,2026-10-09 12:00:00")) +
             validated.records.drop(1).take(95) +
+            listOf(
+                CgmRecord.Log(1000, 2, 1, "2026-10-09 12:00:00", "LOG:1000,2,1,2026-10-09 12:00:00"),
+                CgmRecord.Ca(1, "1.0", "CA:1,1.0"),
+            ) +
             CgmRecord.Summarize(
                 patchId, "2026-10-09 12:00:00", listOf("1.0", "2.0"),
                 "$patchId:2026-10-09 12:00:00 1.0 2.0")
@@ -67,8 +71,8 @@ class CgmAppendIntegrationTest {
         val appended = port.execute(
             CgmReadEffect.WriteFile(session.copy(id = "s3"), newGroups)
         ).toList().single() as CgmReadEvent.FileWritten
-        assertEquals(95, appended.result!!.addedPoints)
-        assertEquals(first.result!!.totalPoints + 95, appended.result!!.totalPoints)
+        assertEquals(96, appended.result!!.addedPoints)
+        assertEquals(first.result!!.totalPoints + 96, appended.result!!.totalPoints)
         assertEquals(original + newSegment.joinToString("\n", postfix = "\n") { it.text }, target.readText())
     }
 

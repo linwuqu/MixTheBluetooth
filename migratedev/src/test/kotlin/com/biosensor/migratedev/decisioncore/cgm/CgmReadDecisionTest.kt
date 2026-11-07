@@ -17,6 +17,8 @@ class CgmReadDecisionTest {
             add(CgmRecord.Eis(
                 i, 60 + (i - 1) * 10, "a", "b", "c", "d", "EIS:$i,${60 + (i - 1) * 10},a,b,c,d"))
         }
+        add(CgmRecord.Log(2, 2, 1, "2026-07-21 12:10:45", "LOG:2,2,1,2026-07-21 12:10:45"))
+        add(CgmRecord.Ca(1, "1.0", "CA:1,1.0"))
         add(CgmRecord.Summarize(
             patchId, "2026-07-21 12:10:45", listOf("1.0", "2.0"),
             "$patchId:2026-07-21 12:10:45 1.0 2.0"))
