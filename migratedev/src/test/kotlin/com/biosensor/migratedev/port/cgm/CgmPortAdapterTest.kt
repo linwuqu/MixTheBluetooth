@@ -41,6 +41,7 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runCurrent
 import okio.Buffer
+import okio.buffer
 import okio.Sink
 import okio.Source
 import org.junit.Assert.assertEquals
@@ -76,7 +77,9 @@ class CgmPortAdapterTest {
             bluetooth = bluetooth,
             files = files,
             clock = clock,
-            commandTimeoutMillis = 100L
+            commandTimeoutMillis = 100L,
+            // 解析派发与 runTest 虚拟时间同线程，超时语义才可测
+            parseDispatcher = UnconfinedTestDispatcher()
         )
     }
 
@@ -445,7 +448,7 @@ class CgmPortAdapterTest {
 
     // ── 落盘：每日文件 + 组键去重 ──
 
-    private val dayPath = "cgm/user-1/AA_01/2026-07-21.txt"
+    private val dayPath = "v2/user-1/AA_01/2026-07-21.txt"
 
     @Test
     fun `write file appends groups to the account device day file`() = runTest {
@@ -543,7 +546,7 @@ class CgmPortAdapterTest {
         writeRecords(segment())
         val other = session.copy(id = "s2", deviceId = "BB:02")
         val event = writeRecords(segment(), other).single() as CgmReadEvent.FileWritten
-        assertEquals("cgm/user-1/BB_02/2026-07-21.txt", event.path)
+        assertEquals("v2/user-1/BB_02/2026-07-21.txt", event.path)
         assertEquals(0, event.result!!.duplicateGroups)
         assertEquals(2, files.list(FileSpace.RECEIVED).size)
     }
@@ -565,11 +568,14 @@ class CgmPortAdapterTest {
             storedText(segment(number = 1, time = "2026-07-21 11:00:00")) +
                 "LOG:2,1,95,2026-07-21 12:10:45\n$eisText\n"      // 断电残行：只有 1 点，无摘要
         )
+        val original = files.written.clone().readUtf8()
         val events = writeRecords(segment(number = 3, time = "2026-07-21 13:00:00"))
         val saved = (events.single() as CgmReadEvent.FileWritten).result!!
         assertEquals(1, saved.addedGroups)
         assertEquals("残组被截掉，不算已有组也不进重复计数", 0, saved.duplicateGroups)
         assertEquals(2, saved.groupCount)
+        val backup = files.list(FileSpace.RECEIVED, "preserved/repair").single()
+        assertEquals(original, files.read(FileSpace.RECEIVED, backup.relativePath).buffer().use { it.readUtf8() })
         val text = files.written.clone().readUtf8()
         assertFalse(text.contains("LOG:2"))
         assertEquals(6, text.lineSequence().count { it.startsWith("LOG:") })
@@ -615,7 +621,7 @@ class CgmPortAdapterTest {
         val repeated = nextDay.execute(CgmReadEffect.WriteFile(
             session.copy(id = "s2"), groupsOf(segment())
         )).toList().single() as CgmReadEvent.FileWritten
-        assertEquals("cgm/user-1/AA_01/2026-07-22.txt", repeated.path)
+        assertEquals("v2/user-1/AA_01/2026-07-22.txt", repeated.path)
         assertEquals(0, repeated.result!!.addedGroups)
         assertEquals(1, files.list(FileSpace.RECEIVED).size)
 
@@ -642,7 +648,7 @@ class CgmPortAdapterTest {
             session.copy(id = "s2"), groupsOf(measuredOn27th)
         )).toList().single() as CgmReadEvent.FileWritten
 
-        assertEquals("cgm/user-1/AA_01/2026-07-30.txt", event.path)
+        assertEquals("v2/user-1/AA_01/2026-07-30.txt", event.path)
         assertEquals(1, event.result!!.addedGroups)
         assertTrue(
             "文件按读完成日命名，内容保留测量时间",

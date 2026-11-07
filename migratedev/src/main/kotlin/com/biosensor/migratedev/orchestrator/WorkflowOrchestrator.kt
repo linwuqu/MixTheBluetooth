@@ -1,6 +1,7 @@
 package com.biosensor.migratedev.orchestrator
 
 import com.biosensor.migratedev.decisioncore.DecisionCore
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
@@ -85,14 +86,23 @@ class WorkflowOrchestrator<State, Event, Effect>(
             )
             transition.effects.forEach { effect ->
                 effectScope.launch {
-                    effectExecutor(effect).collect(events::send)
+                    try {
+                        effectExecutor(effect).collect(events::send)
+                    } catch (cancelled: CancellationException) {
+                        throw cancelled
+                    } catch (failure: Throwable) {
+                        // effect 异常只终止自身，不能拖垮工作流
+                        Timber.tag(logTag).e(failure, "effect 执行失败 %s", effect.safeTypeName())
+                    }
                 }
             }
         }
     }
 
     fun dispatch(event: Event) {
-        check(events.trySend(event).isSuccess) { "WorkflowOrchestrator 已关闭" }
+        if (!events.trySend(event).isSuccess) {
+            Timber.tag(logTag).w("工作流已关闭,丢弃事件 %s", event.safeTypeName())
+        }
     }
 
     override fun close() {

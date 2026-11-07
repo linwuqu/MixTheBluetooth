@@ -30,6 +30,10 @@ final class DeferredConnector<T> {
         pendingTarget = null;
     }
 
+    synchronized boolean hasPending() {
+        return pendingTarget != null;
+    }
+
     private void drain() {
         if (connection == null || pendingTarget == null) return;
         T target = pendingTarget;

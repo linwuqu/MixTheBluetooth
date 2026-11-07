@@ -17,6 +17,7 @@ import com.biosensor.migratedev.port.adapter.remoteport.ApiError
 import com.biosensor.migratedev.port.adapter.remoteport.HttpOutcome
 import com.biosensor.migratedev.port.adapter.remoteport.HttpRemote
 import com.biosensor.migratedev.port.auth.AuthSessionStore
+import com.biosensor.migratedev.port.cgm.cgmAccountDirectory
 import com.biosensor.migratedev.port.auth.ServerResponse
 import com.biosensor.migratedev.port.cgm.CgmFileAppend
 import com.google.gson.Gson
@@ -207,12 +208,23 @@ class UploadPortAdapter(
     }.flowOn(Dispatchers.IO)
 
     private suspend fun run(effect: UploadEffect): UploadEvent {
-        val token = AuthSessionStore.token(kv, gson, clock)
-        val event = if (token == null) {
+        val session = AuthSessionStore.read(kv, gson, clock)
+        val event = if (session == null) {
             UploadEvent.TransferFailed("登录状态已失效,请重新登录")
         } else {
+            val token = session.token
             when (effect) {
-                is UploadEffect.UploadDataset -> upload(token, effect.directory)
+                is UploadEffect.UploadDataset -> {
+                    val prefix = cgmAccountDirectory(session.user.id) + "/"
+                    val deviceKey = effect.directory.removePrefix(prefix)
+                    if (deviceKey == effect.directory || deviceKey.isBlank() ||
+                        deviceKey == "." || deviceKey == ".." || '/' in deviceKey || '\\' in deviceKey
+                    ) {
+                        UploadEvent.TransferFailed("缓存目录与当前账号不匹配")
+                    } else {
+                        upload(token, effect.directory)
+                    }
+                }
 
                 is UploadEffect.PollJob -> {
                     delay(pollIntervalMillis)
@@ -236,7 +248,13 @@ class UploadPortAdapter(
             .maxOrNull()
 
     private suspend fun upload(token: String, directory: String): UploadEvent {
-        val filePath = latestFile(directory) ?: return UploadEvent.FileMissing
+        val filePath = try {
+            latestFile(directory) ?: return UploadEvent.FileMissing
+        } catch (failure: IOException) {
+            return UploadEvent.TransferFailed("无法读取测量文件目录: ${failure.message}")
+        } catch (_: SecurityException) {
+            return UploadEvent.TransferFailed("Documents 目录授权已失效")
+        }
         val bytes = try {
             files.read(FileSpace.RECEIVED, filePath).buffer().use { it.readByteArray() }
         } catch (_: FileNotFoundException) {

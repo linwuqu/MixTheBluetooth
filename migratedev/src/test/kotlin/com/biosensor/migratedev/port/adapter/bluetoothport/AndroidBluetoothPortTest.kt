@@ -60,6 +60,25 @@ class AndroidBluetoothPortTest {
     }
 
     @Test
+    fun `scan forwards changed rssi and stops on asynchronous failure`() = runTest {
+        val engine = FakeEngine()
+        val port = AndroidBluetoothPort(engine)
+        val results = mutableListOf<BluetoothDeviceInfo>()
+        var failure: Throwable? = null
+        val collection = backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
+            failure = runCatching { port.scanDevices().toList(results) }.exceptionOrNull()
+        }
+        engine.deviceFound(info("AA:01", rssi = -40))
+        engine.deviceFound(info("AA:01", rssi = -71))
+        engine.engineListener?.onScanFailed(3)
+        collection.join()
+
+        assertEquals(listOf(-40, -71), results.map { it.rssi })
+        assertTrue(failure is BluetoothScanException)
+        assertEquals(1, engine.calls.count { it == "stopScan" })
+    }
+
+    @Test
     fun `scan permission failure closes with permission message`() = runTest {
         val engine = FakeEngine(startScanError = SecurityException("缺少蓝牙扫描权限"))
         val port = AndroidBluetoothPort(engine)

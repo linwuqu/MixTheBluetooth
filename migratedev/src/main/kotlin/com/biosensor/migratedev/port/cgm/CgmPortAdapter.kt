@@ -20,6 +20,7 @@ import com.biosensor.migratedev.port.adapter.bluetoothport.BluetoothEffect
 import com.biosensor.migratedev.port.adapter.bluetoothport.BluetoothConnectionState
 import com.biosensor.migratedev.port.adapter.bluetoothport.BluetoothEvent
 import com.biosensor.migratedev.port.adapter.bluetoothport.BluetoothPort
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.CancellationException
@@ -36,6 +37,7 @@ import kotlinx.coroutines.flow.FlowCollector
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.withTimeout
+import kotlinx.coroutines.withContext
 import okio.buffer
 import okio.use
 import timber.log.Timber
@@ -45,6 +47,7 @@ import java.time.Clock
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
+import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
 
 class CgmPortAdapter(
@@ -53,6 +56,7 @@ class CgmPortAdapter(
     private val pipelineFactory: () -> CgmParsePipeline = { SequentialCgmParsePipeline() },
     private val clock: Clock = Clock.systemDefaultZone(),
     private val commandTimeoutMillis: Long = COMMAND_TIMEOUT_MILLIS,
+    private val parseDispatcher: CoroutineDispatcher = Dispatchers.Default,
 ) : CgmPort {
 
     private val fileWriteMutex = Mutex()
@@ -105,7 +109,8 @@ class CgmPortAdapter(
                             }
 
                             is BluetoothEvent.DataReceived -> {
-                                val records = pipeline.parse(event.data)
+                                // 解析与缓冲累积不占主线程，避免高吞吐回包阻塞 UI
+                                val records = withContext(parseDispatcher) { pipeline.parse(event.data) }
                                 if (records.isEmpty()) return@collect
                                 if (!accepted) {
                                     buffered += records
@@ -151,8 +156,10 @@ class CgmPortAdapter(
         val hasStart = received.any { it is CgmRecord.Marker && it.kind == MarkerKind.START }
         val hasEnd = batch.any { it is CgmRecord.Marker && it.kind == MarkerKind.END }
         val done = hasStart && hasEnd
-        emit(CgmReadEvent.RecordsProduced(
-            session.id, batch, if (done) CacheValidators.validate(received) else null))
+        val conclusion = if (done) withContext(parseDispatcher) {
+            CacheValidators.validate(received)
+        } else null
+        emit(CgmReadEvent.RecordsProduced(session.id, batch, conclusion))
         return done
     }
 
@@ -239,6 +246,10 @@ class CgmPortAdapter(
                 for (entry in entries) {
                     val stored = CgmFileAppend.scan(entry.relativePath, readText(entry.relativePath))
                     if (stored.truncated) {
+                        val originalPath = "preserved/repair/${UUID.randomUUID()}/${entry.relativePath}"
+                        files.read(FileSpace.RECEIVED, entry.relativePath).use { source ->
+                            files.write(FileSpace.RECEIVED, originalPath).buffer().use { it.writeAll(source) }
+                        }
                         rewriteOrDelete(entry.relativePath, stored.keptText)
                     }
                     stored.groups.forEach {

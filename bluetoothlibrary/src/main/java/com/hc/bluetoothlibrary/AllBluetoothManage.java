@@ -73,22 +73,44 @@ public class AllBluetoothManage {
 
     //ble扫描
     public boolean bleScan() {
+        return bleScan(false);
+    }
+
+    public boolean bleScan(boolean reportDeviceUpdates) {
         if (mState == State.refresh) return false;
         mState = State.refresh;
         mScanAllModuleArray.clear();
-        mBleManage.scanBluetooth(new IScanCallback() {
-            @Override
-            public void stopScan() {
-                log("ble扫描结束", "w");
-                mIBluetooth.updateEnd();
-                mState = State.leisure;
-            }
+        try {
+            mBleManage.scanBluetooth(new IScanCallback() {
+                @Override
+                public void stopScan() {
+                    log("ble扫描结束", "w");
+                    mState = State.leisure;
+                    mIBluetooth.updateEnd();
+                }
 
-            @Override
-            public void updateRecycler(DeviceModule deviceModule) {
-                callbackActivity(deviceModule, true);
-            }
-        });
+                @Override
+                public void updateRecycler(DeviceModule deviceModule) {
+                    callbackActivity(deviceModule, true);
+                }
+
+                @Override
+                public void updateExistingDevice(DeviceModule deviceModule) {
+                    if (reportDeviceUpdates && mIBluetooth != null) {
+                        mIBluetooth.updateList(deviceModule);
+                    }
+                }
+
+                @Override
+                public void scanFailed(int errorCode) {
+                    stopScan();
+                    mIBluetooth.scanFailed(errorCode);
+                }
+            });
+        } catch (RuntimeException failure) {
+            mState = State.leisure;
+            throw failure;
+        }
         return true;
     }
 
@@ -320,12 +342,13 @@ public class AllBluetoothManage {
             @Override
             public void errorDisconnect(String mac) {
                 DeviceModule deviceModule = getDeviceModule(mac);
-                if (mIBluetooth != null) mIBluetooth.errorDisconnect(deviceModule);
+                //先让 SDK 进入断开流程，再通知上层；上层可能在回调里立即发起重连
                 if (deviceModule != null && deviceModule.isBLE()) {
                     mBleManage.disConnectBluetooth();
                 } else {
                     mClassicManage.disconnectBluetooth();
                 }
+                if (mIBluetooth != null) mIBluetooth.errorDisconnect(deviceModule);
             }
 
             @Override

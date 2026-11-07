@@ -37,6 +37,7 @@ import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
@@ -206,7 +207,7 @@ class RootWorkflowTest {
 
                 connection.submit(ConnectionIntent.BecameVisible)
                 connection.submit(ConnectionIntent.BluetoothAccessGranted)
-                advanceUntilIdle()
+                advanceTimeBy(200)
                 connection.submit(ConnectionIntent.SelectDevice(device.id))
                 advanceUntilIdle()
 
@@ -334,7 +335,7 @@ class RootWorkflowTest {
 
                 connection.submit(ConnectionIntent.BecameVisible)
                 connection.submit(ConnectionIntent.BluetoothAccessGranted)
-                advanceUntilIdle()
+                advanceTimeBy(200)
                 connection.submit(ConnectionIntent.SelectDevice(device.id))
                 advanceUntilIdle()
 

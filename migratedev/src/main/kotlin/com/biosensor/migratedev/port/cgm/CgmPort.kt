@@ -20,8 +20,11 @@ interface CgmPort {
 
 fun cgmDeviceKey(deviceId: String): String = deviceId.replace(':', '_')
 
+internal fun cgmAccountDirectory(userId: String): String =
+    "v2/${safeSegment(userId, "账号")}"
+
 fun cgmDeviceDirectory(userId: String, deviceId: String): String =
-    "cgm/${safeSegment(userId, "账号")}/${safeSegment(cgmDeviceKey(deviceId), "设备号")}"
+    "${cgmAccountDirectory(userId)}/${safeSegment(cgmDeviceKey(deviceId), "设备号")}"
 
 fun cgmDayPath(userId: String, deviceId: String, date: LocalDate): String =
     "${cgmDeviceDirectory(userId, deviceId)}/$date.txt"

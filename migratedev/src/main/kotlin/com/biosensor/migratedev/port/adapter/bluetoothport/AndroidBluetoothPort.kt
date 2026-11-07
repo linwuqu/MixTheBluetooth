@@ -40,7 +40,7 @@ internal class CallbackHub<T> {
 
 class AndroidBluetoothPort internal constructor(
     private val engine: BluetoothEngine,
-    private val scanHub: CallbackHub<BluetoothDeviceInfo> = CallbackHub(),
+    private val scanHub: CallbackHub<Result<BluetoothDeviceInfo>> = CallbackHub(),
     private val connectHub: CallbackHub<BluetoothEvent> = CallbackHub(),
     private val sessionHub: CallbackHub<BluetoothEvent> = CallbackHub(),
 ) : BluetoothPort {
@@ -54,7 +54,11 @@ class AndroidBluetoothPort internal constructor(
 
     // 引擎 → hub:引擎回调统一吸收,按订阅域分发
     private val engineListener = object : BluetoothEngineListener {
-        override fun onDeviceFound(device: BluetoothDeviceInfo) = scanHub.dispatch(device)
+        override fun onDeviceFound(device: BluetoothDeviceInfo) = scanHub.dispatch(Result.success(device))
+
+        override fun onScanFailed(errorCode: Int) {
+            scanHub.dispatch(Result.failure(BluetoothScanException("蓝牙扫描失败（$errorCode）")))
+        }
 
         override fun onConnected(device: BluetoothDeviceInfo) {
             // 先更新持久连接态，再分发一次性连接结果，避免页面先收到“重连成功”却短暂仍显示掉线。
@@ -88,7 +92,9 @@ class AndroidBluetoothPort internal constructor(
     }
 
     override fun scanDevices(): Flow<BluetoothDeviceInfo> = callbackFlow {
-        scanHub.register(this) { device -> trySend(device) }
+        scanHub.register(this) { result ->
+            result.onSuccess { trySend(it) }.onFailure { close(it) }
+        }
         // 同步异常 = 指令没发出(权限/蓝牙不可用),转 BluetoothScanException 关闭流
         try {
             engine.startScan()
@@ -143,7 +149,11 @@ class AndroidBluetoothPort internal constructor(
             delay(timeoutMillis.milliseconds)
             _connectionState.value = BluetoothConnectionState.DISCONNECTED
             trySend(BluetoothEvent.ConnectTimeout)
-            engine.disconnect()   // 与现状一致:超时兜底断开
+            try {
+                engine.disconnect()   // 与现状一致:超时兜底断开
+            } catch (e: Exception) {
+                Timber.tag(BLUETOOTH_TAG).w(e, "连接超时断开蓝牙失败")
+            }
             close()
         }
         awaitClose {
@@ -168,7 +178,12 @@ class AndroidBluetoothPort internal constructor(
     }
 
     private fun disconnect(): Flow<BluetoothEvent> = flow {
-        engine.disconnect()
+        try {
+            engine.disconnect()
+        } catch (e: Exception) {
+            // SDK 断开异常不应中断调用方,断开结果以自身状态为准
+            Timber.tag(BLUETOOTH_TAG).w(e, "断开蓝牙失败")
+        }
         _connectionState.value = BluetoothConnectionState.DISCONNECTED
         emit(BluetoothEvent.Disconnected)
     }

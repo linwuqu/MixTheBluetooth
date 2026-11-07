@@ -25,10 +25,10 @@ fun ConnectionStatus(state: ConnectionUiState) {
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            if (state.phase.isBusy) {
+            if (state.isBusy) {
                 CircularProgressIndicator(Modifier.size(20.dp))
             }
-            Text(state.phase.text())
+            Text(state.phase.text(state.isRefreshing))
         }
         state.message?.let {
             Spacer(Modifier.height(8.dp))
@@ -37,12 +37,16 @@ fun ConnectionStatus(state: ConnectionUiState) {
     }
 }
 
-private val ConnectionPhase.isBusy: Boolean
-    get() = this == ConnectionPhase.Scanning || this == ConnectionPhase.Connecting || this == ConnectionPhase.EndingSession
+private val ConnectionUiState.isBusy: Boolean
+    get() = when (phase) {
+        ConnectionPhase.Scanning -> isRefreshing
+        ConnectionPhase.Connecting, ConnectionPhase.EndingSession -> true
+        else -> false
+    }
 
-private fun ConnectionPhase.text(): String = when (this) {
+private fun ConnectionPhase.text(scanning: Boolean): String = when (this) {
     ConnectionPhase.AwaitingBluetoothAccess -> "正在准备蓝牙权限与系统蓝牙"
-    ConnectionPhase.Scanning -> "持续扫描中,下拉可刷新列表"
+    ConnectionPhase.Scanning -> if (scanning) "正在扫描附近设备" else "扫描已暂停，下拉重新扫描"
     ConnectionPhase.Connecting -> "正在连接所选设备"
     ConnectionPhase.Connected -> "设备已连接"
     ConnectionPhase.Failed -> "连接失败,可刷新或重新选择"

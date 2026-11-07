@@ -15,6 +15,7 @@ import android.content.ServiceConnection;
 import android.content.pm.PackageManager;
 import android.os.Build;
 import android.os.Handler;
+import android.os.HandlerThread;
 import android.os.IBinder;
 import android.os.Looper;
 import android.os.Message;
@@ -35,6 +36,8 @@ import com.hc.bluetoothlibrary.tootl.ToolClass;
 import java.io.UnsupportedEncodingException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 import cn.hutool.core.util.ArrayUtil;
 
@@ -67,7 +70,8 @@ public class BleBluetoothManage {
 
     private BluetoothAdapter mBluetoothAdapter;// 蓝牙适配器
 
-    private ScanCallback mScanCallback, mScanCallbackMessyCode;//Android5.0以上的扫描回调
+    private volatile ScanCallback mScanCallback;
+    private ScanCallback mScanCallbackMessyCode;
 
     private BluetoothLeScanner mBluetoothLeScanner;//Android5.0以上的扫描方式
 
@@ -76,12 +80,17 @@ public class BleBluetoothManage {
     private final Handler mTimeHandler = new Handler();//延时执行
     private final Handler mMainHandler = new Handler(Looper.getMainLooper());
 
+    //扫描回调线程：Android 12+ 的 BluetoothDevice.getName 是同步 IPC，不能放在主线程
+    private HandlerThread mScanThread;
+    private Handler mScanThreadHandler;
+
+    private final Map<String, String> mDeviceNameCache = new ConcurrentHashMap<>();
+
     private final Context mContext;
 
     private List<DeviceModule> mListDevices;//搜索得到的device
 
     private boolean isOffScan = true;//开关，搜索蓝牙的第一层开关
-    private boolean isTimeScan = true;//开关，搜索蓝牙的时间开关
 
 
     //服务的控制类：1.setHandler() 设置handler 2.connect() 初步连接模块
@@ -89,6 +98,7 @@ public class BleBluetoothManage {
     private BluetoothLeService.DownloadBinder downloadBinder;
     private final DeferredConnector<DeviceModule> deferredConnector = new DeferredConnector<>();
     private boolean isServiceBound;
+    private boolean unbindScheduled;
 
     private IScanCallback mIScanCallback;//扫描回调
     private IDataCallback mIDataCallback;//连接数据回调
@@ -110,7 +120,9 @@ public class BleBluetoothManage {
 
         init_ble();//初始化ble，打开蓝牙
 
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) setScanCallBack();
+        mScanThread = new HandlerThread("BleScan");
+        mScanThread.start();
+        mScanThreadHandler = new Handler(mScanThread.getLooper());
 
         initData();
         setHandler();
@@ -132,7 +144,8 @@ public class BleBluetoothManage {
                 }
                 switch (msg.what) {
                     case SERVICE_CALLBACK:
-                        splicingData((byte[]) msg.obj);
+                        // 断开后残留的包不再拼接，否则会重新武装静默定时器
+                        if (mConnectedMac != null) splicingData((byte[]) msg.obj);
                         break;
                     case SERVICE_CONNECT_SUCCEED:
                         if (getAddress() != null) mIDataCallback.connectionSucceed(getAddress());
@@ -184,79 +197,56 @@ public class BleBluetoothManage {
     }
 
 
-    //搜索蓝牙 --> 调用此方法会五秒内持续搜索蓝牙，五秒后自动停止，五秒内再调用会直接停止扫描
+    private final Runnable scanTimeout = () -> {
+        stopScan();
+        mIScanCallback.stopScan();
+    };
+
+    // 普通扫描每次创建独立回调，避免上一次的广播混入下一轮。
     public void scanBluetooth(IScanCallback iScanCallback) {
-
-        this.mIScanCallback = iScanCallback;
-
+        if (!isOffScan) return;
+        mIScanCallback = iScanCallback;
         if (mBluetoothAdapter == null) {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
-                mBluetoothAdapter = BluetoothAdapter.getDefaultAdapter();
-            } else {
-                BluetoothManager bluetoothManager = (BluetoothManager) mContext.getSystemService(Context.BLUETOOTH_SERVICE);
-                mBluetoothAdapter = bluetoothManager.getAdapter();
-            }
+            mBluetoothAdapter = BluetoothAdapter.getDefaultAdapter();
         }
-        if (mBluetoothLeScanner == null) {
+        if (mBluetoothAdapter == null || !mBluetoothAdapter.isEnabled()) {
+            throw new IllegalStateException("蓝牙不可用");
+        }
+
+        mListDevices.clear();
+        isOffScan = false;
+        try {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
                 mBluetoothLeScanner = mBluetoothAdapter.getBluetoothLeScanner();
+                if (mBluetoothLeScanner == null) throw new IllegalStateException("蓝牙扫描不可用");
+                mScanCallback = newScanCallback();
+                ScanSettings settings = new ScanSettings.Builder()
+                        .setScanMode(ScanSettings.SCAN_MODE_LOW_LATENCY)
+                        .build();
+                mBluetoothLeScanner.startScan(null, settings, mScanCallback);
+            } else if (!mBluetoothAdapter.startLeScan(mLeScanCallback)) {
+                throw new IllegalStateException("启动蓝牙扫描失败");
             }
-        }
-
-        if (isOffScan) {
-            isOffScan = false;
-            isTimeScan = true;
-            // :启动了一个20s的定时器
-            mTimeHandler.postDelayed(new Runnable() {
-                @Override
-                public void run() {
-                    if (!isTimeScan) {
-                        log("时间到，已提前停止扫描");
-                        return;
-                    }
-                    isOffScan = true;
-                    log("自动停止扫描");
-                    mIScanCallback.stopScan();
-                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
-                        mBluetoothLeScanner.stopScan(mScanCallback);
-                    } else {
-                        mBluetoothAdapter.stopLeScan(mLeScanCallback);
-                    }
-                    log("搜索到个数: " + mListDevices.size());
-                }
-            }, SCAN_PERIOD);
-
-            log("开始扫描...");
-            mListDevices.clear();
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-                    log("高功耗扫描模式..");
-                    ScanSettings.Builder builder = new ScanSettings.Builder()
-                            .setScanMode(ScanSettings.SCAN_MODE_LOW_LATENCY);
-                    // :调用系统API开始扫描
-                    mBluetoothLeScanner.startScan(null, builder.build(), mScanCallback);
-                } else {
-                    mBluetoothLeScanner.startScan(mScanCallback);
-                }
-            } else {
-                mBluetoothAdapter.startLeScan(mLeScanCallback);
-            }
+            mTimeHandler.postDelayed(scanTimeout, SCAN_PERIOD);
+        } catch (RuntimeException failure) {
+            isOffScan = true;
+            mScanCallback = null;
+            throw failure;
         }
     }
 
-    public void stopScan() throws Exception {
-        if (!isOffScan) {
-            isOffScan = true;
-            isTimeScan = false;
-            log("手动停止扫描");
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
-                mBluetoothLeScanner.stopScan(mScanCallback);
-            } else {
-                mBluetoothAdapter.stopLeScan(mLeScanCallback);
-            }
-            mTimeHandler.removeMessages(0);
-            log("搜索到个数: " + mListDevices.size());
+    public void stopScan() {
+        if (isOffScan) return;
+        isOffScan = true;
+        mTimeHandler.removeCallbacks(scanTimeout);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+            ScanCallback callback = mScanCallback;
+            mScanCallback = null;
+            if (callback != null) mBluetoothLeScanner.stopScan(callback);
+        } else {
+            mBluetoothAdapter.stopLeScan(mLeScanCallback);
         }
+        log("搜索到个数: " + mListDevices.size());
     }
 
     //搜索蓝牙 --> 此方法用于蓝牙的名称转码，使其不会乱码
@@ -321,29 +311,52 @@ public class BleBluetoothManage {
 
     //断开蓝牙
     public void disConnectBluetooth() {
+        // 收包静默定时器会回调已解绑的 binder，断开前必须清掉
+        mCountDownHandler.removeMessages(0);
+        // 残余字节不能带入下一次连接
+        mDataArray.clear();
+        mDataBuffArray.clear();
         mConnectedMac = null;
         deferredConnector.clear();
+        // 断开期间的连接请求先挂起，等解绑完成后再重连，避免写进正在关闭的服务
+        deferredConnector.detach();
         if (downloadBinder != null) downloadBinder.disconnect();
         if (!isServiceBound) {
-            deferredConnector.detach();
             downloadBinder = null;
             return;
         }
-        mTimeHandler.postDelayed(new Runnable() {
-            @Override
-            public void run() {
-                try {
-                    if (isServiceBound) {
-                        mContext.unbindService(connection);
-                        isServiceBound = false;
-                    }
-                    deferredConnector.detach();
-                    downloadBinder = null;
-                } catch (Exception e) {
-                    e.printStackTrace();
-                }
+        if (unbindScheduled) return;
+        unbindScheduled = true;
+        mTimeHandler.postDelayed(unbindRunnable, 500);
+    }
+
+    private final Runnable unbindRunnable = new Runnable() {
+        @Override
+        public void run() {
+            unbindScheduled = false;
+            try {
+                if (isServiceBound) mContext.unbindService(connection);
+            } catch (Exception e) {
+                e.printStackTrace();
             }
-        }, 500);
+            isServiceBound = false;
+            deferredConnector.detach();
+            downloadBinder = null;
+            reconnectPending();
+        }
+    };
+
+    //解绑窗口内收到的连接请求：按挂起的目标重新绑定服务
+    private void reconnectPending() {
+        String mac = mConnectedMac;
+        if (mac == null || isServiceBound || !deferredConnector.hasPending()) return;
+        Intent serviceInter = new Intent(mContext, BluetoothLeService.class);
+        isServiceBound = mContext.bindService(serviceInter, connection, Context.BIND_AUTO_CREATE);
+        if (!isServiceBound) {
+            deferredConnector.clear();
+            log("绑定蓝牙服务失败");
+            if (mIDataCallback != null) mIDataCallback.connectionFail(mac, "绑定蓝牙服务失败");
+        }
     }
 
     //获取当前连接的Mac
@@ -383,13 +396,13 @@ public class BleBluetoothManage {
      * @param mtu:23 - 512
      */
     public void setMTU(int mtu) {
-        downloadBinder.setMTU(mtu);
+        if (downloadBinder != null) downloadBinder.setMTU(mtu);
     }
 
     //发送数据给模块
     public void sendData(byte[] data) {
         //downloadBinder.send(data);
-        downloadBinder.sendMultiple(data);
+        if (downloadBinder != null) downloadBinder.sendMultiple(data);
     }
 
     /**
@@ -408,7 +421,7 @@ public class BleBluetoothManage {
      * @param velocity:low,height,super,max
      */
     public void setSendFileVelocity(AllBluetoothManage.SendFileVelocity velocity, int speed) {
-        downloadBinder.setSendFileVelocity(velocity, speed);
+        if (downloadBinder != null) downloadBinder.setSendFileVelocity(velocity, speed);
         log("修改发送速率...");
     }
 
@@ -462,8 +475,10 @@ public class BleBluetoothManage {
     private final Handler mCountDownHandler = new Handler(new Handler.Callback() {
         @Override
         public boolean handleMessage(@NonNull Message msg) {
+            // 定时器可能晚于断开/解绑触发，此时回调与 binder 都不可用
+            if (mIDataCallback == null) return false;
             dataToPhone();
-            downloadBinder.receiveComplete();//通知服务那边，数据已经接收完毕
+            if (downloadBinder != null) downloadBinder.receiveComplete();//通知服务那边，数据已经接收完毕
             mIDataCallback.reading(false);
             return false;
         }
@@ -501,7 +516,7 @@ public class BleBluetoothManage {
                         public void run() {
                             //mLeDeviceListAdapter.addDevice(device);
                             //log(device.toString());
-                            addDeviceModel(device, rssi, null, null);
+                            if (!isOffScan) addDeviceModel(device, rssi, null, null);
                         }
                     });
                 }
@@ -509,51 +524,72 @@ public class BleBluetoothManage {
 
     //Android5.0以上扫描蓝牙回调，支持名称中文
     @RequiresApi(api = Build.VERSION_CODES.LOLLIPOP)
-    private void setScanCallBack() {
-        mScanCallback = new ScanCallback() {
+    private ScanCallback newScanCallback() {
+        return new ScanCallback() {
             @Override
             public void onScanResult(int callbackType, final ScanResult result) {
-
-                final BluetoothDevice device = result.getDevice();
-
-
-                String moduleName = null;
-                if (null != device && null != result.getScanRecord() && ToolClass.pattern(device.getName())) {
+                mScanThreadHandler.post(() -> {
+                    if (mScanCallback != this) return;
                     try {
-                        if (device.getName() != null) {
-                            byte[] name = ParseLeAdvData.adv_report_parse(ParseLeAdvData.BLE_GAP_AD_TYPE_COMPLETE_LOCAL_NAME, result.getScanRecord().getBytes());
-                            if (name != null) {
-                                moduleName = new String(name, "GBK");
-                            }
-                        }
-                    } catch (UnsupportedEncodingException e) {
-                        e.printStackTrace();
-                    }
-                }
-                if (moduleName == null && device != null)
-                    moduleName = device.getName();
-
-
-                final String finalModuleName = moduleName;
-                mMainHandler.post(new Runnable() {
-                    @Override
-                    public void run() {
-                        addDeviceModel(device, result.getRssi(), finalModuleName, result);
+                        handleScanResult(result, this);
+                    } catch (SecurityException failure) {
+                        onScanFailed(ScanCallback.SCAN_FAILED_INTERNAL_ERROR);
                     }
                 });
             }
 
             @Override
             public void onScanFailed(final int errorCode) {
-                super.onScanFailed(errorCode);
-                mMainHandler.post(new Runnable() {
-                    @Override
-                    public void run() {
-                        Toast.makeText(mContext, "扫描出错:" + errorCode, Toast.LENGTH_SHORT).show();
+                mMainHandler.post(() -> {
+                    if (mScanCallback != this) return;
+                    try {
+                        stopScan();
+                    } catch (RuntimeException failure) {
+                        log("停止失败的蓝牙扫描: " + failure.getMessage());
                     }
+                    mIScanCallback.scanFailed(errorCode);
                 });
             }
         };
+    }
+
+    // 扫描线程上执行：名称解析与广播解析不占用主线程
+    @RequiresApi(api = Build.VERSION_CODES.LOLLIPOP)
+    private void handleScanResult(final ScanResult result, ScanCallback callback) {
+        final BluetoothDevice device = result.getDevice();
+
+        // 每条广播只取一次名称并缓存，getName 在 Android 12+ 是同步 IPC
+        final String systemName = device == null ? null : getCachedDeviceName(device);
+        String moduleName = null;
+        if (null != device && null != result.getScanRecord() && ToolClass.pattern(systemName)) {
+            try {
+                byte[] name = ParseLeAdvData.adv_report_parse(ParseLeAdvData.BLE_GAP_AD_TYPE_COMPLETE_LOCAL_NAME, result.getScanRecord().getBytes());
+                if (name != null) {
+                    moduleName = new String(name, "GBK");
+                }
+            } catch (UnsupportedEncodingException e) {
+                e.printStackTrace();
+            }
+        }
+        if (moduleName == null && device != null)
+            moduleName = systemName;
+
+        final String finalModuleName = moduleName;
+        mMainHandler.post(new Runnable() {
+            @Override
+            public void run() {
+                if (mScanCallback == callback) addDeviceModel(device, result.getRssi(), finalModuleName, result);
+            }
+        });
+    }
+
+    private String getCachedDeviceName(BluetoothDevice device) {
+        String address = device.getAddress();
+        String name = mDeviceNameCache.get(address);
+        if (name != null) return name;
+        name = device.getName();
+        if (name != null) mDeviceNameCache.put(address, name);
+        return name;
     }
 
     @RequiresApi(api = Build.VERSION_CODES.LOLLIPOP)
@@ -621,7 +657,7 @@ public class BleBluetoothManage {
             if (mListDevice.getDevice().toString().equals(device.toString())) {
                 mListDevice.setRssi(rssi);
                 mListDevice.updateIBeacon(device);
-                mIScanCallback.updateRecycler(null);
+                mIScanCallback.updateExistingDevice(mListDevice);
                 return;
             }
         }

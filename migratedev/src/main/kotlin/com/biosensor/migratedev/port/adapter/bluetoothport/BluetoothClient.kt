@@ -21,6 +21,7 @@ data class LibraryParam(
 
 internal interface BluetoothEngineListener {
     fun onDeviceFound(device: BluetoothDeviceInfo)
+    fun onScanFailed(errorCode: Int)
     fun onConnected(device: BluetoothDeviceInfo)
     fun onConnectionFailed(deviceId: String?)
     fun onDisconnected(deviceId: String?)
@@ -96,7 +97,11 @@ internal class BluetoothClient(
                 listener?.onMtuChanged(mtu)
             }
 
-            override fun updateEnd() = Unit   // 20 秒自动停扫:引擎事务,不桥接
+            override fun updateEnd() = Unit
+
+            override fun scanFailed(errorCode: Int) {
+                listener?.onScanFailed(errorCode)
+            }
         })
 
     init {
@@ -118,7 +123,7 @@ internal class BluetoothClient(
 
     override fun startScan() {
         if (!hasScanPermission()) throw SecurityException("缺少蓝牙扫描权限")
-        if (!manager.bleScan()) return
+        check(manager.bleScan(true)) { "已有蓝牙扫描正在运行" }
     }
 
     override fun stopScan() {

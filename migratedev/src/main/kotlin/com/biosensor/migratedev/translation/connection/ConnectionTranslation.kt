@@ -14,19 +14,15 @@ import com.biosensor.migratedev.translation.Translation
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancelAndJoin
-import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.emptyFlow
-import kotlinx.coroutines.flow.flatMapLatest
-import kotlinx.coroutines.flow.onCompletion
-import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
@@ -70,7 +66,8 @@ sealed interface ConnectionOutput {
 class ConnectionTranslation private constructor(
     private val userId: String,
     private val port: ConnectionPort,
-    private val report: (ConnectionOutput) -> Unit
+    private val report: (ConnectionOutput) -> Unit,
+    private val monotonicMillis: () -> Long,
 ) : ViewModel(), Translation<ConnectionIntent, ConnectionUiState> {
 
     private val bluetoothAccessGranted = MutableStateFlow(false)
@@ -78,9 +75,8 @@ class ConnectionTranslation private constructor(
     private val scanRestart = MutableStateFlow(0)
     private val binding = MutableStateFlow<BindingSnapshot>(BindingSnapshot.Loading)
     private val devices = MutableStateFlow<List<BluetoothDeviceInfo>>(emptyList())
-    private val discovered = linkedMapOf<String, BluetoothDeviceInfo>()
-    private val scanUiTicks = Channel<Unit>(Channel.CONFLATED)
-    private var scanActive = false
+    private val discovered = linkedMapOf<String, SeenDevice>()
+    private val scanActive = MutableStateFlow(false)
     private var logoutStarted = false
     private var reconnecting = false
     private var reconnectAttempt = 0
@@ -96,9 +92,9 @@ class ConnectionTranslation private constructor(
     )
 
     override val uiState: StateFlow<ConnectionUiState> = combine(
-        orchestrator.state, binding, devices
-    ) { state, currentBinding, currentDevices ->
-        state.toUiState(currentBinding, currentDevices)
+        orchestrator.state, binding, devices, scanActive
+    ) { state, currentBinding, currentDevices, scanning ->
+        state.toUiState(currentBinding, currentDevices, scanning)
     }.stateIn(
         viewModelScope,
         SharingStarted.Eagerly,
@@ -123,20 +119,8 @@ class ConnectionTranslation private constructor(
                 enabled = access && isVisible && state is ConnectionState.Scanning,
                 restart = restart
             )
-        }.distinctUntilChanged().flatMapLatest { request ->
-            if (request.enabled) scanFlow() else emptyFlow()
-        }.collect { device ->
-            if (discovered[device.id] == device) return@collect
-            discovered[device.id] = device
-            scanUiTicks.trySend(Unit)
-        }
-    }
-
-    private val scanUiCollection: Job = viewModelScope.launch {
-        while (true) {
-            scanUiTicks.receive()
-            devices.value = discovered.values.toList()
-            delay(SCAN_UI_REFRESH_INTERVAL_MILLIS)
+        }.distinctUntilChanged().collectLatest { request ->
+            if (request.enabled) scanWindow()
         }
     }
 
@@ -152,9 +136,10 @@ class ConnectionTranslation private constructor(
             }
 
             ConnectionIntent.Refresh -> {
-                clearDevices()
-                orchestrator.dispatch(ConnectionEvent.RefreshRequested)
-                if (!scanActive) scanRestart.value += 1
+                if (!scanActive.value) {
+                    orchestrator.dispatch(ConnectionEvent.RefreshRequested)
+                    scanRestart.value += 1
+                }
             }
 
             is ConnectionIntent.SelectDevice -> requestConnection(intent.deviceId)
@@ -186,34 +171,50 @@ class ConnectionTranslation private constructor(
     override fun onCleared() {
         bindingCollection.cancel()
         scanCollection.cancel()
-        scanUiCollection.cancel()
-        scanUiTicks.close()
         reconnectRetryJob?.cancel()
         orchestrator.close()
     }
 
-    private fun scanFlow(): Flow<BluetoothDeviceInfo> = port.scanDevices().onStart {
-        clearDevices()
-        scanActive = true
-    }.onCompletion {
-        scanActive = false
-    }.catch { error ->
-        orchestrator.dispatch(
-            ConnectionEvent.ScanFailed(
-                error.message?.takeIf(String::isNotBlank) ?: "蓝牙扫描失败"
-            )
-        )
+    private suspend fun scanWindow() {
+        discovered.clear()
+        devices.value = emptyList()
+        scanActive.value = true
+        try {
+            withTimeoutOrNull(SCAN_WINDOW_MILLIS) {
+                val publishJob = launch {
+                    while (true) {
+                        delay(SCAN_UI_REFRESH_INTERVAL_MILLIS)
+                        publishDevices()
+                    }
+                }
+                try {
+                    port.scanDevices().catch { error ->
+                        orchestrator.dispatch(ConnectionEvent.ScanFailed(
+                            error.message?.takeIf(String::isNotBlank) ?: "蓝牙扫描失败"
+                        ))
+                    }.collect { device ->
+                        discovered[device.id] = SeenDevice(device, monotonicMillis())
+                    }
+                } finally {
+                    publishJob.cancel()
+                }
+            }
+        } finally {
+            publishDevices()
+            scanActive.value = false
+        }
+    }
+
+    private fun publishDevices() {
+        val cutoff = monotonicMillis() - DEVICE_STALE_MILLIS
+        discovered.values.removeAll { it.seenAtMillis <= cutoff }
+        devices.value = discovered.values.map { it.device }
     }
 
     private fun requestConnection(deviceId: String) {
         if (logoutStarted) return
         if (deviceId !in discovered) return
         orchestrator.dispatch(ConnectionEvent.ConnectRequested(deviceId))
-    }
-
-    private fun clearDevices() {
-        discovered.clear()
-        devices.value = emptyList()
     }
 
     private fun beginLogout() {
@@ -278,6 +279,8 @@ class ConnectionTranslation private constructor(
         )
     }
 
+    private data class SeenDevice(val device: BluetoothDeviceInfo, val seenAtMillis: Long)
+
     private data class ScanRequest(
         val enabled: Boolean, val restart: Int
     )
@@ -286,12 +289,19 @@ class ConnectionTranslation private constructor(
         private const val RECONNECT_ATTEMPT_LIMIT = 3
         private const val RECONNECT_RETRY_DELAY_MILLIS = 1_500L
 
+        private const val SCAN_WINDOW_MILLIS = 15_000L
+        private const val DEVICE_STALE_MILLIS = 5_000L
         private const val SCAN_UI_REFRESH_INTERVAL_MILLIS = 150L
 
         private const val RECONNECT_CONNECT_TIMEOUT_MILLIS = 5_000L
 
         fun factory(
             userId: String, port: ConnectionPort, report: (ConnectionOutput) -> Unit = {}
+        ): ViewModelProvider.Factory = factory(userId, port, report) { System.nanoTime() / 1_000_000 }
+
+        internal fun factory(
+            userId: String, port: ConnectionPort, report: (ConnectionOutput) -> Unit,
+            monotonicMillis: () -> Long,
         ): ViewModelProvider.Factory = object : ViewModelProvider.Factory {
             @Suppress("UNCHECKED_CAST")
             override fun <T : ViewModel> create(
@@ -300,14 +310,14 @@ class ConnectionTranslation private constructor(
                 require(
                     modelClass.isAssignableFrom(ConnectionTranslation::class.java)
                 )
-                return ConnectionTranslation(userId, port, report) as T
+                return ConnectionTranslation(userId, port, report, monotonicMillis) as T
             }
         }
     }
 }
 
 private fun ConnectionState.toUiState(
-    binding: BindingSnapshot, scannedDevices: List<BluetoothDeviceInfo>
+    binding: BindingSnapshot, scannedDevices: List<BluetoothDeviceInfo>, scanning: Boolean = false,
 ): ConnectionUiState {
     val remembered = (binding as? BindingSnapshot.Found)?.deviceId
     val visibleDevices = when (this) {
@@ -345,7 +355,7 @@ private fun ConnectionState.toUiState(
             )
         },
         rememberedDeviceId = remembered,
-        isRefreshing = false,
+        isRefreshing = this is ConnectionState.Scanning && scanning,
         message = stateMessage ?: bindingMessage
     )
 }

@@ -11,6 +11,8 @@ public interface IBluetooth {
     //刷新结束
     void updateEnd();
 
+    default void scanFailed(int errorCode) {}
+
     void updateMessyCode(DeviceModule deviceModule);
 
     //读取数据

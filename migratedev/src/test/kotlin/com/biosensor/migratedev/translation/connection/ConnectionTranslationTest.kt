@@ -18,7 +18,9 @@ import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.advanceUntilIdle
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
@@ -47,16 +49,16 @@ class ConnectionTranslationTest {
                         report = outputs::add
                     )
                 )[ConnectionTranslation::class.java]
-                advanceUntilIdle()
+                advanceTimeBy(200)
 
                 translation.submit(ConnectionIntent.BecameVisible)
                 translation.submit(
                     ConnectionIntent.BluetoothAccessGranted
                 )
-                advanceUntilIdle()
+                advanceTimeBy(200)
 
                 translation.submit(ConnectionIntent.Logout)
-                advanceUntilIdle()
+                advanceTimeBy(200)
 
                 assertEquals(
                     listOf(
@@ -68,7 +70,7 @@ class ConnectionTranslationTest {
                 assertEquals(1, port.scanStops)
             } finally {
                 store.clear()
-                advanceUntilIdle()
+                advanceTimeBy(200)
                 Dispatchers.resetMain()
             }
         }
@@ -89,7 +91,7 @@ class ConnectionTranslationTest {
                         port = port
                     )
                 )[ConnectionTranslation::class.java]
-                advanceUntilIdle()
+                advanceTimeBy(200)
 
                 assertEquals(
                     ConnectionPhase.AwaitingBluetoothAccess,
@@ -104,7 +106,7 @@ class ConnectionTranslationTest {
                 translation.submit(
                     ConnectionIntent.BluetoothAccessGranted
                 )
-                advanceUntilIdle()
+                advanceTimeBy(200)
 
                 assertEquals(
                     ConnectionPhase.Scanning,
@@ -114,7 +116,7 @@ class ConnectionTranslationTest {
                 assertEquals(1, port.scanCollections)
             } finally {
                 store.clear()
-                advanceUntilIdle()
+                advanceTimeBy(200)
                 Dispatchers.resetMain()
             }
         }
@@ -147,12 +149,12 @@ class ConnectionTranslationTest {
                 translation.submit(
                     ConnectionIntent.BluetoothAccessGranted
                 )
-                advanceUntilIdle()
+                advanceTimeBy(200)
 
                 port.devices.emit(device)
-                advanceUntilIdle()
+                advanceTimeBy(200)
                 port.binding.value = BindingSnapshot.Found(device.id)
-                advanceUntilIdle()
+                advanceTimeBy(200)
 
                 assertEquals(emptyList<ConnectionEffect>(), port.commands)
                 assertEquals(
@@ -162,14 +164,14 @@ class ConnectionTranslationTest {
 
                 // 用户点选后才下发连接
                 translation.submit(ConnectionIntent.SelectDevice(device.id))
-                advanceUntilIdle()
+                advanceTimeBy(200)
                 assertEquals(
                     listOf(ConnectionEffect.ConnectDevice(device.id)),
                     port.commands
                 )
             } finally {
                 store.clear()
-                advanceUntilIdle()
+                advanceTimeBy(200)
                 Dispatchers.resetMain()
             }
         }
@@ -193,14 +195,14 @@ class ConnectionTranslationTest {
 
             translation.submit(ConnectionIntent.BecameVisible)
             translation.submit(ConnectionIntent.BluetoothAccessGranted)
-            advanceUntilIdle()
+            advanceTimeBy(200)
             port.binding.value = BindingSnapshot.Found(remembered.id)
-            advanceUntilIdle()
+            advanceTimeBy(200)
 
             // 信号更弱也排第一:上次连接是主排序键,信号强度只在其后
             port.devices.emit(remembered)
             port.devices.emit(other)
-            advanceUntilIdle()
+            advanceTimeBy(200)
 
             val devices = translation.uiState.value.devices
             assertEquals(
@@ -212,7 +214,7 @@ class ConnectionTranslationTest {
             assertEquals(emptyList<ConnectionEffect>(), port.commands)
         } finally {
             store.clear()
-            advanceUntilIdle()
+            advanceTimeBy(200)
             Dispatchers.resetMain()
         }
     }
@@ -241,12 +243,12 @@ class ConnectionTranslationTest {
 
             translation.submit(ConnectionIntent.BecameVisible)
             translation.submit(ConnectionIntent.BluetoothAccessGranted)
-            advanceUntilIdle()
+            advanceTimeBy(200)
             port.devices.emit(device)
-            advanceUntilIdle()
+            advanceTimeBy(200)
 
             translation.submit(ConnectionIntent.SelectDevice(device.id))
-            advanceUntilIdle()
+            advanceTimeBy(200)
 
             assertEquals(
                 listOf(ConnectionEffect.ConnectDevice(device.id)),
@@ -254,7 +256,7 @@ class ConnectionTranslationTest {
             )
         } finally {
             store.clear()
-            advanceUntilIdle()
+            advanceTimeBy(200)
             Dispatchers.resetMain()
         }
     }
@@ -280,7 +282,7 @@ class ConnectionTranslationTest {
                 translation.submit(
                     ConnectionIntent.BluetoothAccessGranted
                 )
-                advanceUntilIdle()
+                advanceTimeBy(200)
                 assertEquals(1, port.scanCollections)
 
                 port.devices.emit(
@@ -291,15 +293,15 @@ class ConnectionTranslationTest {
                         rssi = -40
                     )
                 )
-                advanceUntilIdle()
+                advanceTimeBy(200)
                 assertEquals(1, translation.uiState.value.devices.size)
 
                 translation.submit(ConnectionIntent.BecameHidden)
-                advanceUntilIdle()
+                advanceTimeBy(200)
                 assertEquals(1, port.scanStops)
 
                 translation.submit(ConnectionIntent.BecameVisible)
-                advanceUntilIdle()
+                advanceTimeBy(200)
                 assertEquals(2, port.scanCollections)
                 assertEquals(
                     emptyList<DeviceItemUi>(),
@@ -307,7 +309,7 @@ class ConnectionTranslationTest {
                 )
             } finally {
                 store.clear()
-                advanceUntilIdle()
+                advanceTimeBy(200)
                 Dispatchers.resetMain()
             }
         }
@@ -346,12 +348,12 @@ class ConnectionTranslationTest {
 
             translation.submit(ConnectionIntent.BecameVisible)
             translation.submit(ConnectionIntent.BluetoothAccessGranted)
-            advanceUntilIdle()
+            advanceTimeBy(200)
             port.devices.emit(device)
-            advanceUntilIdle()
+            advanceTimeBy(200)
 
             translation.submit(ConnectionIntent.SelectDevice(device.id))
-            advanceUntilIdle()
+            advanceTimeBy(200)
 
             assertEquals(
                 ConnectionPhase.Connected,
@@ -363,7 +365,7 @@ class ConnectionTranslationTest {
             )
         } finally {
             store.clear()
-            advanceUntilIdle()
+            advanceTimeBy(200)
             Dispatchers.resetMain()
         }
     }
@@ -399,11 +401,11 @@ class ConnectionTranslationTest {
             )[ConnectionTranslation::class.java]
             translation.submit(ConnectionIntent.BecameVisible)
             translation.submit(ConnectionIntent.BluetoothAccessGranted)
-            advanceUntilIdle()
+            advanceTimeBy(200)
             port.devices.emit(device)
-            advanceUntilIdle()
+            advanceTimeBy(200)
             translation.submit(ConnectionIntent.SelectDevice(device.id))
-            advanceUntilIdle()
+            advanceTimeBy(200)
 
             translation.submit(ConnectionIntent.Reconnect)
             advanceUntilIdle()
@@ -419,7 +421,7 @@ class ConnectionTranslationTest {
             )
         } finally {
             store.clear()
-            advanceUntilIdle()
+            advanceTimeBy(200)
             Dispatchers.resetMain()
         }
     }
@@ -453,11 +455,11 @@ class ConnectionTranslationTest {
             )[ConnectionTranslation::class.java]
             translation.submit(ConnectionIntent.BecameVisible)
             translation.submit(ConnectionIntent.BluetoothAccessGranted)
-            advanceUntilIdle()
+            advanceTimeBy(200)
             port.devices.emit(device)
-            advanceUntilIdle()
+            advanceTimeBy(200)
             translation.submit(ConnectionIntent.SelectDevice(device.id))
-            advanceUntilIdle()
+            advanceTimeBy(200)
 
             translation.submit(ConnectionIntent.Reconnect)
             advanceUntilIdle()
@@ -470,56 +472,64 @@ class ConnectionTranslationTest {
             )
         } finally {
             store.clear()
-            advanceUntilIdle()
+            advanceTimeBy(200)
             Dispatchers.resetMain()
         }
     }
 
     @Test
-    fun `refresh clears devices without restarting active scan`() =
+    fun `scan expires devices updates rssi and restarts only on refresh after fifteen seconds`() =
         runTest {
-            Dispatchers.setMain(
-                StandardTestDispatcher(testScheduler)
-            )
+            Dispatchers.setMain(StandardTestDispatcher(testScheduler))
             val store = ViewModelStore()
             val port = RecordingConnectionPort()
+            val first = BluetoothDeviceInfo("AA:01", "BT24-S", isBle = true, rssi = -40)
+            val late = BluetoothDeviceInfo("BB:02", "BT24-M", isBle = true, rssi = -60)
             try {
                 val translation = ViewModelProvider(
                     store,
-                    ConnectionTranslation.factory(
-                        userId = "user-1",
-                        port = port
-                    )
+                    ConnectionTranslation.factory("user-1", port, {}) { testScheduler.currentTime }
                 )[ConnectionTranslation::class.java]
 
                 translation.submit(ConnectionIntent.BecameVisible)
-                translation.submit(
-                    ConnectionIntent.BluetoothAccessGranted
-                )
-                advanceUntilIdle()
-
-                port.devices.emit(
-                    BluetoothDeviceInfo(
-                        id = "AA:BB:CC:DD:EE:FF",
-                        name = "BT24-S",
-                        isBle = true,
-                        rssi = -40
-                    )
-                )
-                advanceUntilIdle()
-                assertEquals(1, translation.uiState.value.devices.size)
+                translation.submit(ConnectionIntent.BluetoothAccessGranted)
+                runCurrent()
+                assertTrue(translation.uiState.value.isRefreshing)
+                port.devices.emit(first)
+                advanceTimeBy(200)
+                assertEquals(-40, translation.uiState.value.devices.single().rssi)
 
                 translation.submit(ConnectionIntent.Refresh)
-                advanceUntilIdle()
-
-                assertEquals(
-                    emptyList<DeviceItemUi>(),
-                    translation.uiState.value.devices
-                )
+                port.devices.emit(first.copy(rssi = -72))
+                advanceTimeBy(200)
+                assertEquals(-72, translation.uiState.value.devices.single().rssi)
                 assertEquals(1, port.scanCollections)
+
+                advanceTimeBy(6_000)
+                assertTrue(translation.uiState.value.devices.isEmpty())
+                port.devices.emit(late)
+                advanceTimeBy(200)
+                assertEquals(late.id, translation.uiState.value.devices.single().id)
+
+                advanceTimeBy(7_400)
+                port.devices.emit(late)
+                advanceTimeBy(1_000)
+                runCurrent()
+                assertEquals(15_000L, testScheduler.currentTime)
+                assertEquals(false, translation.uiState.value.isRefreshing)
+                assertEquals(1, port.scanStops)
+                assertEquals(late.id, translation.uiState.value.devices.single().id)
+
+                advanceTimeBy(10_000)
+                assertEquals(1, port.scanCollections)
+                translation.submit(ConnectionIntent.Refresh)
+                runCurrent()
+                assertEquals(2, port.scanCollections)
+                assertTrue(translation.uiState.value.isRefreshing)
+                assertTrue(translation.uiState.value.devices.isEmpty())
             } finally {
                 store.clear()
-                advanceUntilIdle()
+                runCurrent()
                 Dispatchers.resetMain()
             }
         }

@@ -84,6 +84,9 @@ public class BluetoothLeService extends Service {
 
     private final BleNotificationTrace mNotificationTrace = new BleNotificationTrace();
 
+    //应用主动断开后，异步到达的 GATT 回调不应再上报"未知错误"并关闭服务
+    private volatile boolean mManualDisconnect;
+
     //控制服务的类
     /**
      * BleBluetoothManage                    BluetoothLeService
@@ -109,6 +112,7 @@ public class BluetoothLeService extends Service {
 
         void connect(Context context, DeviceModule device){
             log("连接..");
+            mManualDisconnect = false;
             mNotificationTrace.reset();
             Log.i(BLE_TRACE_TAG, "connect mac=" + device.getDevice().getAddress()
                     + " bondState=" + device.getDevice().getBondState());
@@ -168,8 +172,15 @@ public class BluetoothLeService extends Service {
 
         void disconnect(){
             //断开连接
+            mManualDisconnect = true;
             mTimeHandler.removeCallbacksAndMessages(null);
             mNeedCharacteristic = null;
+            //速率定时器不随 mTimeHandler 取消，留着会在断开后误报"未知错误"
+            if (mTimerTask != null) {
+                mTimerTask.cancel();
+                mTimerTask = null;
+            }
+            mSectionNumber = 0;
             if (mBluetoothGatt != null) {
                 mBluetoothGatt.disconnect();
                 mBluetoothGatt.close();
@@ -268,6 +279,10 @@ public class BluetoothLeService extends Service {
                 log("服务中连接成功，给与的返回名称是->"+gatt.getDevice().getName());
                 log("服务中连接成功，给与的返回地址是->"+gatt.getDevice().getAddress());
                 sendHandler(BleBluetoothManage.SERVICE_CONNECT_SUCCEED,null);
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+                    // 当前链路监督超时只有 400ms（timeout=40），空闲时也会掉线；连接建立后改为 5s
+                    log("设置连接参数: " + gatt.requestConnectionPriority(BluetoothGatt.CONNECTION_PRIORITY_HIGH), "w");
+                }
             }
 
         }
@@ -502,6 +517,7 @@ public class BluetoothLeService extends Service {
 
     private boolean detectionGatt(){
         if (mBluetoothGatt ==null){
+            if (mManualDisconnect) return true;
             log("出现未知错误，服务关闭，GATT is null","e");
             sendHandler(BleBluetoothManage.SERVICE_CONNECT_FAIL,"未知错误");
             stopSelf();

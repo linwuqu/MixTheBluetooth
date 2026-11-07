@@ -2,7 +2,6 @@ package com.biosensor.migratedev.ui.connection
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -11,7 +10,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.ExperimentalMaterialApi
-import androidx.compose.material.pullrefresh.PullRefreshIndicator
 import androidx.compose.material.pullrefresh.pullRefresh
 import androidx.compose.material.pullrefresh.rememberPullRefreshState
 import androidx.compose.material3.Button
@@ -40,15 +38,19 @@ fun DeviceList(
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .pullRefresh(refreshState)
+            .pullRefresh(refreshState, enabled = canInteract)
     ) {
-        if (devices.isEmpty()) {
-            EmptyDevices(
-                canInteract = canInteract && !isRefreshing,
-                onRefresh = onRefresh
-            )
-        } else {
-            LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        LazyColumn(
+            modifier = Modifier.fillMaxSize(),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            if (devices.isEmpty()) {
+                item {
+                    Box(Modifier.fillParentMaxSize(), contentAlignment = Alignment.Center) {
+                        EmptyDevices(canInteract && !isRefreshing, isRefreshing, onRefresh)
+                    }
+                }
+            } else {
                 items(items = devices, key = DeviceItemUi::id) { device ->
                     DeviceCard(
                         device = device,
@@ -57,23 +59,16 @@ fun DeviceList(
                 }
             }
         }
-        PullRefreshIndicator(
-            refreshing = isRefreshing,
-            state = refreshState,
-            modifier = Modifier.align(Alignment.TopCenter)
-        )
     }
 }
 
 @Composable
-private fun BoxScope.EmptyDevices(canInteract: Boolean, onRefresh: () -> Unit) {
+private fun EmptyDevices(canInteract: Boolean, isRefreshing: Boolean, onRefresh: () -> Unit) {
     Column(
-        modifier = Modifier
-            .align(Alignment.Center)
-            .padding(24.dp),
+        modifier = Modifier.padding(24.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Text("暂未发现符合条件的 BT24")
+        Text(if (isRefreshing) "正在查找附近的 BT24…" else "暂未发现符合条件的 BT24")
         Spacer(Modifier.height(12.dp))
         Button(enabled = canInteract, onClick = onRefresh) {
             Text("刷新扫描")

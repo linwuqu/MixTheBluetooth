@@ -7,6 +7,7 @@ import com.biosensor.migratedev.port.adapter.bluetoothport.BluetoothPort
 import com.biosensor.migratedev.port.adapter.bluetoothport.LibraryParam
 import com.biosensor.migratedev.port.adapter.localport.AndroidLocalPort
 import com.biosensor.migratedev.port.adapter.localport.FileStore
+import com.biosensor.migratedev.port.adapter.localport.file.CgmDocumentStore
 import com.biosensor.migratedev.port.adapter.localport.KvStore
 import com.biosensor.migratedev.port.adapter.localport.LocalPort
 import com.biosensor.migratedev.port.adapter.localport.SqlStore
@@ -42,6 +43,7 @@ class AppGraph(application: Application) {
     private val kv: KvStore = local.kv                       // 键值存储(Tink 加密)
     private val sql: SqlStore = local.sql                    // 结构化存储(SQLDelight)
     internal val files: FileStore = local.files              // 文件(日志初始化使用)
+    internal val cgmDocuments = CgmDocumentStore(application, files)
     private val http: HttpRemote = OkHttpRemote(BuildConfig.API_BASE_URL) // https
     // 蓝牙参数配置点(与 baseurl 同层):默认值与 SDK 静态默认一致,要调参只改这里
     private val bluetoothParameters = LibraryParam()
@@ -50,9 +52,9 @@ class AppGraph(application: Application) {
     // ── 业务组装区:薄适配器,只表达业务协议 ──────────────────────
     private val authPort: AuthPort = AuthPortAdapter(kv, http, clock)
     private val connectionPort: ConnectionPort = ConnectionPortAdapter(sql, ble)
-    private val cgmPort: CgmPort = CgmPortAdapter(ble, files)
+    private val cgmPort: CgmPort = CgmPortAdapter(ble, cgmDocuments)
     private val uploadPort: UploadPort =
-        UploadPortAdapter(kv, files, http, clock, rawUploadScope = applicationScope)
+        UploadPortAdapter(kv, cgmDocuments, http, clock, rawUploadScope = applicationScope)
     private val patchPort: PatchPort = PatchPortAdapter(sql)
 
     val rootWorkflow =
