@@ -27,6 +27,8 @@ import com.biosensor.migratedev.ui.design.home.model.HomeGlucoseRange
 import com.biosensor.migratedev.ui.design.home.model.HomeHeaderContent
 import com.biosensor.migratedev.ui.design.home.model.HomeOverlayUi
 import com.biosensor.migratedev.ui.design.home.model.HomeUiState
+import com.biosensor.migratedev.ui.design.outline.SystemBarsEffect
+import com.biosensor.migratedev.ui.design.token.AppColors
 
 private val topBannerGap = 8.dp
 private val patchBannerGap = 12.dp
@@ -40,6 +42,11 @@ fun HomeScreen(
     val range = (state.header as? HomeHeaderContent.Reading)?.range ?: HomeGlucoseRange.InRange
     val topBanners = state.banners.filterNot { it is HomeBannerUi.Patch }
     val patchBanners = state.banners.filterIsInstance<HomeBannerUi.Patch>()
+    SystemBarsEffect(
+        statusBarColor = AppColors.brand,
+        lightStatusBarIcons = false,
+        navigationBarColor = AppColors.page,
+    )
 
     Box(modifier.fillMaxSize()) {
         HomeBackground(range = range, modifier = Modifier.fillMaxSize()) {

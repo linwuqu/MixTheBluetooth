@@ -38,6 +38,9 @@ import kotlinx.coroutines.launch
 
 sealed interface CgmIntent {
     data object ReadCache : CgmIntent
+
+    /** 首页「更新数据」：读缓存成功后自动上传并取回分析结果。 */
+    data object Refresh : CgmIntent
     data object SyncTime : CgmIntent
     data object DeleteCache : CgmIntent
     data object UploadDataset : CgmIntent
@@ -128,6 +131,7 @@ class CgmTranslation private constructor(
 
     private val hint = MutableStateFlow<String?>(null)
     private val reconnectInProgress = MutableStateFlow(false)
+    private var uploadAfterRead = false
 
     private val connectionState = port.observeConnectionState().stateIn(
         viewModelScope,
@@ -174,6 +178,7 @@ class CgmTranslation private constructor(
     override fun submit(intent: CgmIntent) {
         when (intent) {
             CgmIntent.ReadCache -> startRead()
+            CgmIntent.Refresh -> startRefresh()
             CgmIntent.SyncTime -> startShort(CgmCommandPurpose.SYNC_TIME)
             CgmIntent.DeleteCache -> startShort(CgmCommandPurpose.DELETE)
             CgmIntent.UploadDataset -> startUpload()
@@ -216,6 +221,24 @@ class CgmTranslation private constructor(
             CgmReadEvent.ReadRequested(newSessionId(), deviceId, userId))
     }
 
+    private fun startRefresh() {
+        if (uploadAfterRead) return
+        val read = readOrchestrator.state.value
+        val short = shortOrchestrator.state.value
+        val upload = uploadOrchestrator.state.value
+        connectionBlockHint()?.let { return blocked(it) }
+        if (short.isActive()) return blocked(short.hint())
+        if (upload.phase.running) return blocked(upload.hint())
+        if (read.phase.running) return blocked(read.hint())
+        val availability = availability()
+        if (!availability.read) return blocked(availability.reason ?: "当前不能读缓存")
+        hint.value = null
+        resetErrorIfNeeded()
+        uploadAfterRead = true
+        readOrchestrator.dispatch(
+            CgmReadEvent.ReadRequested(newSessionId(), deviceId, userId))
+    }
+
     private fun startUpload() {
         val read = readOrchestrator.state.value
         val short = shortOrchestrator.state.value
@@ -234,6 +257,7 @@ class CgmTranslation private constructor(
         val read = readOrchestrator.state.value
         val session = read.session
         if (session == null || !read.phase.running) return blocked("当前没有进行中的读取")
+        uploadAfterRead = false
         hint.value = "已强制停止本次读取"
         readOrchestrator.dispatch(CgmReadEvent.StopCurrent(session.deviceId))
     }
@@ -301,11 +325,17 @@ class CgmTranslation private constructor(
                         dataPoints = event.dataPoints,
                     )
                 )
+                if (uploadAfterRead) {
+                    uploadAfterRead = false
+                    startUpload()
+                }
             }
             current.phase == CgmReadPhase.FAILED -> {
+                uploadAfterRead = false
                 report(CgmOutput.Failed(current.message ?: "读取失败"))
             }
             current.phase == CgmReadPhase.ERROR -> {
+                uploadAfterRead = false
                 report(CgmOutput.Failed(current.message ?: "写入失败"))
             }
             current.phase == CgmReadPhase.RECONNECTING -> reportConnectionLostOnce()

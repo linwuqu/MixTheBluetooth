@@ -306,6 +306,7 @@ fun GlucoseChartEmpty(
                 .fillMaxWidth(),
             style = AppTypography.bodyStrong,
             color = AppColors.textPrimary,
+            textAlign = TextAlign.Center,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
@@ -316,6 +317,7 @@ fun GlucoseChartEmpty(
                 .fillMaxWidth(),
             style = AppTypography.caption,
             color = AppColors.textPrimary.copy(alpha = AppDimens.secondaryTextAlpha),
+            textAlign = TextAlign.Center,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )

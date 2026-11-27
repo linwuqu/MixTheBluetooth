@@ -68,6 +68,7 @@ fun CgmScreen(
     onQueryHistory: (fromText: String, toText: String) -> Unit,
     onExpandPatch: (patchId: String, fromText: String, toText: String) -> Unit,
     onReconnect: () -> Unit = {},
+    modifier: Modifier = Modifier,
 ) {
     var tab by remember { mutableStateOf(CgmScreenTab.CACHE) }
     LaunchedEffect(state.uploadPhase) {
@@ -109,7 +110,7 @@ fun CgmScreen(
     val scrollScope = rememberCoroutineScope()
 
     LazyColumn(
-        modifier = Modifier.fillMaxSize(),
+        modifier = modifier.fillMaxSize(),
         state = listState,
         contentPadding = PaddingValues(20.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),

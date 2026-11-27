@@ -71,19 +71,19 @@ fun HomeStatisticsCard(
             label = "最高血糖",
             value = statistics.highest,
             unit = statistics.unit,
-            modifier = Modifier.offset(x = 176.dp, y = 48.dp),
+            modifier = Modifier.offset(x = 176.dp, y = 92.dp),
         )
         HomeMetric(
             label = "最低血糖",
             value = statistics.lowest,
             unit = statistics.unit,
-            modifier = Modifier.offset(x = 176.dp, y = 108.dp),
+            modifier = Modifier.offset(x = 176.dp, y = 140.dp),
         )
         HomeMetric(
             label = "平均血糖",
             value = statistics.average,
             unit = statistics.unit,
-            modifier = Modifier.offset(x = 176.dp, y = 168.dp),
+            modifier = Modifier.offset(x = 176.dp, y = 188.dp),
         )
         Text(
             text = buildString {
@@ -143,7 +143,7 @@ private fun HomeMetric(
         )
         Row(
             modifier = Modifier
-                .offset(y = 20.dp)
+                .offset(y = 14.dp)
                 .height(32.dp),
             verticalAlignment = Alignment.Bottom,
         ) {
