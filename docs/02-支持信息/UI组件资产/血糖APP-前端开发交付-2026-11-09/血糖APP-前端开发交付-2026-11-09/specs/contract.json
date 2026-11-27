@@ -1,0 +1,194 @@
+{
+  "schemaVersion": "1.0",
+  "project": "血糖APP",
+  "deliveryDate": "2026-11-09",
+  "sourceSHA256": "f78a42fcd44e807d296666a35fda10328ccc98dfe5e2c8477d019006b2b85c39",
+  "designFile": "血糖APP-组件与状态-开发交付.figcraft",
+  "scope": "All components and screens present in latest saved library; no full-App/API completeness claim",
+  "rules": [
+    {
+      "id": "R01",
+      "status": "confirmed",
+      "title": "用户与医学边界",
+      "text": "目标为普通人日常健康监测。3.9–7.8仅研究参考草案，5–10仅旧视觉样例；正式参考范围/告警参数未批准。不得把颜色、研究区间或单次CGM读数写为诊断结论。"
+    },
+    {
+      "id": "R02",
+      "status": "confirmed",
+      "title": "手动开始与手动取数",
+      "text": "连接设备→扫码绑定→准备就绪，必须手动开始检测；首次及后续数据均手动更新。登录、返回首页、前台恢复、重连、定时器、选择历史日期均不能自动获取新设备读数。"
+    },
+    {
+      "id": "R03",
+      "status": "confirmed",
+      "title": "数据与时间保留",
+      "text": "后续更新中、失败、无新节点、断连和蓝牙关闭保留上一次有效值、曲线和监测节点时间。首次无值用空态，不填示例值。选历史点不替换顶部当前值；无历史日期不清当前值或当前贴片汇总。"
+    },
+    {
+      "id": "R04",
+      "status": "confirmed",
+      "title": "设备互斥与连接中",
+      "text": "一个手机同一时间只能连接一个设备，一个设备只能连接一部手机。空闲且本机无设备才允许连接；外部占用灰色连接；只有本机当前设备标已连接；本机已有设备时其余连接入口禁用。连接中独立为忙碌态，不重复提交、不提前当作成功，不自动切换或解绑。"
+    },
+    {
+      "id": "R05",
+      "status": "confirmed",
+      "title": "按钮与次要文字",
+      "text": "普通按钮40px可见、44px触达、圆角20；banner 32px可见/44px触达/圆角8。Flow按钮14px字、20px行框，水平垂直居中。次要文字使用主文字色与图层70%不透明度；退出登录是操作文字100%，禁用单独处理。"
+    },
+    {
+      "id": "R06",
+      "status": "confirmed",
+      "title": "首页布局与色彩",
+      "text": "首页两段卡片间距12px、左右16px、底部24px；保持连续分析卡白底。三色原色主题#27C4CA/橘#FF7801/蓝#009DFF，单色整页渐变淡色下移；读数白字无阴影，图表同色。不恢复用户关闭的旧装饰背景。"
+    },
+    {
+      "id": "R07",
+      "status": "confirmed",
+      "title": "趋势与汇总",
+      "text": "圆环是当前贴片有效记录时长分类汇总，各类各一段，不固定12小时且不是时间轴。当前曲线、5–10线、91.2%和扇区均为示例，改文字不重算几何；前端需基于最终数据合同计算。"
+    },
+    {
+      "id": "R08",
+      "status": "confirmed",
+      "title": "贴片与权限",
+      "text": "贴片寿命12小时、80%临期，临期不重复提示；设备/贴片起算与缺失记录策略等仍待定。系统权限通过去开启交手机系统，返回读实际授权；通知不阻断开始或取数。"
+    },
+    {
+      "id": "R09",
+      "status": "confirmed",
+      "title": "账号与注销",
+      "text": "两种登录成功进入首页、设置返回首页。注销提交前必须确认删除账号、App信息含监测记录以及设备信息/绑定；取消不提交。没有批准设备硬件恢复出厂或撤销期。具体校验、错误文案和服务路径不因静态按钮存在而视为已定义。"
+    },
+    {
+      "id": "R10",
+      "status": "implementation_requirement",
+      "title": "读取优先级",
+      "text": "先读00-开始阅读.md和contract.json，再查组件/状态/流程JSON及具体节点；以当前业务规则+对应最新实际实例为准。隐藏文字、旧注释、过时description/plugin_data与原型导航仅是原稿证据；冲突见待确认清单，不能静默覆盖规则。"
+    }
+  ],
+  "counts": {
+    "sourceNodes": 8637,
+    "sourcePages": 9,
+    "componentFamilies": 37,
+    "componentSets": 23,
+    "componentVariantsAndStandalone": 97,
+    "variables": 222,
+    "styles": 23,
+    "homeStates": 24,
+    "flowAndHomeCompositionScreens": 21
+  },
+  "authorityOrder": [
+    "rules and explicit pending/conflict records",
+    "latest visible source screen and instance overrides",
+    "main components and semantic tokens",
+    "prototype/history evidence"
+  ],
+  "stateModel": {
+    "note": "Implementation contract derived from confirmed rules; field names are a proposed frontend model, not a verified server API.",
+    "deviceOwnership": [
+      "available",
+      "ownedByOtherPhone",
+      "connectedToThisPhone"
+    ],
+    "connectionPhase": [
+      "idle",
+      "connecting",
+      "connected",
+      "failed"
+    ],
+    "pendingDeviceId": "Only the row matching this id uses the connecting label; no successful connection is inferred before an async success.",
+    "deviceAction": [
+      {
+        "when": "connectionPhase == connecting && device.id == pendingDeviceId",
+        "label": "连接中",
+        "enabled": false,
+        "surface": "color/action/connecting-surface"
+      },
+      {
+        "when": "deviceOwnership == connectedToThisPhone && connectionPhase == connected",
+        "label": "已连接",
+        "enabled": false,
+        "surface": "keep_user_current_primary_gradient"
+      },
+      {
+        "when": "deviceOwnership == ownedByOtherPhone",
+        "label": "连接",
+        "enabled": false,
+        "surface": "disabled"
+      },
+      {
+        "when": "deviceOwnership == available && phoneConnectedDeviceId != null",
+        "label": "连接",
+        "enabled": false,
+        "surface": "disabled"
+      },
+      {
+        "when": "deviceOwnership == available && connectionPhase == connecting && device.id != pendingDeviceId",
+        "label": "连接",
+        "enabled": false,
+        "surface": "disabled"
+      },
+      {
+        "when": "deviceOwnership == available && phoneConnectedDeviceId == null && connectionPhase != connecting",
+        "label": "连接",
+        "enabled": true,
+        "surface": "primary"
+      }
+    ],
+    "readoutFields": [
+      "value",
+      "unit",
+      "sampledAt",
+      "historyNodes",
+      "patchSummary"
+    ],
+    "preserveReadoutOn": [
+      "subsequentUpdating",
+      "subsequentUpdateFailed",
+      "noNewNode",
+      "disconnected",
+      "bluetoothOff"
+    ],
+    "doNotAutoRequestOn": [
+      "loginSuccess",
+      "returnHome",
+      "foreground",
+      "reconnect",
+      "selectHistoryDate",
+      "selectPatchHistory",
+      "timer"
+    ],
+    "glucoseThresholds": {
+      "status": "unapproved",
+      "lower": null,
+      "upper": null,
+      "researchDraftOnly": [
+        3.9,
+        7.8
+      ],
+      "legacyDrawingOnly": [
+        5,
+        10
+      ]
+    },
+    "patchLifetimeHours": 12,
+    "nearExpiryFraction": 0.8
+  },
+  "indexFiles": {
+    "components": "specs/components.json",
+    "homeStates": "specs/home-states.json",
+    "screens": "specs/flow-screens.json",
+    "tokens": "specs/tokens.json",
+    "styles": "specs/styles.json",
+    "copy": "specs/text-content.json",
+    "prototypeEvidence": "specs/prototype-interactions.json",
+    "openItems": "specs/open-items.json",
+    "nativeDocument": "ai/design-document.json"
+  },
+  "limitations": [
+    "No real Bluetooth/auth/SMS/QR/server integration",
+    "Native preview renders use fallback fonts",
+    "Design state variants do not implement runtime transitions"
+  ]
+}

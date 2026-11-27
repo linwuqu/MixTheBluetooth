@@ -1,0 +1,21 @@
+{
+  "markdownFiles": 4,
+  "markdownLinks": 424,
+  "inlineImageReferences": 145,
+  "imageFiles": 293,
+  "coverage": {
+    "pages": 12,
+    "componentFamilies": 37,
+    "componentVariantsAndStandalone": 97,
+    "homeStates": 24,
+    "flowAndHomeCompositionScreens": 21,
+    "allNodeRecords": 8837,
+    "pageNodes": 12,
+    "tokens": 222,
+    "styles": 23
+  },
+  "sourceDesignSHA256": "77d256c43096af8a7b15b87f98ac3db27741c46efffb44c005e21ed7a6150c54",
+  "sourceDesignMatchesDeliveryManifest": true,
+  "totalBytes": 26821341,
+  "errors": []
+}

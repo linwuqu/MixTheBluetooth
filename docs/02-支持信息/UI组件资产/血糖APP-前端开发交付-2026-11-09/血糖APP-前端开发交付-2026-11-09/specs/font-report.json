@@ -1,0 +1,84 @@
+{
+  "embeddedFontFiles": 0,
+  "externalPenpotFontRefs": [],
+  "fontLicenseNotices": 0,
+  "fonts": [
+    {
+      "available": false,
+      "family": "HarmonyOS Sans",
+      "layers": [
+        "Type/Numeric/Glucose",
+        "Type/Numeric/Statistic",
+        "Value",
+        "metricValue0",
+        "metricValue1",
+        "metricValue2",
+        "ringValue"
+      ]
+    },
+    {
+      "available": false,
+      "family": "HarmonyOS Sans SC",
+      "layers": [
+        "Battery",
+        "Body",
+        "Chart/TooltipText",
+        "ConnectionState",
+        "Description",
+        "DeviceId",
+        "Empty/Description",
+        "Empty/Title",
+        "Label",
+        "Remaining",
+        "Signal",
+        "Status",
+        "Text",
+        "Title",
+        "Unit",
+        "Used",
+        "横轴0",
+        "横轴1",
+        "横轴2",
+        "横轴3",
+        "横轴4",
+        "纵轴0",
+        "纵轴1",
+        "纵轴2",
+        "纵轴3"
+      ]
+    },
+    {
+      "available": true,
+      "family": "Microsoft YaHei",
+      "layers": [
+        "Button/Action spec",
+        "Button/Action title",
+        "Delivery subtitle",
+        "Delivery title",
+        "Icon/Calendar/24 title",
+        "Icon/Settings/24 spec",
+        "Icon/Settings/24 title",
+        "Icon/Time/24 spec",
+        "Icon/Time/24 title",
+        "Index subtitle",
+        "Index title",
+        "Navigation",
+        "交付内容 details",
+        "交付内容 heading",
+        "已知边界 details",
+        "已知边界 heading",
+        "开发和AI先读 details",
+        "开发和AI先读 heading",
+        "数据规则 details",
+        "数据规则 heading",
+        "视觉规范 details",
+        "视觉规范 heading",
+        "设备与连接中 details",
+        "设备与连接中 heading",
+        "连接中画板标签"
+      ]
+    }
+  ],
+  "missing": 2,
+  "total": 3
+}

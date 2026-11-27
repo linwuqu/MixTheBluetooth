@@ -1,0 +1,2082 @@
+<title>血糖 App 导视</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ============ page tokens ============ */
+:root{
+  --bg:#e7eff0;
+  --bg-soft:#f2f8f8;
+  --surface:#fcfefe;
+  --surface-2:#eff7f7;
+  --ink:#14313a;
+  --ink-2:#4e6a72;
+  --ink-3:#7d949a;
+  --line:#d2e3e5;
+  --accent:#0d8794;
+  --accent-ink:#0a6b75;
+  --accent-soft:#d7eff1;
+  --amber:#a95d0b;
+  --amber-soft:#faefdd;
+  --shadow:0 30px 70px rgba(12,44,52,.18);
+  --font-ui:system-ui,-apple-system,"PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif;
+  --font-num:"Space Grotesk",var(--font-ui);
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#081619;
+    --bg-soft:#0d2024;
+    --surface:#0f2328;
+    --surface-2:#142c31;
+    --ink:#e7f1f2;
+    --ink-2:#a5bcc1;
+    --ink-3:#7e979d;
+    --line:#224048;
+    --accent:#55d6dd;
+    --accent-ink:#7fe3e8;
+    --accent-soft:#10373d;
+    --amber:#e0a35c;
+    --amber-soft:#2a2116;
+    --shadow:0 30px 70px rgba(0,0,0,.5);
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#081619;
+  --bg-soft:#0d2024;
+  --surface:#0f2328;
+  --surface-2:#142c31;
+  --ink:#e7f1f2;
+  --ink-2:#a5bcc1;
+  --ink-3:#7e979d;
+  --line:#224048;
+  --accent:#55d6dd;
+  --accent-ink:#7fe3e8;
+  --accent-soft:#10373d;
+  --amber:#e0a35c;
+  --amber-soft:#2a2116;
+  --shadow:0 30px 70px rgba(0,0,0,.5);
+  color-scheme:dark;
+}
+
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;
+  padding-left:max(16px,env(safe-area-inset-left,0px));
+  padding-right:max(16px,env(safe-area-inset-right,0px));
+  background-color:var(--bg);
+  background:
+    radial-gradient(1100px 600px at 88% -8%, color-mix(in srgb,var(--accent) 10%, transparent), transparent 60%),
+    var(--bg);
+  color:var(--ink);
+  font-family:var(--font-ui);
+  font-size:15px;
+  line-height:1.6;
+}
+button{font:inherit;color:inherit}
+img,svg{display:block}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+.page{max-width:1180px;margin:0 auto;padding-bottom:40px}
+.page-head{padding:38px 4px 26px;display:grid;grid-template-columns:minmax(0,1fr) 372px;gap:16px 36px;align-items:end}
+.head-top{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:18px;grid-column:1/-1}
+.head-copy{min-width:0;max-width:730px}
+.eyebrow{font-size:11px;letter-spacing:.14em;color:var(--ink-3);text-transform:uppercase;font-family:var(--font-num)}
+.proto-badge{display:inline-flex;align-items:center;gap:8px;padding:5px 11px;border:1px solid var(--line);border-radius:999px;background:var(--surface);font-size:11.5px;color:var(--ink-2)}
+.proto-badge i{width:6px;height:6px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 16%,transparent)}
+.page-head h1{margin:0;font-size:38px;line-height:1.12;font-weight:600;letter-spacing:-.025em;text-wrap:balance}
+.page-head p{margin:14px 0 0;font-size:14px;line-height:1.75;color:var(--ink-2);max-width:640px}
+.page-head strong{color:var(--ink);font-weight:600}
+.focus-line{display:flex;flex-direction:column;align-items:stretch;gap:6px;padding-bottom:3px}
+.focus-line span{display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:7px 10px;font-size:11px;line-height:17px;color:var(--ink-2)}
+.focus-line b{font-family:var(--font-num);font-size:9.5px;color:var(--accent-ink);border:1px solid color-mix(in srgb,var(--accent) 40%,var(--line));border-radius:50%;width:16px;height:16px;display:inline-flex;align-items:center;justify-content:center;font-weight:500}
+
+/* ============ workspace ============ */
+.workspace{display:grid;grid-template-columns:minmax(0,1fr) 398px;gap:36px;align-items:start}
+.stage-col{min-width:0}
+.stage-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 6px 12px;min-height:28px;width:100%;max-width:480px;margin:0 auto}
+.stage-live{display:flex;align-items:center;gap:9px;font-size:12.5px;color:var(--ink-2);min-width:0}
+.stage-live .dot{width:6px;height:6px;border-radius:50%;background:var(--accent);flex:none;animation:pulse 2.4s ease-in-out infinite}
+.stage-live b{color:var(--ink);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stage-dim{font-family:var(--font-num);font-size:11px;letter-spacing:.06em;color:var(--ink-3);white-space:nowrap}
+.phone-fit{--s:1;display:flex;justify-content:center;align-items:flex-start;height:calc(832px * var(--s));min-width:0}
+.phone{
+  width:392px;height:832px;padding:16px;border-radius:58px;flex:none;
+  background:linear-gradient(160deg,#23363b,#0b1518 55%,#1c2b2f);
+  box-shadow:0 2px 0 rgba(255,255,255,.08) inset,var(--shadow),0 0 0 1px rgba(0,0,0,.35);
+  transform:scale(var(--s));transform-origin:top center;position:relative;
+}
+.phone::after{content:"";position:absolute;left:50%;top:7px;width:64px;height:4px;border-radius:99px;background:rgba(255,255,255,.12);transform:translateX(-50%)}
+.phone-screen{
+  position:relative;width:360px;height:800px;border-radius:42px;overflow:hidden;background:#fff;
+  font-family:var(--font-ui);color:#244E5D;
+  --app-brand:#27C4CA;
+  --app-brand-deep:#127F8A;
+  --app-ink:#244E5D;
+  --app-ink-2:#6E8D95;
+  --app-muted:#93ABB1;
+  --app-glucose:#155E71;
+  --app-action:#147F8C;
+  --app-line:#D9EBED;
+  --app-soft:#ECF8F8;
+  --app-high:#FF7801;
+  --app-low:#009DFF;
+}
+.stage-foot{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:14px 6px 0;font-size:11.5px;color:var(--ink-3);flex-wrap:wrap;width:100%;max-width:480px;margin:0 auto}
+.ghost-btn{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 12px;font-size:11.5px;color:var(--ink-2);cursor:pointer}
+.ghost-btn[aria-pressed="true"]{border-color:var(--accent);color:var(--accent-ink);background:var(--accent-soft)}
+
+/* screen switching */
+.screen{position:absolute;inset:0;background:#fff;opacity:0;visibility:hidden;transform:translateX(10px);transition:opacity .18s ease,transform .18s ease,visibility .18s}
+.screen.is-active{opacity:1;visibility:visible;transform:none;z-index:2}
+.hints .hero-btn,.hints .primary,.hints .row-btn,.hints .gear,.hints .check-box,.hints .chip,.hints .icon-btn,.hints .device-card{outline:1.5px dashed rgba(255,120,1,.75);outline-offset:2px}
+
+/* ============ app shared ============ */
+.ico{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.ico.s16{width:16px;height:16px}
+.ico.s18{width:18px;height:18px}
+.ico.s20{width:20px;height:20px}
+.icon-btn{width:44px;height:44px;display:flex;align-items:center;justify-content:center;background:none;border:0;padding:0;color:inherit;cursor:pointer;border-radius:50%}
+.icon-btn:active{background:rgba(20,127,140,.08)}
+.app-topbar{height:96px;padding:26px 14px 0 18px;display:flex;align-items:flex-start;position:relative}
+.app-topbar .title{position:absolute;left:0;right:0;top:38px;text-align:center;font-size:16px;line-height:24px;font-weight:500;color:var(--app-ink);pointer-events:none}
+.app-topbar .icon-btn{color:#244E5D;position:relative;z-index:2}
+.primary{width:324px;height:48px;border:0;border-radius:24px;background:linear-gradient(180deg,#2AC9CF,#25C2C8);color:#fff;font-size:14px;line-height:20px;font-weight:500;display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;box-shadow:0 6px 16px rgba(39,196,202,.24)}
+.primary:active{filter:brightness(.97)}
+.primary[disabled]{background:#E4E4E4;box-shadow:none;color:#fff;cursor:default}
+.primary.bottom{position:absolute;left:18px;bottom:18px}
+.spinner{width:15px;height:15px;border:2px solid rgba(255,255,255,.55);border-top-color:#fff;border-radius:50%;animation:spin .8s linear infinite;flex:none}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+@keyframes scanline{0%{top:8%}50%{top:90%}100%{top:8%}}
+
+/* ============ splash ============ */
+.splash{background:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.splash .logo{width:140px;height:140px;border-radius:30px;background:#D9D9D9;display:flex;align-items:center;justify-content:center;color:#4A4A4A;font-size:15px}
+.splash .tap-hint{position:absolute;bottom:28px;left:0;right:0;text-align:center;font-size:10.5px;color:#B5C4C8;letter-spacing:.04em}
+
+/* ============ privacy ============ */
+.privacy{padding:0 20px;background:#fff}
+.privacy h1{margin:118px 0 0;text-align:center;font-size:17px;line-height:26px;font-weight:500;color:var(--app-ink)}
+.privacy .intro{margin:18px 0 0;font-size:13px;line-height:21px;color:#3D4A4E;letter-spacing:.005em}
+.policy-row{display:flex;align-items:flex-start;gap:18px;padding:20px 0;border-bottom:1px solid #EEF4F5;cursor:pointer}
+.policy-row:first-of-type{margin-top:16px;border-top:1px solid #EEF4F5}
+.policy-row .check-box{margin-top:2px}
+.check-box{width:22px;height:22px;border:1.5px solid #C9C9C9;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;flex:none;transition:background .15s,border-color .15s}
+.check-box .ico{width:13px;height:13px;stroke-width:2.4;color:#fff;opacity:0}
+input:checked + .check-box{background:#27C4CA;border-color:#27C4CA}
+input:checked + .check-box .ico{opacity:1}
+input:focus-visible + .check-box,.policy-row:focus-visible .check-box{outline:2px solid #27C4CA;outline-offset:2px}
+.policy-row:focus-visible{outline:none}
+.policy-row .txt{flex:1;min-width:0}
+.policy-row .name{display:block;font-size:13px;line-height:20px;color:var(--app-ink);margin-bottom:3px}
+.policy-row .desc{display:block;font-size:12px;line-height:18px;color:var(--app-muted)}
+.policy-row .view{display:inline-flex;align-items:center;gap:2px;color:#27C4CA;font-size:13px;background:none;border:0;padding:0;cursor:pointer;margin-top:1px}
+.policy-row .view .ico{width:16px;height:16px;stroke-width:2}
+.privacy-actions{position:absolute;left:18px;right:18px;bottom:26px;display:flex;gap:18px}
+.privacy-actions .reject{flex:1;height:44px;border-radius:22px;border:1px solid #D9E8EA;background:#fff;color:var(--app-ink);font-size:14px;cursor:pointer}
+.privacy-actions .accept{flex:1.06;height:44px;border-radius:22px;border:0;background:#E4E4E4;color:#fff;font-size:14px;cursor:default}
+.privacy-actions .accept.ready{background:#27C4CA;cursor:pointer}
+
+/* ============ policy ============ */
+.policy{background:#fff;display:flex;flex-direction:column}
+.policy .app-topbar{flex:none}
+.policy-scroll{flex:1;overflow-y:auto;padding:4px 20px 36px;scrollbar-width:none}
+.policy-scroll::-webkit-scrollbar{width:0}
+.policy-scroll h2{font-size:14px;line-height:22px;font-weight:600;color:var(--app-ink);margin:18px 0 8px}
+.policy-scroll p{font-size:12.5px;line-height:21px;color:#4A5A5F;margin:0 0 10px}
+.policy-scroll .foot{margin-top:22px;font-size:11px;line-height:18px;color:var(--app-muted)}
+
+/* ============ intro ============ */
+.intro{background:#fff;display:flex;flex-direction:column;justify-content:flex-end;padding:0 16px 34px}
+.intro .visual{flex:1;display:flex;align-items:center;justify-content:center;padding-bottom:40px}
+.intro .visual .ghost-mark{width:132px;height:132px;border-radius:34px;border:1px solid #E3F2F3;background:radial-gradient(circle at 32% 28%,#F0FBFC,#F8FDFD 70%);display:flex;align-items:center;justify-content:center;color:#B9DDDF}
+.intro .visual .ico{width:52px;height:52px;stroke-width:1.4}
+.intro .headline{text-align:center;font-size:14px;line-height:22px;color:var(--app-ink);margin-bottom:10px}
+.dots{display:flex;justify-content:center;gap:8px;margin-bottom:18px}
+.dots i{width:7px;height:7px;border-radius:50%;background:#DCE5E7}
+.dots i.on{background:#3F4A4E}
+.intro .login-line{text-align:center;font-size:13px;line-height:20px;color:var(--app-ink-2);margin-bottom:16px}
+.intro .login-line button{border:0;background:none;padding:0 2px;color:#27C4CA;cursor:pointer;font-size:13px}
+.intro .primary{width:100%;border-radius:24px;position:static}
+
+/* ============ auth ============ */
+.auth{background:#fff;overflow-y:auto;scrollbar-width:none}
+.auth::-webkit-scrollbar{width:0}
+.auth-head{padding:26px 14px 0 18px;height:96px;position:relative;flex:none}
+.auth-head .title{position:absolute;left:0;right:0;top:38px;text-align:center;font-size:16px;line-height:24px;font-weight:500;color:var(--app-ink);pointer-events:none}
+.auth-body{padding:18px 18px 96px}
+.field{margin-bottom:8px}
+.field label{display:block;font-size:14px;line-height:22px;color:var(--app-ink);margin-bottom:8px}
+.control{position:relative}
+.control input{width:100%;height:48px;border:1px solid #C9DEE2;border-radius:10px;background:#fff;padding:0 14px;font-size:13.5px;color:var(--app-ink);outline:none;transition:border-color .15s,box-shadow .15s}
+.control input::placeholder{color:#B9C9CD}
+.control input:focus{border-color:#27C4CA;box-shadow:0 0 0 3px rgba(39,196,202,.12)}
+.control.with-btn input{padding-right:104px}
+.code-btn{position:absolute;right:10px;top:50%;transform:translateY(-50%);border:0;background:none;padding:4px 2px;color:#27C4CA;font-size:12.5px;cursor:pointer;white-space:nowrap}
+.code-btn[disabled]{color:#B9C9CD;cursor:default}
+.field.has-error input{border-color:#E0656C}
+.field-error{display:none;font-size:11px;line-height:17px;color:#E0656C;margin-top:4px}
+.field.has-error .field-error{display:block}
+.mode-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:14px 0 0;font-size:12.5px}
+.mode-row .switch{display:inline-flex;align-items:center;gap:5px;border:0;background:none;padding:0;color:#27C4CA;cursor:pointer}
+.mode-row .switch .ico{width:15px;height:15px;stroke-width:2}
+.mode-row .forgot{border:0;background:none;padding:0;color:var(--app-ink-2);cursor:pointer;font-size:12.5px}
+.agree{display:flex;align-items:flex-start;gap:10px;margin-top:20px;cursor:pointer;font-size:11.5px;line-height:18px;color:#4A5A5F}
+.agree input{position:absolute;opacity:0;width:1px;height:1px}
+.agree .check-box{width:18px;height:18px;margin-top:0}
+.agree .check-box .ico{width:11px;height:11px}
+.agree a{color:#27C4CA;text-decoration:none}
+.agree a:hover{text-decoration:underline}
+.auth .primary{position:absolute;left:18px;right:18px;bottom:18px;width:auto;margin:0}
+.auth .foot-note{color:var(--app-muted);font-size:11px;line-height:18px;margin-top:18px;text-align:center}
+.auth .auth-body{padding-bottom:96px}
+
+/* ============ home ============ */
+.home{background:#F4FBFB}
+.home-scroll{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;scrollbar-width:none}
+.home-scroll::-webkit-scrollbar{width:0}
+.home-inner{
+  position:relative;width:360px;min-height:1148px;
+  background:linear-gradient(180deg,#27C4CA 0%,#30C6CC 12%,#70D8DC 34%,#CBF1F2 56%,#F2FBFC 80%,#F9FDFD 100%);
+}
+.home-top{position:absolute;top:24px;left:0;right:0;height:44px;display:flex;align-items:center;justify-content:space-between;padding:0 20px 0 32px;z-index:3}
+.home-top .brand{font-size:18px;line-height:28px;font-weight:500;color:#fff;letter-spacing:.01em}
+.home-top .gear{color:#fff}
+.home-top .gear .ico{width:23px;height:23px}
+.home-banner{display:none;position:absolute;top:68px;left:12px;right:12px;height:56px;background:#fff;border-radius:12px;box-shadow:0 6px 18px rgba(21,94,113,.12);align-items:center;gap:8px;padding:0 10px 0 14px;z-index:3}
+.home-banner .alert-dot{width:9px;height:9px;border-radius:50%;background:#E0656C;flex:none;margin-right:2px}
+.home-banner .txt{flex:1;min-width:0;font-size:12px;line-height:18px;color:var(--app-ink)}
+.home-banner button{width:52px;height:28px;border-radius:14px;border:0;background:#27C4CA;color:#fff;font-size:11.5px;cursor:pointer;flex:none}
+.home.has-banner .home-banner{display:flex}
+.home-hero{position:absolute;top:96px;left:0;width:360px;height:164px;z-index:2}
+.home.has-banner .home-hero{top:152px}
+.stage{position:absolute;left:32px;top:22px;width:290px}
+.stage h1{margin:0;font-size:24px;line-height:34px;font-weight:500;color:#fff;letter-spacing:.01em}
+.stage p{margin:3px 0 0;font-size:12px;line-height:18px;color:rgba(255,255,255,.82)}
+.readout{position:absolute;left:32px;top:-4px;display:none;align-items:center;gap:8px;height:110px}
+.readout .value{font-family:var(--font-num);font-size:80px;line-height:100px;font-weight:500;letter-spacing:-.035em;color:#fff}
+.readout .side{display:flex;flex-direction:column;align-items:center;gap:4px;padding-top:8px}
+.readout .arrow{font-family:var(--font-num);font-size:26px;line-height:26px;color:#fff}
+.readout .unit{font-size:12px;line-height:18px;color:#fff;white-space:nowrap}
+.home.has-readout .readout{display:flex}
+.home.has-readout .stage{display:none}
+.hero-clock{position:absolute;left:32px;top:130px;display:flex;align-items:center;gap:8px;font-size:12px;line-height:18px;color:#fff;white-space:nowrap}
+.hero-clock .ico{width:24px;height:24px;stroke-width:1.7}
+.hero-btn{position:absolute;right:28px;top:120px;width:136px;height:44px;border:0;border-radius:22px;font-size:14px;line-height:20px;font-weight:500;color:#fff;display:flex;align-items:center;justify-content:center;gap:7px;cursor:pointer;white-space:nowrap;background:linear-gradient(90deg,rgba(255,255,255,.26),rgba(255,255,255,.07))}
+.hero-btn.glow{background:rgba(255,255,255,.4)}
+.hero-btn.busy{background:rgba(255,255,255,.18);cursor:default}
+.home-body{position:relative;padding-top:284px;z-index:1}
+.home.has-banner .home-body{padding-top:340px}
+.card{background:#fff;border-radius:20px;box-shadow:0 10px 28px rgba(21,94,113,.06)}
+.trend-card{margin:0 16px;min-height:596px;padding:16px}
+.trend-head{display:flex;align-items:flex-start;justify-content:space-between;height:24px}
+.trend-head h2{margin:0;font-size:16px;line-height:24px;font-weight:500;color:var(--app-ink)}
+.expand{width:30px;height:30px;margin:-6px -4px 0 0;border:0;background:none;color:#3E9AA5;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.expand .ico{width:20px;height:20px;stroke-width:2}
+.chips{display:flex;gap:8px;margin-top:16px;height:44px}
+.chip{height:44px;border:0;border-radius:10px;background:#F3F9FA;color:#4F6A70;display:flex;align-items:center;gap:6px;padding:0 10px;font-size:11.5px;line-height:16px;cursor:default;min-width:0}
+.chip.date{width:128px;flex:none}
+.chip.patch{flex:1;justify-content:flex-start}
+.chip .ico{width:18px;height:18px;stroke-width:1.7;color:#6E8D95;flex:none}
+.chip .label{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chip .chev{width:14px;height:14px;margin-left:auto;flex:none;stroke-width:2}
+.chart-block{position:relative;height:188px;margin-top:12px}
+.chart-main{display:flex;height:168px}
+.plot{position:relative;width:274px;height:168px;flex:none}
+.plot svg{width:274px;height:168px;overflow:visible}
+.axis-y{position:relative;flex:1;height:168px;margin-left:2px;font-family:var(--font-num);font-size:10.5px;color:#93ABB1;text-align:right}
+.axis-y span{position:absolute;right:0;transform:translateY(-50%)}
+.axis-y span:nth-child(1){top:0}
+.axis-y span:nth-child(2){top:56px}
+.axis-y span:nth-child(3){top:112px}
+.axis-y span:nth-child(4){top:168px;transform:translateY(-100%)}
+.axis-x{display:flex;justify-content:space-between;margin-top:2px;padding-right:26px;font-family:var(--font-num);font-size:10.5px;color:#93ABB1}
+.chart-empty{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;pointer-events:none}
+.chart-empty .ico{width:48px;height:48px;stroke-width:1.2;color:#B9DDDF}
+.chart-empty strong{font-size:14px;line-height:22px;font-weight:500;color:var(--app-ink)}
+.chart-empty small{font-size:12px;line-height:18px;color:var(--app-ink-2)}
+.chart-data{display:none}
+.home.has-data .chart-data{display:block}
+.home.has-data .chart-empty{display:none}
+.stats{margin-top:40px}
+.stats-head{font-size:14px;line-height:22px;font-weight:500;color:var(--app-ink)}
+.stats-body{display:flex;gap:32px;margin-top:18px}
+.ring-wrap{width:128px;flex:none}
+.ring{position:relative;width:128px;height:128px}
+.ring svg{width:128px;height:128px;transform:rotate(-90deg)}
+.ring .center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;text-align:center}
+.ring .center small{font-size:10px;line-height:15px;color:var(--app-ink-2)}
+.ring .center b{font-size:20px;line-height:26px;font-weight:500;color:var(--app-glucose);font-family:var(--font-num)}
+.ring .center .dash{font-family:var(--font-num);font-size:20px;line-height:26px;color:var(--app-ink)}
+.ring-meta{margin-top:6px;font-size:12px;line-height:18px;color:rgba(36,78,93,.7);white-space:nowrap}
+.metrics{flex:1;display:flex;flex-direction:column;gap:14px;padding-top:2px;min-width:0}
+.metric label{display:block;font-size:12px;line-height:18px;color:var(--app-ink-2)}
+.metric b{display:block;font-family:var(--font-num);font-size:24px;line-height:32px;font-weight:500;color:var(--app-glucose);letter-spacing:-.02em}
+.metric b em{font-family:var(--font-ui);font-size:10.5px;font-style:normal;color:var(--app-ink-2);font-weight:400;margin-left:4px;letter-spacing:0}
+.legend{display:flex;justify-content:space-between;gap:8px;margin-top:12px;font-size:11.5px;line-height:18px;color:rgba(36,78,93,.7)}
+.legend span{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.legend i{width:6px;height:6px;border-radius:50%;flex:none}
+.stats-empty .ring-data{display:none}
+.stats-data{display:none}
+.home.has-data .stats-empty{display:none}
+.home.has-data .stats-data{display:block}
+.patch-card{height:104px;margin:12px 16px 0;padding:16px}
+.patch-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.patch-head h3{margin:0;font-size:16px;line-height:24px;font-weight:500;color:var(--app-ink)}
+.patch-head .state{font-size:12px;line-height:18px;color:var(--app-ink-2);white-space:nowrap}
+.track{height:8px;border-radius:4px;background:#E5F3F4;margin-top:18px;overflow:hidden}
+.track i{display:block;height:100%;width:0;border-radius:4px;background:linear-gradient(90deg,#22BDD1,#5ADBD0);transition:width .45s ease}
+.patch-foot{display:flex;justify-content:space-between;gap:10px;margin-top:10px;font-size:12px;line-height:18px;color:rgba(36,78,93,.7)}
+.device-card{height:116px;margin:12px 16px 24px;padding:16px;cursor:pointer;text-align:left;border:0;width:328px;display:block;font-family:inherit}
+.device-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.device-head h3{margin:0;font-size:16px;line-height:24px;font-weight:500;color:var(--app-ink)}
+.device-head .state{display:inline-flex;align-items:center;gap:5px;font-size:12px;line-height:18px;color:var(--app-ink-2);white-space:nowrap}
+.device-head .state .dot{width:5px;height:5px;border-radius:50%;background:#93ABB1}
+.device-card.connected .device-head .state .dot{background:#62BAAD}
+.device-name{font-size:14px;line-height:22px;font-weight:500;color:var(--app-ink);margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.device-name.empty{font-size:13px;line-height:20px;font-weight:400;color:var(--app-ink-2)}
+.device-meta{display:flex;align-items:center;gap:18px;margin-top:6px;font-size:12px;line-height:18px;color:rgba(36,78,93,.7)}
+.device-meta span{display:inline-flex;align-items:center;gap:5px}
+.device-meta .ico{width:14px;height:14px;stroke-width:1.8;color:#6E8D95}
+.device-head .chev{width:14px;height:14px;color:#6E8D95;stroke-width:2}
+
+/* ============ device page ============ */
+.devices{background:#F4FBFB}
+.devices .app-topbar{height:88px}
+.radar{position:relative;width:200px;height:200px;margin:18px auto 0;border-radius:50%;background:
+  radial-gradient(circle,rgba(255,255,255,.85) 0 38%,rgba(236,248,248,.8) 38% 39%,rgba(244,251,251,.4) 39% 60%,rgba(236,248,248,.7) 60% 61%,rgba(255,255,255,.2) 61% 100%);
+  display:flex;align-items:center;justify-content:center;color:#24717C}
+.radar::before{content:"";position:absolute;width:142px;height:142px;border-radius:50%;border:1px solid rgba(185,221,224,.55)}
+.radar::after{content:"";position:absolute;inset:0;border-radius:50%;border:1px solid rgba(185,221,224,.35)}
+.radar.live::after{animation:radarPulse 2.2s ease-out infinite}
+@keyframes radarPulse{0%{transform:scale(.72);opacity:.85}100%{transform:scale(1.02);opacity:0}}
+.radar .ico{width:46px;height:46px;stroke-width:1.5;position:relative;z-index:1}
+.radar .sweep{position:absolute;inset:2px;border-radius:50%;background:conic-gradient(from 0deg,rgba(39,196,202,.5),rgba(39,196,202,0) 24%,transparent 100%);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 2px),#000 calc(100% - 1px));mask:radial-gradient(farthest-side,transparent calc(100% - 2px),#000 calc(100% - 1px));opacity:0;transition:opacity .2s}
+.radar.live .sweep{opacity:1;animation:sweep 2.6s linear infinite}
+@keyframes sweep{to{transform:rotate(360deg)}}
+.device-status{text-align:center;margin-top:18px}
+.device-status b{display:block;font-size:14px;line-height:22px;font-weight:500;color:var(--app-ink)}
+.device-status small{display:block;margin-top:4px;font-size:12px;line-height:18px;color:var(--app-ink-2)}
+.near-head{display:flex;align-items:center;justify-content:space-between;margin:28px 16px 0;height:28px}
+.near-head span{font-size:13px;line-height:20px;color:var(--app-ink)}
+.near-head button{width:28px;height:28px;border:0;background:none;color:#6E8D95;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+.near-head .ico{width:20px;height:20px;stroke-width:1.7}
+.device-list{margin:12px 16px 0;display:flex;flex-direction:column;gap:10px}
+.device-row{height:65px;background:#fff;border-radius:12px;padding:0 12px 0 16px;display:flex;align-items:center;gap:10px;box-shadow:0 4px 14px rgba(21,94,113,.04);opacity:0;transform:translateY(6px);transition:opacity .3s,transform .3s}
+.device-list.ready .device-row{opacity:1;transform:none}
+.device-list.ready .device-row:nth-child(2){transition-delay:.07s}
+.device-list.ready .device-row:nth-child(3){transition-delay:.14s}
+.device-row .info{flex:1;min-width:0}
+.device-row .dname{font-size:14px;line-height:22px;font-weight:500;color:var(--app-ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.device-row .dstate{font-size:12px;line-height:18px;color:var(--app-ink-2);margin-top:1px}
+.row-btn{width:82px;height:32px;border-radius:16px;border:0;background:#27C4CA;color:#fff;font-size:12px;line-height:16px;display:flex;align-items:center;justify-content:center;gap:5px;cursor:pointer;flex:none;white-space:nowrap}
+.row-btn[disabled]{background:#E6E6E6;color:#A9A9A9;cursor:default}
+.row-btn.busy{background:#27C4CA;color:#fff}
+.row-btn.done{background:#27C4CA;color:#fff}
+.device-row.occupied .dname,.device-row.occupied .dstate{color:#A9B3B5}
+.device-tip{position:absolute;left:16px;right:16px;bottom:22px;text-align:center;font-size:11px;line-height:17px;color:#9AAFB4}
+.device-tip b{color:#4C6B72;font-weight:500}
+
+/* ============ scan ============ */
+.scan{background:#080B0C;color:#fff}
+.scan-bg{position:absolute;inset:0;background:
+  radial-gradient(420px 300px at 50% 44%,rgba(39,196,202,.16),transparent 68%),
+  linear-gradient(180deg,#0C1214,#050708 80%)}
+.scan-top{position:absolute;left:22px;right:22px;top:30px}
+.scan-top h2{margin:0;font-size:20px;line-height:28px;font-weight:500;color:#fff}
+.scan-top p{margin:6px 0 0;font-size:11.5px;line-height:18px;color:rgba(255,255,255,.75);max-width:280px}
+.scan-frame{position:absolute;left:50%;top:50%;width:220px;height:220px;transform:translate(-50%,-56%);border-radius:16px}
+.scan-frame .corner{position:absolute;width:28px;height:28px;border:2.5px solid #35D3D8;border-radius:3px}
+.scan-frame .c1{left:-2px;top:-2px;border-right:0;border-bottom:0;border-top-left-radius:14px}
+.scan-frame .c2{right:-2px;top:-2px;border-left:0;border-bottom:0;border-top-right-radius:14px}
+.scan-frame .c3{left:-2px;bottom:-2px;border-right:0;border-top:0;border-bottom-left-radius:14px}
+.scan-frame .c4{right:-2px;bottom:-2px;border-left:0;border-top:0;border-bottom-right-radius:14px}
+.scan-line{position:absolute;left:10px;right:10px;height:1.5px;top:10%;background:linear-gradient(90deg,transparent,#48E3E8,transparent);box-shadow:0 0 14px rgba(72,227,232,.7);animation:scanline 2.4s ease-in-out infinite}
+.dm{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:128px;height:128px;background:#fff;border-radius:12px;padding:7px;box-shadow:0 12px 40px rgba(0,0,0,.45)}
+.dm-inner{width:100%;height:100%;background-image:repeating-conic-gradient(#151719 0 25%,#fff 0 50%);background-size:9px 9px;border-left:7px solid #151719;border-bottom:7px solid #151719;border-radius:2px}
+.scan-hint{position:absolute;left:0;right:0;top:calc(50% + 78px);text-align:center;font-size:11.5px;color:rgba(255,255,255,.62)}
+.scan-bottom{position:absolute;left:0;right:0;bottom:26px;display:flex;justify-content:center;gap:12px}
+.scan-bottom button{height:38px;padding:0 20px;border-radius:19px;border:1px solid rgba(255,255,255,.32);background:rgba(255,255,255,.06);color:rgba(255,255,255,.9);font-size:12.5px;cursor:pointer}
+.scan-success{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:rgba(6,12,13,.92);z-index:3}
+.scan.is-done .scan-success{display:flex}
+.scan.is-done .scan-line{display:none}
+.scan-success .circle{width:74px;height:74px;border-radius:50%;background:#27C4CA;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 12px rgba(39,196,202,.14)}
+.scan-success .circle .ico{width:36px;height:36px;stroke-width:2.2;color:#fff}
+.scan-success b{font-size:15px;font-weight:500;color:#fff}
+.scan-success small{font-size:11.5px;color:rgba(255,255,255,.65)}
+
+/* ============ settings ============ */
+.settings{background:#F4FBFB}
+.settings .app-topbar{height:88px}
+.settings-scroll{position:absolute;inset:88px 0 0;overflow-y:auto;padding-bottom:28px;scrollbar-width:none}
+.settings-scroll::-webkit-scrollbar{width:0}
+.set-group{margin:4px 16px 16px;background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 4px 14px rgba(21,94,113,.04)}
+.set-row{width:100%;height:56px;display:flex;align-items:center;gap:10px;padding:0 16px;border:0;background:none;border-bottom:1px solid #F0F6F6;font-size:14px;color:var(--app-ink);cursor:pointer;text-align:left}
+.set-row:last-child{border-bottom:0}
+.set-row .ico.chev{margin-left:auto;width:15px;height:15px;color:#A4B7BB;stroke-width:2;flex:none}
+.set-row .stub{margin-left:auto;font-size:10px;line-height:18px;color:#A4B7BB;border:1px solid #E4EEEF;border-radius:9px;padding:0 7px;white-space:nowrap}
+.set-row.danger{color:#244E5D}
+.set-note{margin:0 20px;font-size:10.5px;line-height:17px;color:#9AAFB4;text-align:center}
+
+/* ============ exit ============ */
+.exit{background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:30px;text-align:center}
+.exit b{font-size:16px;font-weight:500;color:#244E5D}
+.exit p{margin:0;font-size:12px;line-height:19px;color:#6E8D95}
+.exit button{height:40px;padding:0 22px;border-radius:20px;border:1px solid #D9E8EA;background:#fff;color:#147F8C;font-size:13px;cursor:pointer}
+
+/* ============ overlays inside phone ============ */
+.mask{position:absolute;inset:0;background:rgba(12,30,35,.42);display:none;align-items:center;justify-content:center;padding:22px;z-index:60}
+.mask.open{display:flex}
+.dialog{width:100%;max-width:300px;background:#fff;border-radius:20px;padding:22px 22px 14px;box-shadow:0 24px 60px rgba(0,0,0,.24)}
+.dialog h3{margin:0;font-size:15px;line-height:23px;font-weight:600;color:#1D3B44}
+.dialog p{margin:8px 0 18px;font-size:12px;line-height:19px;color:#61777D}
+.dialog .actions{display:flex;justify-content:flex-end;gap:6px}
+.dialog .actions button{border:0;background:none;padding:8px 10px;border-radius:8px;color:#147F8C;font-size:12.5px;font-weight:500;cursor:pointer}
+.dialog .actions button.quiet{color:#6E8D95;font-weight:400}
+.toast{position:absolute;left:50%;bottom:92px;transform:translate(-50%,8px);background:rgba(24,55,63,.94);color:#fff;font-size:11.5px;line-height:17px;padding:9px 13px;border-radius:10px;max-width:300px;text-align:center;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:70;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+/* ============ inspector ============ */
+.inspector{min-width:0;background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:22px;position:sticky;top:20px;max-height:calc(100vh - 40px);overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+.insp-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:16px}
+.insp-head h2{margin:0;font-size:18px;line-height:26px;font-weight:600;letter-spacing:-.01em}
+.insp-head .sub{display:block;margin-top:3px;font-size:11.5px;color:var(--ink-3)}
+.insp-tools{display:flex;align-items:center;gap:8px}
+.text-btn{border:0;background:none;padding:4px 2px;font-size:11.5px;color:var(--ink-2);cursor:pointer}
+.text-btn:hover{color:var(--accent-ink)}
+.steps{display:flex;flex-direction:column;gap:2px;margin:0 0 18px;padding:0}
+.step{display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;border-radius:12px;padding:8px 9px;text-align:left;cursor:pointer;color:var(--ink)}
+.step:hover{background:var(--surface-2)}
+.step.is-current{background:var(--accent-soft)}
+.step .no{font-family:var(--font-num);font-size:10.5px;line-height:20px;width:26px;height:20px;border:1px solid var(--line);border-radius:6px;display:flex;align-items:center;justify-content:center;color:var(--ink-3);flex:none;background:var(--surface)}
+.step.is-current .no{background:var(--accent);border-color:var(--accent);color:#fff}
+.step.is-done .no{border-color:color-mix(in srgb,var(--accent) 45%,var(--line));color:var(--accent-ink);background:transparent}
+.step .body{min-width:0;flex:1}
+.step strong{display:block;font-size:12.5px;line-height:18px;font-weight:500}
+.step small{display:block;font-size:10.5px;line-height:15px;color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.step .mark{font-size:11px;color:var(--accent-ink);opacity:0;flex:none}
+.step.is-done .mark{opacity:1}
+.step.is-current .mark{opacity:0}
+.note-card{border-top:1px solid var(--line);padding-top:18px}
+.note-kicker{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:10.5px;letter-spacing:.1em;color:var(--ink-3);text-transform:uppercase;font-family:var(--font-num)}
+.note-kicker .where{letter-spacing:.02em;text-transform:none;font-family:var(--font-ui);font-size:10.5px;color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:60%}
+.note-card h3{margin:7px 0 0;font-size:20px;line-height:28px;font-weight:600;letter-spacing:-.015em;text-wrap:balance}
+.note-card .lead{margin:5px 0 0;font-size:12.5px;line-height:20px;color:var(--accent-ink);font-weight:500}
+.note-card .desc{margin:8px 0 0;font-size:12.5px;line-height:21px;color:var(--ink-2)}
+.checks{margin:16px 0 0;padding:13px 14px;background:var(--surface-2);border-radius:14px}
+.checks .ct{font-size:10.5px;letter-spacing:.08em;color:var(--ink-3);margin-bottom:7px;font-family:var(--font-num)}
+.checks ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:9px}
+.checks li{position:relative;padding-left:14px;font-size:11.5px;line-height:18px;color:var(--ink-2)}
+.checks li::before{content:"";position:absolute;left:0;top:6px;width:5px;height:5px;border-radius:50%;background:var(--amber);box-shadow:0 0 0 3px color-mix(in srgb,var(--amber) 13%,transparent)}
+.basis{display:flex;align-items:center;gap:8px;margin-top:14px;font-size:10.5px;color:var(--ink-3)}
+.basis code{font-family:var(--font-num);font-size:10px;letter-spacing:.02em;border:1px solid var(--line);border-radius:6px;padding:2px 6px;color:var(--ink-2);background:var(--surface)}
+.assist{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:14px;padding:10px 12px;border:1px dashed color-mix(in srgb,var(--accent) 45%,var(--line));border-radius:12px;background:color-mix(in srgb,var(--accent) 5%,transparent)}
+.assist span{font-size:10.5px;color:var(--ink-3)}
+.assist button{border:1px solid var(--accent);background:var(--surface);color:var(--accent-ink);border-radius:999px;padding:4px 10px;font-size:11px;cursor:pointer;white-space:nowrap}
+.nav-btns{display:flex;gap:8px;margin-top:16px}
+.nav-btns button{flex:1;height:34px;border:1px solid var(--line);background:var(--surface);border-radius:9px;font-size:11.5px;color:var(--ink-2);cursor:pointer}
+.nav-btns button:hover{border-color:var(--accent);color:var(--accent-ink)}
+.nav-btns button[disabled]{opacity:.4;cursor:default}
+.question-card{margin-top:18px;border-top:1px solid var(--line);padding-top:16px}
+.question-card .kicker{font-size:10.5px;letter-spacing:.08em;color:var(--ink-3);font-family:var(--font-num);margin-bottom:9px}
+.question-card ol{margin:0;padding-left:17px;display:flex;flex-direction:column;gap:8px}
+.question-card li{font-size:11.5px;line-height:18px;color:var(--ink-2)}
+.rule-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:16px}
+.rule-chips span{font-family:var(--font-num);font-size:9.5px;letter-spacing:.03em;border:1px solid var(--line);border-radius:999px;padding:2px 7px;color:var(--ink-3)}
+
+.page-foot{max-width:1180px;margin:34px auto 0;padding:18px 4px 0;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:10.5px;line-height:17px;color:var(--ink-3)}
+.page-foot b{color:var(--ink-2);font-weight:500}
+
+@media (max-width:900px){
+  .page-head{grid-template-columns:minmax(0,1fr);gap:14px}
+  .focus-line{flex-direction:row;flex-wrap:wrap;padding-bottom:0}
+  .focus-line span{flex:1 1 auto}
+}
+@media (max-width:1000px){
+  .workspace{grid-template-columns:minmax(0,1fr)}
+  .inspector{position:static;max-height:none;overflow:visible;order:2}
+  .stage-col{order:1}
+  .phone-fit{height:calc(832px * var(--s))}
+  .page-head{padding-top:30px}
+}
+@media (max-width:520px){
+  .page-head h1{font-size:29px}
+  .page-head p{font-size:13px}
+  .inspector{padding:18px}
+  .phone{border-radius:46px}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.001ms !important;animation-iteration-count:1 !important;transition-duration:.001ms !important}
+  .stage-live .dot{animation:none}
+}
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="M5 9l7 7 7-7"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M4.5 12.5l5 5 10-10"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09A1.7 1.7 0 0 0 9 19.36a1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.64 15a1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.64 9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.64h.09a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.55 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.36 9v.09a1.7 1.7 0 0 0 1.55 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.55 1z"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 1.8"/></symbol>
+  <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="4" y="5.5" width="16" height="14.5" rx="2.5"/><path d="M4 10h16M8 3.5v3.5M16 3.5v3.5"/></symbol>
+  <symbol id="i-expand" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 6.5"/><path d="M20 5v6h-6"/></symbol>
+  <symbol id="i-signal" viewBox="0 0 24 24"><path d="M5 19v-3M9.5 19v-6M14 19v-9M18.5 19v-12"/></symbol>
+  <symbol id="i-battery" viewBox="0 0 24 24"><rect x="3" y="8" width="16" height="8" rx="2"/><path d="M21 11v2"/></symbol>
+  <symbol id="i-swap" viewBox="0 0 24 24"><path d="M7 7h11l-3-3M17 17H6l3 3"/></symbol>
+  <symbol id="i-bluetooth" viewBox="0 0 24 24"><path d="M7 7l10 10-5 4V3l5 4L7 17"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24"><path d="M5 4v15h15"/><path d="M7.5 14.5l4-5 3 3 4-6"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+</svg>
+
+<div class="page">
+  <header class="page-head">
+    <div class="head-top">
+      <span class="eyebrow">交互走查 · 2026-11-27</span>
+      <span class="proto-badge"><i></i>可点击原型</span>
+    </div>
+    <div class="head-copy">
+      <h1>血糖 App 导视</h1>
+      <p>从协议、账号到首页连接设备与绑定贴片。屏幕按交付稿的 <strong>F / H 系列</strong> 重建，点击、输入、返回都按真实状态推进，用来检查入口流程是否顺畅，不是成品应用。</p>
+    </div>
+    <div class="focus-line">
+      <span><b>1</b>首启协议和登录页协议，两次同意都要保留吗？</span>
+      <span><b>2</b>注册完再登录一次，能接受吗？</span>
+      <span><b>3</b>「开始检测」后再「更新数据」，用户能理解吗？</span>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <section class="stage-col">
+      <div class="stage-bar">
+        <div class="stage-live"><span class="dot"></span><b id="screenCaption">F8648 · 启动</b></div>
+        <span class="stage-dim">360 × 800</span>
+      </div>
+      <div class="phone-fit" id="phoneFit">
+        <div class="phone" id="phone">
+          <div class="phone-screen" id="phoneScreen">
+
+            <!-- splash -->
+            <div class="screen splash is-active" id="screen-splash" data-act="splash-next">
+              <div class="logo">Logo</div>
+              <div class="tap-hint">轻触继续</div>
+            </div>
+
+            <!-- privacy -->
+            <div class="screen privacy" id="screen-privacy">
+              <h1>隐私政策及使用条款</h1>
+              <p class="intro">欢迎使用辅理善瞬感|FreeStyleLibre。请仔细阅读隐私政策和使用条款，以了解您的权利以及我们如何处理和使用您的个人信息。隐私政策解释了 Abbott Diabetes Care,Inc.如何收集、保护、存储和分享您的个人信息，包括医疗保健数据。</p>
+
+              <div class="policy-row" data-act="toggle-agree" data-flag="agreePrivacy" role="checkbox" tabindex="0" aria-checked="false" aria-label="我已阅读并理解隐私政策">
+                <input type="checkbox" id="privacyAgree" class="sr" tabindex="-1" aria-hidden="true">
+                <span class="check-box" aria-hidden="true"><svg class="ico"><use href="#i-check"/></svg></span>
+                <span class="txt">
+                  <span class="name">隐私政策</span>
+                  <span class="desc">我已阅读并理解隐私政策。</span>
+                </span>
+                <button class="view" type="button" data-act="open-policy" data-from="privacy">查看<svg class="ico"><use href="#i-chev"/></svg></button>
+              </div>
+
+              <div class="policy-row" data-act="toggle-agree" data-flag="agreeTerms" role="checkbox" tabindex="0" aria-checked="false" aria-label="我已阅读并理解使用条款">
+                <input type="checkbox" id="termsAgree" class="sr" tabindex="-1" aria-hidden="true">
+                <span class="check-box" aria-hidden="true"><svg class="ico"><use href="#i-check"/></svg></span>
+                <span class="txt">
+                  <span class="name">使用条款</span>
+                  <span class="desc">我已阅读并理解隐私政策。</span>
+                </span>
+                <button class="view" type="button" data-act="open-policy" data-from="privacy">查看<svg class="ico"><use href="#i-chev"/></svg></button>
+              </div>
+
+              <div class="privacy-actions">
+                <button class="reject" type="button" data-act="reject-privacy">拒绝</button>
+                <button class="accept" type="button" id="privacyAccept" data-act="accept-privacy">确认</button>
+              </div>
+            </div>
+
+            <!-- policy -->
+            <div class="screen policy" id="screen-policy">
+              <div class="app-topbar">
+                <button class="icon-btn" type="button" data-act="policy-back" aria-label="返回"><svg class="ico"><use href="#i-back"/></svg></button>
+                <div class="title">隐私政策及使用条款</div>
+              </div>
+              <div class="policy-scroll" id="policyScroll">
+                <h2>隐私政策</h2>
+                <p>欢迎使用辅理善瞬感|FreeStyleLibre。请仔细阅读隐私政策和使用条款，以了解您的权利以及我们如何处理和使用您的个人信息。</p>
+                <p>隐私政策解释了 Abbott Diabetes Care,Inc. 如何收集、保护、存储和分享您的个人信息，包括医疗保健数据。我们会在您使用设备连接、贴片扫描和监测数据同步功能时处理相关信息。</p>
+                <p>您可以随时在设置中查看本政策。若您不同意本政策，请停止使用本服务。我们不会在未获同意的情况下创建账号或上传监测数据。</p>
+                <h2>使用条款</h2>
+                <p>本应用用于配合指定监测设备使用。页面中的读数、趋势与统计仅用于健康管理参考，不构成诊断或治疗建议。设备与贴片的适用人群、使用方法和有效期以产品说明书为准。</p>
+                <p>您需要妥善保管账号信息，并对账号下的操作负责。监测数据的上传与同步依赖网络、蓝牙和设备状态；在信号中断或设备未就绪时，页面可能保留上一次有效值。</p>
+                <p>我们可能根据产品与法规要求更新本条款，更新后会在应用内提示。继续使用即表示您接受更新后的内容。</p>
+                <p class="foot">示例文案 · 正式版本待提供。原稿正文仍含参考品牌（P05）。</p>
+              </div>
+            </div>
+
+            <!-- intro -->
+            <div class="screen intro" id="screen-intro">
+              <div class="visual">
+                <div class="ghost-mark"><svg class="ico"><use href="#i-chart"/></svg></div>
+              </div>
+              <div class="headline">产品功能介绍+App功能介绍</div>
+              <div class="dots" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i></div>
+              <div class="login-line">已有账户？<button type="button" data-act="go-login">登录</button></div>
+              <button class="primary" type="button" data-act="go-register">创建账户</button>
+            </div>
+
+            <!-- login -->
+            <div class="screen auth" id="screen-login">
+              <div class="auth-head">
+                <button class="icon-btn" type="button" data-act="go-intro" aria-label="返回"><svg class="ico"><use href="#i-back"/></svg></button>
+                <div class="title">登录</div>
+              </div>
+              <div class="auth-body">
+                <div class="field" id="field-loginPhone">
+                  <label for="loginPhone">手机号码</label>
+                  <div class="control"><input id="loginPhone" inputmode="numeric" autocomplete="off" maxlength="11" placeholder="请输入手机号"></div>
+                  <div class="field-error">请输入 11 位手机号</div>
+                </div>
+                <div class="field" id="field-loginPassword">
+                  <label for="loginPassword">密码</label>
+                  <div class="control"><input id="loginPassword" type="password" autocomplete="off" placeholder="请输入密码"></div>
+                  <div class="field-error">密码至少 6 位</div>
+                </div>
+                <div class="field" id="field-loginCode" hidden>
+                  <label for="loginCode">验证码</label>
+                  <div class="control with-btn">
+                    <input id="loginCode" inputmode="numeric" autocomplete="off" maxlength="6" placeholder="请输入验证码">
+                    <button class="code-btn" type="button" id="loginCodeBtn" data-act="send-login-code">获取验证码</button>
+                  </div>
+                  <div class="field-error">请输入 6 位验证码</div>
+                </div>
+                <div class="mode-row">
+                  <button class="switch" type="button" id="loginModeBtn" data-act="toggle-login-mode"><svg class="ico"><use href="#i-swap"/></svg><span id="loginModeText">验证码登录</span></button>
+                  <button class="forgot" type="button" data-act="go-forgot">忘记密码？</button>
+                </div>
+                <label class="agree">
+                  <input type="checkbox" id="loginAgree">
+                  <span class="check-box" aria-hidden="true"><svg class="ico"><use href="#i-check"/></svg></span>
+                  <span>我已阅读并理解<a href="#" data-act="open-policy" data-from="login">《隐私政策》</a>与<a href="#" data-act="open-policy" data-from="login">《用户政策》</a></span>
+                </label>
+                <button class="primary" type="button" id="loginSubmit" data-act="login-submit">立即登录</button>
+              </div>
+            </div>
+
+            <!-- register -->
+            <div class="screen auth" id="screen-register">
+              <div class="auth-head">
+                <button class="icon-btn" type="button" data-act="go-intro" aria-label="返回"><svg class="ico"><use href="#i-back"/></svg></button>
+                <div class="title">创建账户</div>
+              </div>
+              <div class="auth-body">
+                <div class="field" id="field-regPhone">
+                  <label for="regPhone">手机号码</label>
+                  <div class="control"><input id="regPhone" inputmode="numeric" autocomplete="off" maxlength="11" placeholder="请输入手机号"></div>
+                  <div class="field-error">请输入 11 位手机号</div>
+                </div>
+                <div class="field" id="field-regCode">
+                  <label for="regCode">验证码</label>
+                  <div class="control with-btn">
+                    <input id="regCode" inputmode="numeric" autocomplete="off" maxlength="6" placeholder="请输入验证码">
+                    <button class="code-btn" type="button" id="regCodeBtn" data-act="send-reg-code">获取验证码</button>
+                  </div>
+                  <div class="field-error">请输入 6 位验证码</div>
+                </div>
+                <div class="field" id="field-regPassword">
+                  <label for="regPassword">设置密码</label>
+                  <div class="control"><input id="regPassword" type="password" autocomplete="off" placeholder="请输入密码"></div>
+                  <div class="field-error">密码至少 6 位</div>
+                </div>
+                <div class="field" id="field-regPassword2">
+                  <label for="regPassword2">确认密码</label>
+                  <div class="control"><input id="regPassword2" type="password" autocomplete="off" placeholder="请输入密码"></div>
+                  <div class="field-error">两次输入的密码不一致</div>
+                </div>
+                <label class="agree">
+                  <input type="checkbox" id="regAgree">
+                  <span class="check-box" aria-hidden="true"><svg class="ico"><use href="#i-check"/></svg></span>
+                  <span>我已阅读并理解<a href="#" data-act="open-policy" data-from="register">《隐私政策》</a>与<a href="#" data-act="open-policy" data-from="register">《用户政策》</a></span>
+                </label>
+                <div class="foot-note">注册成功后将返回登录页</div>
+                <button class="primary" type="button" id="registerSubmit" data-act="register-submit">注册并返回登录</button>
+              </div>
+            </div>
+
+            <!-- forgot -->
+            <div class="screen auth" id="screen-forgot">
+              <div class="auth-head">
+                <button class="icon-btn" type="button" data-act="go-login" aria-label="返回"><svg class="ico"><use href="#i-back"/></svg></button>
+                <div class="title">忘记密码</div>
+              </div>
+              <div class="auth-body">
+                <div class="field" id="field-forgotPhone">
+                  <label for="forgotPhone">手机号码</label>
+                  <div class="control"><input id="forgotPhone" inputmode="numeric" autocomplete="off" maxlength="11" placeholder="请输入手机号"></div>
+                  <div class="field-error">请输入 11 位手机号</div>
+                </div>
+                <div class="field" id="field-forgotCode">
+                  <label for="forgotCode">验证码</label>
+                  <div class="control with-btn">
+                    <input id="forgotCode" inputmode="numeric" autocomplete="off" maxlength="6" placeholder="请输入验证码">
+                    <button class="code-btn" type="button" id="forgotCodeBtn" data-act="send-forgot-code">获取验证码</button>
+                  </div>
+                  <div class="field-error">请输入 6 位验证码</div>
+                </div>
+                <div class="field" id="field-forgotPassword">
+                  <label for="forgotPassword">设置密码</label>
+                  <div class="control"><input id="forgotPassword" type="password" autocomplete="off" placeholder="请输入密码"></div>
+                  <div class="field-error">密码至少 6 位</div>
+                </div>
+                <div class="field" id="field-forgotPassword2">
+                  <label for="forgotPassword2">确认密码</label>
+                  <div class="control"><input id="forgotPassword2" type="password" autocomplete="off" placeholder="请输入密码"></div>
+                  <div class="field-error">两次输入的密码不一致</div>
+                </div>
+                <label class="agree">
+                  <input type="checkbox" id="forgotAgree">
+                  <span class="check-box" aria-hidden="true"><svg class="ico"><use href="#i-check"/></svg></span>
+                  <span>我已阅读并理解<a href="#" data-act="open-policy" data-from="forgot">《隐私政策》</a>与<a href="#" data-act="open-policy" data-from="forgot">《用户政策》</a></span>
+                </label>
+                <div class="foot-note">修改后自动跳转至登录页</div>
+                <button class="primary" type="button" id="forgotSubmit" data-act="forgot-submit">确认修改</button>
+              </div>
+            </div>
+
+            <!-- home -->
+            <div class="screen home" id="screen-home">
+              <div class="home-scroll" id="homeScroll">
+                <div class="home-inner">
+                  <div class="home-top">
+                    <div class="brand">APP名称</div>
+                    <button class="icon-btn gear" type="button" data-act="open-settings" aria-label="设置"><svg class="ico"><use href="#i-gear"/></svg></button>
+                  </div>
+
+                  <div class="home-banner" id="homeBanner">
+                    <span class="alert-dot"></span>
+                    <span class="txt" id="bannerText">未开启蓝牙权限，无法连接设备</span>
+                    <button type="button" data-act="banner-permission">去开启</button>
+                  </div>
+
+                  <div class="home-hero">
+                    <div class="stage" id="homeStage">
+                      <h1 id="stageTitle">连接设备</h1>
+                      <p id="stageSub">连接设备后，扫描贴片二维码</p>
+                    </div>
+                    <div class="readout" id="homeReadout">
+                      <span class="value">6.8</span>
+                      <span class="side"><span class="arrow">→</span><span class="unit">mmol/L</span></span>
+                    </div>
+                    <div class="hero-clock"><svg class="ico"><use href="#i-clock"/></svg><span id="clockText">未连接设备</span></div>
+                    <button class="hero-btn" type="button" id="heroBtn" data-act="hero-action">连接设备</button>
+                  </div>
+
+                  <div class="home-body">
+                    <section class="card trend-card">
+                      <div class="trend-head">
+                        <h2>血糖趋势</h2>
+                        <button class="expand" type="button" data-act="expand-trend" aria-label="展开趋势"><svg class="ico"><use href="#i-expand"/></svg></button>
+                      </div>
+                      <div class="chips">
+                        <button class="chip date" type="button"><svg class="ico"><use href="#i-calendar"/></svg><span class="label">11-6 (今天)</span><svg class="ico chev"><use href="#i-down"/></svg></button>
+                        <button class="chip patch" type="button"><span class="label" id="patchChip">未绑定</span></button>
+                      </div>
+
+                      <div class="chart-block">
+                        <div class="chart-main">
+                          <div class="plot">
+                            <div class="chart-empty">
+                              <svg class="ico"><use href="#i-chart"/></svg>
+                              <strong>暂无监测数据</strong>
+                              <small>开始检测并手动更新后查看</small>
+                            </div>
+                            <div class="chart-data">
+                              <svg viewBox="0 0 274 168" aria-hidden="true">
+                                <defs>
+                                  <linearGradient id="areaFill" x1="0" y1="0" x2="0" y2="1">
+                                    <stop offset="0" stop-color="#27C4CA" stop-opacity=".26"/>
+                                    <stop offset="1" stop-color="#27C4CA" stop-opacity="0"/>
+                                  </linearGradient>
+                                </defs>
+                                <line x1="0" y1="56" x2="274" y2="56" stroke="#EAF4F5" stroke-width="1"/>
+                                <line x1="0" y1="112" x2="274" y2="112" stroke="#EAF4F5" stroke-width="1"/>
+                                <line x1="0" y1="168" x2="274" y2="168" stroke="#EAF4F5" stroke-width="1"/>
+                                <line x1="0" y1="56" x2="274" y2="56" stroke="#FF7801" stroke-opacity=".22" stroke-width="1.2"/>
+                                <line x1="0" y1="112" x2="274" y2="112" stroke="#009DFF" stroke-opacity=".22" stroke-width="1.2"/>
+                                <path d="M0 99 C22 62, 42 52, 68 51.5 C92 51, 112 116, 137 115 C160 112, 180 62, 205 60 C230 58, 250 96, 274 88 L274 168 L0 168 Z" fill="url(#areaFill)"/>
+                                <path d="M0 99 C22 62, 42 52, 68 51.5 C92 51, 112 116, 137 115 C160 112, 180 62, 205 60 C230 58, 250 96, 274 88" fill="none" stroke="#27C4CA" stroke-width="2" stroke-linecap="round"/>
+                                <circle cx="274" cy="88" r="3.2" fill="#27C4CA" stroke="#fff" stroke-width="1.4"/>
+                              </svg>
+                            </div>
+                          </div>
+                          <div class="axis-y"><span>15</span><span>10</span><span>5</span><span>0</span></div>
+                        </div>
+                        <div class="axis-x"><span>08:00</span><span>09:00</span><span>10:00</span><span>11:00</span><span>12:20</span></div>
+                      </div>
+
+                      <div class="stats">
+                        <div class="stats-head">当前贴片统计</div>
+                        <div class="stats-empty">
+                          <div class="stats-body">
+                            <div class="ring-wrap">
+                              <div class="ring">
+                                <svg viewBox="0 0 128 128" aria-hidden="true"><circle cx="64" cy="64" r="54" fill="none" stroke="#E5F3F4" stroke-width="12"/></svg>
+                                <div class="center"><small>暂无统计</small><span class="dash">—</span></div>
+                              </div>
+                              <div class="ring-meta">达标时长 —<br>统计时长 —</div>
+                            </div>
+                            <div class="metrics">
+                              <div class="metric"><label>最高血糖</label><b>—</b></div>
+                              <div class="metric"><label>最低血糖</label><b>—</b></div>
+                              <div class="metric"><label>平均血糖</label><b>—</b></div>
+                            </div>
+                          </div>
+                          <div class="legend">
+                            <span><i style="background:#27C4CA"></i>达标 —</span>
+                            <span><i style="background:#FF7801"></i>偏高 —</span>
+                            <span><i style="background:#009DFF"></i>偏低 —</span>
+                          </div>
+                        </div>
+                        <div class="stats-data">
+                          <div class="stats-body">
+                            <div class="ring-wrap">
+                              <div class="ring">
+                                <svg viewBox="0 0 128 128" aria-hidden="true">
+                                  <circle cx="64" cy="64" r="54" fill="none" stroke="#E5F3F4" stroke-width="12"/>
+                                  <circle cx="64" cy="64" r="54" fill="none" stroke="#27C4CA" stroke-width="12" stroke-dasharray="307.6 31.7" stroke-dashoffset="0"/>
+                                  <circle cx="64" cy="64" r="54" fill="none" stroke="#FF7801" stroke-width="12" stroke-dasharray="10.6 328.7" stroke-dashoffset="-309.6"/>
+                                  <circle cx="64" cy="64" r="54" fill="none" stroke="#009DFF" stroke-width="12" stroke-dasharray="15.1 324.2" stroke-dashoffset="-322.2"/>
+                                </svg>
+                                <div class="center"><small>达标占比</small><b>91.2%</b></div>
+                              </div>
+                              <div class="ring-meta">达标时长 3h57m<br>统计时长 4h20m</div>
+                            </div>
+                            <div class="metrics">
+                              <div class="metric"><label>最高血糖</label><b>10.4<em>mmol/L</em></b></div>
+                              <div class="metric"><label>最低血糖</label><b>4.7<em>mmol/L</em></b></div>
+                              <div class="metric"><label>平均血糖</label><b>7.3<em>mmol/L</em></b></div>
+                            </div>
+                          </div>
+                          <div class="legend">
+                            <span><i style="background:#27C4CA"></i>达标 91.23%</span>
+                            <span><i style="background:#FF7801"></i>偏高 3.72%</span>
+                            <span><i style="background:#009DFF"></i>偏低 5.05%</span>
+                          </div>
+                        </div>
+                      </div>
+                    </section>
+
+                    <section class="card patch-card">
+                      <div class="patch-head">
+                        <h3>贴片使用进度</h3>
+                        <span class="state" id="patchState">未绑定贴片</span>
+                      </div>
+                      <div class="track"><i id="patchFill"></i></div>
+                      <div class="patch-foot"><span id="patchUsed">已使用 —</span><span id="patchLeft">剩余时间 —</span></div>
+                    </section>
+
+                    <button class="card device-card" type="button" id="deviceCard" data-act="device-card">
+                      <div class="device-head">
+                        <h3>设备状态</h3>
+                        <span class="state"><span class="dot"></span><span id="deviceState">未连接</span><svg class="ico chev"><use href="#i-chev"/></svg></span>
+                      </div>
+                      <div class="device-name empty" id="deviceName">尚未连接设备</div>
+                      <div class="device-meta">
+                        <span><svg class="ico"><use href="#i-signal"/></svg><span id="signalText">--</span></span>
+                        <span><svg class="ico"><use href="#i-battery"/></svg><span id="batteryText">--</span></span>
+                      </div>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- devices -->
+            <div class="screen devices" id="screen-devices">
+              <div class="app-topbar">
+                <button class="icon-btn" type="button" data-act="device-back" aria-label="返回"><svg class="ico"><use href="#i-back"/></svg></button>
+                <div class="title">设备连接</div>
+              </div>
+              <div class="radar" id="radar">
+                <div class="sweep"></div>
+                <svg class="ico"><use href="#i-bluetooth"/></svg>
+              </div>
+              <div class="device-status"><b id="deviceStatusTitle">设备搜索中</b><small id="deviceStatusSub">请确保设备已开启并靠近手机</small></div>
+              <div class="near-head"><span>附近设备</span><button type="button" data-act="device-refresh" aria-label="刷新"><svg class="ico"><use href="#i-refresh"/></svg></button></div>
+              <div class="device-list" id="deviceList">
+                <div class="device-row" data-device="HIB592NU5415">
+                  <div class="info"><div class="dname">HIB592NU5415</div><div class="dstate" data-role="state">信号强</div></div>
+                  <button class="row-btn" type="button" data-act="connect-device" data-device="HIB592NU5415">连接</button>
+                </div>
+                <div class="device-row occupied" data-device="JUGB8426JUG">
+                  <div class="info"><div class="dname">JUGB8426JUG</div><div class="dstate">已连接其他设备</div></div>
+                  <button class="row-btn" type="button" disabled>连接</button>
+                </div>
+                <div class="device-row" data-device="HUYL9268K85">
+                  <div class="info"><div class="dname">HUYL9268K85</div><div class="dstate" data-role="state">信号强</div></div>
+                  <button class="row-btn" type="button" data-act="connect-device" data-device="HUYL9268K85">连接</button>
+                </div>
+              </div>
+              <div class="device-tip" id="deviceTip">演示设备名取自交付稿；连接成功后点左上角返回首页</div>
+            </div>
+
+            <!-- scan -->
+            <div class="screen scan" id="screen-scan">
+              <div class="scan-bg"></div>
+              <div class="scan-top">
+                <h2>扫描贴片</h2>
+                <p>对准贴片上的码。画面里有多枚时，点一下要绑的那枚；点别处是对焦。</p>
+              </div>
+              <div class="scan-frame">
+                <span class="corner c1"></span><span class="corner c2"></span><span class="corner c3"></span><span class="corner c4"></span>
+                <div class="scan-line"></div>
+                <div class="dm"><div class="dm-inner"></div></div>
+              </div>
+              <div class="scan-hint" id="scanHint">识别中…</div>
+              <div class="scan-bottom">
+                <button type="button" data-act="scan-skip">跳过</button>
+              </div>
+              <div class="scan-success">
+                <div class="circle"><svg class="ico"><use href="#i-check"/></svg></div>
+                <b>已识别贴片 1</b>
+                <small>正在完成绑定</small>
+              </div>
+            </div>
+
+            <!-- settings -->
+            <div class="screen settings" id="screen-settings">
+              <div class="app-topbar">
+                <button class="icon-btn" type="button" data-act="settings-back" aria-label="返回"><svg class="ico"><use href="#i-back"/></svg></button>
+                <div class="title">设置</div>
+              </div>
+              <div class="settings-scroll">
+                <div class="set-group">
+                  <button class="set-row" type="button" data-act="stub">账号与安全<span class="stub">未展开</span></button>
+                  <button class="set-row" type="button" data-act="settings-device">设备连接<svg class="ico chev"><use href="#i-chev"/></svg></button>
+                </div>
+                <div class="set-group">
+                  <button class="set-row" type="button" data-act="stub">系统权限管理<span class="stub">未展开</span></button>
+                </div>
+                <div class="set-group">
+                  <button class="set-row" type="button" data-act="settings-policy">隐私政策<svg class="ico chev"><use href="#i-chev"/></svg></button>
+                  <button class="set-row" type="button" data-act="settings-terms">服务协议<svg class="ico chev"><use href="#i-chev"/></svg></button>
+                  <button class="set-row" type="button" data-act="stub">个人信息收集清单<span class="stub">未展开</span></button>
+                </div>
+                <div class="set-group">
+                  <button class="set-row" type="button" data-act="switch-account">切换账号<svg class="ico chev"><use href="#i-chev"/></svg></button>
+                  <button class="set-row danger" type="button" data-act="logout">退出登录<svg class="ico chev"><use href="#i-chev"/></svg></button>
+                </div>
+                <div class="set-note">设置页按 F8980 重建；账号、权限等子页不在本次导视范围。</div>
+              </div>
+            </div>
+
+            <!-- exit -->
+            <div class="screen exit" id="screen-exit">
+              <b>已退出</b>
+              <p>不同意协议就无法继续使用本应用。<br>这只是演示，随时可以重新开始。</p>
+              <button type="button" data-act="restart">重新开始</button>
+            </div>
+
+            <!-- overlays -->
+            <div class="mask" id="permissionMask">
+              <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="permissionTitle">
+                <h3 id="permissionTitle">允许「血糖 App」使用蓝牙？</h3>
+                <p id="permissionText">用于搜索并连接附近的监测设备。</p>
+                <div class="actions">
+                  <button class="quiet" type="button" data-act="permission-deny">不允许</button>
+                  <button type="button" data-act="permission-allow">允许</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="mask" id="dialogMask">
+              <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="dialogTitle">
+                <h3 id="dialogTitle">需要同意后才能使用</h3>
+                <p id="dialogText">隐私政策与使用条款是使用本服务的前提。</p>
+                <div class="actions">
+                  <button class="quiet" type="button" data-act="dialog-cancel" id="dialogCancel">返回同意</button>
+                  <button type="button" data-act="dialog-ok" id="dialogOk">退出应用</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="toast" id="toast" role="status" aria-live="polite"></div>
+          </div>
+        </div>
+      </div>
+      <div class="stage-foot">
+        <span>屏幕内可点击；首页可上下滚动</span>
+        <button class="ghost-btn" type="button" id="hintToggle" aria-pressed="false">显示可点区域</button>
+      </div>
+    </section>
+
+    <aside class="inspector" id="inspector">
+      <div class="insp-head">
+        <div>
+          <h2>流程检查</h2>
+          <span class="sub" id="progressText">第 1 / 7 步</span>
+        </div>
+        <div class="insp-tools"><button class="text-btn" type="button" id="restartBtn" data-act="restart">重新开始</button></div>
+      </div>
+
+      <div class="steps" id="stepList">
+        <button class="step" type="button" data-step="1"><span class="no">01</span><span class="body"><strong>启动与协议</strong><small>先读完，再同意</small></span><span class="mark">✓</span></button>
+        <button class="step" type="button" data-step="2"><span class="no">02</span><span class="body"><strong>账号</strong><small>注册 / 登录 / 找回</small></span><span class="mark">✓</span></button>
+        <button class="step" type="button" data-step="3"><span class="no">03</span><span class="body"><strong>首页 · 未连接</strong><small>登录后直接落到这里</small></span><span class="mark">✓</span></button>
+        <button class="step" type="button" data-step="4"><span class="no">04</span><span class="body"><strong>连接设备</strong><small>权限 → 搜索 → 连接</small></span><span class="mark">✓</span></button>
+        <button class="step" type="button" data-step="5"><span class="no">05</span><span class="body"><strong>绑定贴片</strong><small>扫码 → 准备就绪</small></span><span class="mark">✓</span></button>
+        <button class="step" type="button" data-step="6"><span class="no">06</span><span class="body"><strong>开始检测</strong><small>发指令，不出读数</small></span><span class="mark">✓</span></button>
+        <button class="step" type="button" data-step="7"><span class="no">07</span><span class="body"><strong>更新数据</strong><small>手动取数，首页成形</small></span><span class="mark">✓</span></button>
+      </div>
+
+      <div class="note-card">
+        <div class="note-kicker"><span>当前一步</span><span class="where" id="stepWhere"></span></div>
+        <h3 id="stepTitle"></h3>
+        <p class="lead" id="stepLead"></p>
+        <p class="desc" id="stepDesc"></p>
+        <div class="checks">
+          <div class="ct">值得确认</div>
+          <ul id="stepChecks"></ul>
+        </div>
+        <div class="basis"><span>依据</span><code id="stepCode"></code></div>
+        <div class="assist" id="loginAssist" hidden>
+          <span>演示辅助</span>
+          <button type="button" data-act="fill-login">填入示例账号</button>
+        </div>
+        <div class="nav-btns">
+          <button type="button" id="prevStep">上一节</button>
+          <button type="button" id="nextStep">下一节</button>
+        </div>
+      </div>
+
+      <div class="rule-chips"><span>R02 手动开始</span><span>R03 保留旧值</span><span>R04 一机一台</span><span>R01 阈值未批准</span><span>P02 连接中文案</span></div>
+    </aside>
+  </main>
+
+  <footer class="page-foot">
+    <span>素材来源：<b>血糖APP-前端开发交付-2026-11-09</b> · F / H 系列屏幕与规则。</span>
+    <span>首页数值为设计样例；蓝牙、相机与账号服务均未接入，权限弹窗与扫码结果为演示模拟。</span>
+  </footer>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  var $ = function(sel, root){ return (root || document).querySelector(sel); };
+  var $$ = function(sel, root){ return Array.prototype.slice.call((root || document).querySelectorAll(sel)); };
+
+  var S = {
+    screen: "splash",
+    step: 1,
+    agreePrivacy: false,
+    agreeTerms: false,
+    loginMode: "password",
+    loggedIn: false,
+    btAllowed: false,
+    camAllowed: false,
+    device: "none",
+    connectedName: "",
+    patchBound: false,
+    home: "H01",
+    deviceOrigin: "H01",
+    deviceFromSettings: false,
+    updateFrom: "H04",
+    policyReturn: "privacy",
+    policyAnchor: "",
+    pendingPermission: "",
+    busy: false,
+    dialogAction: "",
+    timer: null,
+    toastTimer: null,
+    codeTimers: {}
+  };
+
+  var SCREEN_META = {
+    splash: ["F8648", "启动"],
+    privacy: ["F8651", "隐私与条款"],
+    policy: ["F8909", "隐私政策正文"],
+    intro: ["F8725", "产品介绍"],
+    login: ["F8776", "登录"],
+    register: ["F8740", "创建账户"],
+    forgot: ["F8815", "忘记密码"],
+    home: ["H01", "首页 · 未连接"],
+    devices: ["F9143", "设备连接"],
+    scan: ["App 现版", "扫描贴片"],
+    settings: ["F8980", "设置"],
+    exit: ["退出", "已退出"]
+  };
+
+  var STEPS = [
+    {
+      title: "启动与协议",
+      where: "F8648 · F8651 · F8687 · F8909",
+      lead: "先读完，再同意，然后才进产品。",
+      desc: "启动后直接进入隐私与条款。隐私政策、使用条款分别勾选，两项都勾选后「确认」才可用；拒绝只能退出应用。确认后进入产品介绍。",
+      checks: [
+        "协议独立成一屏、先于产品介绍，新用户必须先做一次明确同意；「确认」默认禁用，不代勾。",
+        "使用条款那一行的副文案仍写「我已阅读并理解隐私政策」（原稿如此），需要修正。",
+        "政策正文仍含参考品牌，正式文案未提供（P05）。"
+      ],
+      code: "F8651 / F8687 / P05"
+    },
+    {
+      title: "账号",
+      where: "F8725 · F8740 · F8776 · F8868 · F8815",
+      lead: "产品介绍只做解释和分流，账号动作在下一层。",
+      desc: "产品介绍页把「创建账户」作为主按钮，「登录」作为次入口。注册表单包含手机号、验证码、两遍密码和协议勾选；提交后按原稿回到登录页，再登录一次进入首页。",
+      checks: [
+        "注册成功回登录页是原稿「注册并返回登录」的明确文案，但多一步登录，值不值得？",
+        "协议勾选在首启、注册、登录（以及找回）四处出现；登录页每次都要勾，是否必要？",
+        "产品介绍原稿只交付了一页内容，却有 4 个圆点；demo 没有伪造轮播。",
+        "验证码倒计时、错误码、短信失败原稿未定义；demo 只做了 60 秒倒计时。"
+      ],
+      code: "F8725 / F8740 / F8776 / F8868"
+    },
+    {
+      title: "首页 · 未连接",
+      where: "H01 · F10273",
+      lead: "登录成功直接落到未连接首页，没有中间引导页。",
+      desc: "H01 用「连接设备」作为唯一主动作，同时在趋势、统计、贴片进度、设备状态四处给出空态。设备卡与头部按钮都指向同一件事。",
+      checks: [
+        "新用户首屏同时出现四个空数据区块，会不会稀释「先连设备」这一件事？",
+        "头部按钮和设备卡是两个入口，都指向设备连接；设备卡后续还要承担状态查看。",
+        "R02 规定连接、绑定就绪后仍要手动开始，首页不会自动取数。"
+      ],
+      code: "H01 / F10273 / R02"
+    },
+    {
+      title: "连接设备",
+      where: "F9143 · F11154 · F9219 · H20",
+      lead: "连接是一段独立流程，不是首页上的一个弹窗。",
+      desc: "授权蓝牙后进入设备搜索；列表区分可连、他机占用、本机已连接。连接中按钮和顶部状态同时进入忙碌态，成功后只有目标行显示已连接，其他行禁用。",
+      checks: [
+        "原稿 F11154 顶部在连接中仍写「设备已连接」，与按钮「连接中」冲突（P02）；demo 按真实状态写「设备连接中」。",
+        "一机一台（R04）。成功后没有「完成」按钮，只能点左上返回首页，路径够不够明确？",
+        "权限被拒回到首页显示可恢复 banner（H20）；再点连接会重新请求。权限弹窗本身是模拟的系统样式。"
+      ],
+      code: "F9143 / F11154 / F9219 / R04 / P02"
+    },
+    {
+      title: "绑定贴片",
+      where: "H02 · H03 · H21",
+      lead: "扫码是唯一的绑定入口，绑完才「准备就绪」。",
+      desc: "设备连接后首页提示扫描贴片二维码；授权相机进入扫码，识别成功绑定「贴片1」，首页进入 H03，贴片进度从「未绑定」变为「贴片1 · 待开始」。",
+      checks: [
+        "重复扫描、贴片已被其他账号绑定、识别失败分别怎么处理，交付稿没有定义。",
+        "相机权限被拒时 demo 回首页并显示 banner（H21）；原稿只给了 banner，没有恢复动作。",
+        "扫码屏不在 F 系列交付里，按当前 App 的 PatchScanScreen 文案重建；识别成功也是演示。",
+        "绑定完成不等于开始检测，下一步仍然是手动「开始检测」（R02）。"
+      ],
+      code: "H02 / H03 / H21 / R02"
+    },
+    {
+      title: "开始检测",
+      where: "H03 · H06 · H04 · H12",
+      lead: "点「开始检测」只是发指令，读数不会自己出现。",
+      desc: "按下后进入 H06「正在开始检测」，成功后到 H04「检测已开始」，但读数仍为空，必须再点一次「更新数据」，才进入 H07 读取、最终 H05 出数。",
+      checks: [
+        "「开始检测」和「更新数据」是两次手动操作，R02 明确要求；首次用户是否需要一句「开始后还要手动更新」的解释？",
+        "H06 禁止重复提交，H07 禁止重复点击；demo 用忙碌态锁住按钮。",
+        "开始失败（H12）、无新节点（H16）等分支已有设计，本次导视未展开。"
+      ],
+      code: "H06 / H04 / R02"
+    },
+    {
+      title: "更新数据",
+      where: "H05 · H07 · F10399",
+      lead: "出数后首页回到完整形态，后续更新仍靠手动。",
+      desc: "H05 显示 6.8 mmol/L、当天曲线、贴片统计、使用进度和设备状态。再次点「更新数据」进入 H07，成功后保留上一次有效值；屏幕里的数值都是设计样例。",
+      checks: [
+        "6.8、91.2%、3h57m 都是设计样例；3.9–7.8 阈值未批准（R01），不能当诊断结论。",
+        "更新失败、无新节点、断连、蓝牙关闭时保留旧值，是已确认规则（R03），本 demo 未展开。",
+        "贴片寿命 12h、80% 临期提醒且只提醒一次（R08），首页进度条只是形态示意。"
+      ],
+      code: "H05 / H07 / R01 / R03 / R08"
+    }
+  ];
+
+  var HOME = {
+    H01: { step: 3, stage: ["连接设备", "连接设备后，扫描贴片二维码"], clock: "未连接设备", action: "connect", label: "连接设备", kind: "", connected: false },
+    H02: { step: 5, stage: ["设备已连接", "扫描贴片二维码，完成检测准备"], clock: "尚未开始检测", action: "scan", label: "扫描贴片二维码", kind: "", connected: true, patchChip: "未绑定", patchState: "未绑定贴片" },
+    H03: { step: 6, stage: ["准备就绪", "点击开始检测，启动设备监测"], clock: "尚未开始检测", action: "start", label: "开始检测", kind: "", connected: true, patchChip: "贴片1", patchState: "贴片1 · 待开始" },
+    H06: { step: 6, stage: ["正在开始检测", "正在向设备发送指令，请稍候"], clock: "尚未开始检测", action: "busy", label: "开始中…", kind: "busy", connected: true, patchChip: "贴片1", patchState: "贴片1 · 待开始" },
+    H04: { step: 6, stage: ["检测已开始", "点击更新数据，查看监测节点"], clock: "尚未获取读数", action: "update", label: "更新数据", kind: "glow", connected: true, patchChip: "贴片1", patchState: "贴片1 · 使用中" },
+    H07: { step: 7, stage: ["正在获取数据", "正在读取设备中的监测节点"], clock: "尚未获取读数", action: "busy", label: "更新中…", kind: "busy", connected: true, patchChip: "贴片1", patchState: "贴片1 · 使用中" },
+    H05: { step: 7, readout: true, clock: "监测时间 · 今天 12:20", action: "update", label: "更新数据", kind: "glow", connected: true, patchChip: "贴片1（08:00–20:00）", patchState: "贴片1 · 使用中", data: true },
+    H20: { step: 3, stage: ["连接设备", "请开启蓝牙权限后连接设备"], clock: "未连接设备", action: "connect", label: "连接设备", kind: "", connected: false, banner: "bt" },
+    H21: { step: 5, stage: ["设备已连接", "请开启相机权限后扫描贴片"], clock: "尚未开始检测", action: "scan", label: "扫描贴片二维码", kind: "", connected: true, banner: "cam", patchChip: "未绑定", patchState: "未绑定贴片" }
+  };
+
+  /* ---------- helpers ---------- */
+  function setText(id, text){ var el = document.getElementById(id); if (el) el.textContent = text; }
+  function clearTimer(){ if (S.timer) { clearTimeout(S.timer); S.timer = null; } }
+  function later(fn, ms){ clearTimer(); S.timer = setTimeout(fn, ms); }
+  function toast(msg){
+    var el = document.getElementById("toast");
+    if (!el) return;
+    el.textContent = msg;
+    el.classList.add("show");
+    if (S.toastTimer) clearTimeout(S.toastTimer);
+    S.toastTimer = setTimeout(function(){ el.classList.remove("show"); }, 2200);
+  }
+  function fmt(s){ return String(s).padStart(2, "0"); }
+
+  /* ---------- screen + caption ---------- */
+  function go(name){
+    S.screen = name;
+    $$(".screen").forEach(function(el){ el.classList.toggle("is-active", el.id === "screen-" + name); });
+    if (name === "home") renderCaption();
+    else {
+      var m = SCREEN_META[name] || ["", ""];
+      setText("screenCaption", m[0] + " · " + m[1]);
+    }
+    if (name !== "login" && name !== "register" && name !== "forgot") {
+      var la = document.getElementById("loginAssist");
+      if (la) la.hidden = true;
+    }
+    fitPhone();
+  }
+  var HOME_TITLE = {
+    H01: "未连接设备",
+    H02: "设备已连接 · 待扫码",
+    H03: "准备就绪",
+    H04: "检测已开始",
+    H05: "已获取读数",
+    H06: "正在开始检测",
+    H07: "正在获取数据",
+    H20: "缺蓝牙权限",
+    H21: "缺相机权限"
+  };
+  function renderCaption(){
+    if (S.screen !== "home") return;
+    var h = S.home;
+    setText("screenCaption", h + " · " + (HOME_TITLE[h] || "首页"));
+  }
+
+  /* ---------- inspector ---------- */
+  function setStep(n){
+    S.step = Math.max(1, Math.min(7, n));
+    $$(".step").forEach(function(el){
+      var i = Number(el.getAttribute("data-step"));
+      el.classList.toggle("is-current", i === S.step);
+      el.classList.toggle("is-done", i < S.step);
+    });
+    var st = STEPS[S.step - 1];
+    setText("stepTitle", st.title);
+    setText("stepWhere", st.where);
+    setText("stepLead", st.lead);
+    setText("stepDesc", st.desc);
+    setText("stepCode", st.code);
+    var ul = document.getElementById("stepChecks");
+    ul.innerHTML = "";
+    st.checks.forEach(function(c){
+      var li = document.createElement("li");
+      li.textContent = c;
+      ul.appendChild(li);
+    });
+    setText("progressText", "第 " + S.step + " / 7 步");
+    document.getElementById("prevStep").disabled = S.step === 1;
+    document.getElementById("nextStep").disabled = S.step === 7;
+    var assist = document.getElementById("loginAssist");
+    assist.hidden = !(S.step === 2 && (S.screen === "login" || S.screen === "register" || S.screen === "forgot"));
+    renderCaption();
+  }
+
+  function renderHome(){
+    var cfg = HOME[S.home] || HOME.H01;
+    var home = document.getElementById("screen-home");
+    home.classList.toggle("has-banner", !!cfg.banner);
+    home.classList.toggle("has-readout", !!cfg.readout);
+    home.classList.toggle("has-data", !!cfg.data);
+    if (cfg.stage) {
+      setText("stageTitle", cfg.stage[0]);
+      setText("stageSub", cfg.stage[1]);
+    }
+    setText("clockText", cfg.clock);
+    setText("patchChip", cfg.patchChip || "未绑定");
+    setText("patchState", cfg.patchState || "未绑定贴片");
+    setText("patchUsed", cfg.data ? "已使用 56%" : "已使用 —");
+    setText("patchLeft", cfg.data ? "剩余 5h17m" : "剩余时间 —");
+    document.getElementById("patchFill").style.width = cfg.data ? "56%" : "0%";
+    var deviceCard = document.getElementById("deviceCard");
+    deviceCard.classList.toggle("connected", !!cfg.connected);
+    setText("deviceState", cfg.connected ? "已连接" : "未连接");
+    var dn = document.getElementById("deviceName");
+    if (cfg.connected) {
+      dn.classList.remove("empty");
+      dn.textContent = S.connectedName || "HIB592NU5415";
+      setText("signalText", "--");
+      setText("batteryText", "--");
+    } else {
+      dn.classList.add("empty");
+      dn.textContent = "尚未连接设备";
+      setText("signalText", "--");
+      setText("batteryText", "--");
+    }
+    var btn = document.getElementById("heroBtn");
+    btn.className = "hero-btn" + (cfg.kind ? " " + cfg.kind : "");
+    btn.disabled = cfg.action === "busy";
+    btn.innerHTML = "";
+    if (cfg.action === "busy") {
+      var sp = document.createElement("span"); sp.className = "spinner";
+      btn.appendChild(sp);
+    }
+    btn.appendChild(document.createTextNode(cfg.label));
+    if (cfg.banner) {
+      setText("bannerText", cfg.banner === "bt" ? "未开启蓝牙权限，无法连接设备" : "未开启相机权限，无法扫描贴片");
+    }
+    var scroll = document.getElementById("homeScroll");
+    scroll.scrollTop = 0;
+    renderCaption();
+  }
+
+  function setHome(state){
+    S.home = state;
+    var cfg = HOME[state] || HOME.H01;
+    renderHome();
+    go("home");
+    setStep(cfg.step);
+  }
+
+  /* ---------- privacy ---------- */
+  function syncPrivacy(){
+    S.agreePrivacy = document.getElementById("privacyAgree").checked;
+    S.agreeTerms = document.getElementById("termsAgree").checked;
+    var accept = document.getElementById("privacyAccept");
+    var ready = S.agreePrivacy && S.agreeTerms;
+    accept.classList.toggle("ready", ready);
+    accept.disabled = !ready;
+    accept.style.cursor = ready ? "pointer" : "default";
+    var rp = $('.policy-row[data-flag="agreePrivacy"]');
+    var rt = $('.policy-row[data-flag="agreeTerms"]');
+    if (rp) rp.setAttribute("aria-checked", String(S.agreePrivacy));
+    if (rt) rt.setAttribute("aria-checked", String(S.agreeTerms));
+  }
+
+  /* ---------- auth ---------- */
+  function setFieldError(fieldId, hasError){
+    var f = document.getElementById(fieldId);
+    if (f) f.classList.toggle("has-error", !!hasError);
+  }
+  function clearAuthErrors(){
+    $$(".field.has-error").forEach(function(f){ f.classList.remove("has-error"); });
+  }
+  function validPhone(v){ return /^1\d{10}$/.test(v); }
+  function startCountdown(btn, key, label){
+    if (S.codeTimers[key]) return;
+    var left = 60;
+    btn.disabled = true;
+    btn.textContent = left + "s 后重发";
+    S.codeTimers[key] = setInterval(function(){
+      left -= 1;
+      if (left <= 0) {
+        clearInterval(S.codeTimers[key]);
+        delete S.codeTimers[key];
+        btn.disabled = false;
+        btn.textContent = label;
+      } else {
+        btn.textContent = left + "s 后重发";
+      }
+    }, 1000);
+  }
+  function stopCountdowns(){
+    Object.keys(S.codeTimers).forEach(function(k){ clearInterval(S.codeTimers[k]); });
+    S.codeTimers = {};
+    $$(".code-btn").forEach(function(b){ b.disabled = false; });
+    setText("loginCodeBtn", "获取验证码");
+    setText("regCodeBtn", "获取验证码");
+    setText("forgotCodeBtn", "获取验证码");
+  }
+  function setLoginMode(mode){
+    S.loginMode = mode;
+    var isCode = mode === "code";
+    document.getElementById("field-loginPassword").hidden = isCode;
+    document.getElementById("field-loginCode").hidden = !isCode;
+    setText("loginModeText", isCode ? "密码登录" : "验证码登录");
+    if (S.screen === "login") {
+      setText("screenCaption", isCode ? "F8868 · 登录 · 验证码" : "F8776 · 登录 · 密码");
+    }
+  }
+
+  function loginSuccess(){
+    S.loggedIn = true;
+    toast("登录成功");
+    setHome("H01");
+  }
+
+  function doLogin(){
+    if (S.busy) return;
+    clearAuthErrors();
+    var phone = document.getElementById("loginPhone").value.trim();
+    var ok = true;
+    if (!validPhone(phone)) { setFieldError("field-loginPhone", true); ok = false; }
+    if (S.loginMode === "password") {
+      if (document.getElementById("loginPassword").value.length < 6) { setFieldError("field-loginPassword", true); ok = false; }
+    } else {
+      if (document.getElementById("loginCode").value.trim().length !== 6) { setFieldError("field-loginCode", true); ok = false; }
+    }
+    if (!document.getElementById("loginAgree").checked) { toast("请先阅读并同意《隐私政策》与《用户政策》"); ok = false; }
+    if (!ok) return;
+    var btn = document.getElementById("loginSubmit");
+    S.busy = true;
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner"></span>登录中…';
+    later(function(){
+      S.busy = false;
+      btn.disabled = false;
+      btn.textContent = "立即登录";
+      loginSuccess();
+    }, 900);
+  }
+
+  function doRegister(){
+    if (S.busy) return;
+    clearAuthErrors();
+    var phone = document.getElementById("regPhone").value.trim();
+    var code = document.getElementById("regCode").value.trim();
+    var pw = document.getElementById("regPassword").value;
+    var pw2 = document.getElementById("regPassword2").value;
+    var ok = true;
+    if (!validPhone(phone)) { setFieldError("field-regPhone", true); ok = false; }
+    if (code.length !== 6) { setFieldError("field-regCode", true); ok = false; }
+    if (pw.length < 6) { setFieldError("field-regPassword", true); ok = false; }
+    if (pw !== pw2) { setFieldError("field-regPassword2", true); ok = false; }
+    if (!document.getElementById("regAgree").checked) { toast("请先勾选同意协议"); ok = false; }
+    if (!ok) return;
+    var btn = document.getElementById("registerSubmit");
+    S.busy = true;
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner"></span>提交中…';
+    later(function(){
+      S.busy = false;
+      btn.disabled = false;
+      btn.textContent = "注册并返回登录";
+      document.getElementById("loginPhone").value = phone;
+      document.getElementById("loginPassword").value = "";
+      go("login");
+      setStep(2);
+      toast("账户已创建，请登录");
+    }, 900);
+  }
+
+  function doForgot(){
+    if (S.busy) return;
+    clearAuthErrors();
+    var phone = document.getElementById("forgotPhone").value.trim();
+    var code = document.getElementById("forgotCode").value.trim();
+    var pw = document.getElementById("forgotPassword").value;
+    var pw2 = document.getElementById("forgotPassword2").value;
+    var ok = true;
+    if (!validPhone(phone)) { setFieldError("field-forgotPhone", true); ok = false; }
+    if (code.length !== 6) { setFieldError("field-forgotCode", true); ok = false; }
+    if (pw.length < 6) { setFieldError("field-forgotPassword", true); ok = false; }
+    if (pw !== pw2) { setFieldError("field-forgotPassword2", true); ok = false; }
+    if (!document.getElementById("forgotAgree").checked) { toast("请先勾选同意协议"); ok = false; }
+    if (!ok) return;
+    var btn = document.getElementById("forgotSubmit");
+    S.busy = true;
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner"></span>提交中…';
+    later(function(){
+      S.busy = false;
+      btn.disabled = false;
+      btn.textContent = "确认修改";
+      document.getElementById("loginPhone").value = phone;
+      go("login");
+      setStep(2);
+      toast("密码已修改，请重新登录");
+    }, 900);
+  }
+
+  /* ---------- permissions ---------- */
+  function showPermission(kind){
+    S.pendingPermission = kind;
+    setText("permissionTitle", kind === "bt" ? "允许「血糖 App」使用蓝牙？" : "允许「血糖 App」使用相机？");
+    setText("permissionText", kind === "bt" ? "用于搜索并连接附近的监测设备。" : "用于扫描贴片上的二维码。");
+    document.getElementById("permissionMask").classList.add("open");
+  }
+  function hidePermission(){ document.getElementById("permissionMask").classList.remove("open"); }
+
+  function allowPermission(){
+    var kind = S.pendingPermission;
+    hidePermission();
+    if (kind === "bt") {
+      S.btAllowed = true;
+      openDevices();
+    } else if (kind === "cam") {
+      S.camAllowed = true;
+      openScan();
+    }
+  }
+  function denyPermission(){
+    var kind = S.pendingPermission;
+    hidePermission();
+    if (kind === "bt") {
+      setHome("H20");
+      setStep(4);
+      toast("未授权蓝牙，无法连接设备");
+    } else if (kind === "cam") {
+      setHome("H21");
+      setStep(5);
+      toast("未授权相机，无法扫描贴片");
+    }
+  }
+
+  /* ---------- device flow ---------- */
+  function openDevices(fromSettings){
+    S.deviceFromSettings = !!fromSettings;
+    S.deviceOrigin = S.home;
+    go("devices");
+    setStep(4);
+    renderDevices();
+    if (S.device === "none") {
+      S.device = "scanning";
+      var list = document.getElementById("deviceList");
+      list.classList.remove("ready");
+      later(function(){
+        if (S.screen !== "devices") return;
+        list.classList.add("ready");
+      }, 550);
+    } else {
+      document.getElementById("deviceList").classList.add("ready");
+    }
+    renderDevices();
+  }
+
+  function renderDevices(){
+    var list = document.getElementById("deviceList");
+    var radar = document.getElementById("radar");
+    var title = document.getElementById("deviceStatusTitle");
+    var sub = document.getElementById("deviceStatusSub");
+    var tip = document.getElementById("deviceTip");
+    var connected = S.device === "connected";
+    var connecting = S.device === "connecting";
+    radar.classList.toggle("live", !connected);
+    if (connected) {
+      title.textContent = "设备已连接";
+      sub.textContent = "当前设备 " + (S.connectedName || "HIB592NU5415");
+      tip.innerHTML = '已连接。<b>点左上角返回首页</b>继续绑定贴片';
+      setText("screenCaption", "F9219 · 设备已连接");
+    } else if (connecting) {
+      title.textContent = "设备连接中";
+      sub.textContent = "正在连接 " + S.connectingName + "…";
+      tip.innerHTML = '连接中，请保持设备靠近手机';
+      setText("screenCaption", "F11154 · 设备连接中");
+    } else {
+      title.textContent = "设备搜索中";
+      sub.textContent = "请确保设备已开启并靠近手机";
+      tip.innerHTML = '演示设备名取自交付稿；连接成功后点左上角返回首页';
+      setText("screenCaption", "F9143 · 设备搜索");
+    }
+    $$(".device-row", list).forEach(function(row){
+      var name = row.getAttribute("data-device");
+      var btn = $(".row-btn", row);
+      var state = $('[data-role="state"]', row);
+      var occupied = row.classList.contains("occupied");
+      row.classList.remove("is-target");
+      if (connected && name === S.connectedName) {
+        btn.disabled = false;
+        btn.className = "row-btn done";
+        btn.textContent = "已连接";
+        btn.setAttribute("data-act", "");
+        if (state) state.textContent = "信号强";
+      } else if (connecting && name === S.connectingName) {
+        btn.disabled = true;
+        btn.className = "row-btn busy";
+        btn.innerHTML = '<span class="spinner" style="width:11px;height:11px;border-width:1.5px"></span>连接中';
+        if (state) state.textContent = "信号强";
+      } else if (connected) {
+        btn.disabled = true;
+        btn.className = "row-btn";
+        btn.textContent = "连接";
+        btn.removeAttribute("data-act");
+        if (state && !occupied) state.textContent = "信号弱";
+      } else if (connecting) {
+        btn.disabled = true;
+        btn.className = "row-btn";
+        btn.textContent = "连接";
+        btn.removeAttribute("data-act");
+      } else {
+        btn.disabled = occupied;
+        btn.className = "row-btn";
+        btn.textContent = "连接";
+        btn.setAttribute("data-act", occupied ? "" : "connect-device");
+        btn.setAttribute("data-device", name);
+        if (state && !occupied) state.textContent = "信号强";
+      }
+    });
+  }
+
+  function connectDevice(name){
+    if (S.device === "connecting" || S.device === "connected") return;
+    S.device = "connecting";
+    S.connectingName = name;
+    renderDevices();
+    later(function(){
+      if (S.screen !== "devices") return;
+      S.device = "connected";
+      S.connectedName = name;
+      renderDevices();
+      toast("设备已连接 · " + name);
+    }, 1500);
+  }
+
+  function deviceBack(){
+    if (S.deviceFromSettings) {
+      S.deviceFromSettings = false;
+      go("settings");
+      return;
+    }
+    var target = S.deviceOrigin;
+    if (S.device === "connected" && (target === "H01" || target === "H20")) target = "H02";
+    if (S.device !== "connected") target = S.deviceOrigin;
+    setHome(target);
+  }
+
+  function refreshDevices(){
+    if (S.device === "connected") { toast("设备已连接，无需重新搜索"); return; }
+    var list = document.getElementById("deviceList");
+    list.classList.remove("ready");
+    document.getElementById("deviceStatusTitle").textContent = "设备搜索中";
+    document.getElementById("deviceStatusSub").textContent = "请确保设备已开启并靠近手机";
+    S.device = "scanning";
+    later(function(){
+      if (S.screen !== "devices") return;
+      list.classList.add("ready");
+    }, 700);
+  }
+
+  /* ---------- scan ---------- */
+  function openScan(){
+    go("scan");
+    setStep(5);
+    var screen = document.getElementById("screen-scan");
+    screen.classList.remove("is-done");
+    setText("scanHint", "识别中…");
+    later(function(){
+      if (S.screen !== "scan") return;
+      screen.classList.add("is-done");
+      setText("scanHint", "识别成功");
+      later(function(){
+        if (S.screen !== "scan") return;
+        S.patchBound = true;
+        setHome("H03");
+        toast("贴片已绑定 · 贴片1");
+      }, 900);
+    }, 2200);
+  }
+
+  /* ---------- home actions ---------- */
+  function heroAction(){
+    if (S.home === "H01" || S.home === "H20") {
+      if (S.btAllowed) openDevices(false); else showPermission("bt");
+    } else if (S.home === "H02" || S.home === "H21") {
+      if (S.camAllowed) openScan(); else showPermission("cam");
+    } else if (S.home === "H03") {
+      startDetect();
+    } else if (S.home === "H04" || S.home === "H05") {
+      startUpdate();
+    }
+  }
+
+  function startDetect(){
+    setHome("H06");
+    later(function(){
+      if (S.screen !== "home" || S.home !== "H06") return;
+      setHome("H04");
+      toast("检测已开始，下一步手动更新数据");
+    }, 1200);
+  }
+
+  function startUpdate(){
+    S.updateFrom = S.home;
+    setHome("H07");
+    later(function(){
+      if (S.screen !== "home" || S.home !== "H07") return;
+      setHome("H05");
+      toast(S.updateFrom === "H05" ? "已是最新数据" : "已获取 1 个监测节点 · 6.8 mmol/L");
+    }, 1500);
+  }
+
+  function bannerPermission(){
+    if (S.home === "H20") showPermission("bt");
+    else if (S.home === "H21") showPermission("cam");
+  }
+
+  /* ---------- dialogs ---------- */
+  function openDialog(title, text, okText, cancelText, action){
+    setText("dialogTitle", title);
+    setText("dialogText", text);
+    setText("dialogOk", okText);
+    setText("dialogCancel", cancelText);
+    S.dialogAction = action;
+    document.getElementById("dialogMask").classList.add("open");
+  }
+  function closeDialog(){
+    document.getElementById("dialogMask").classList.remove("open");
+    S.dialogAction = "";
+  }
+
+  /* ---------- settings ---------- */
+  function openSettings(){
+    go("settings");
+    renderCaption();
+  }
+
+  /* ---------- policy ---------- */
+  function openPolicy(from, anchor){
+    S.policyReturn = from || "privacy";
+    S.policyAnchor = anchor || "";
+    go("policy");
+    var sc = document.getElementById("policyScroll");
+    sc.scrollTop = 0;
+    if (anchor === "terms") {
+      var h = $$(".policy-scroll h2")[1];
+      if (h) sc.scrollTop = h.offsetTop - 8;
+    }
+  }
+  function policyBack(){
+    if (S.policyReturn === "settings") go("settings");
+    else if (S.policyReturn === "login") { go("login"); setStep(2); }
+    else if (S.policyReturn === "register") { go("register"); setStep(2); }
+    else if (S.policyReturn === "forgot") { go("forgot"); setStep(2); }
+    else go("privacy");
+  }
+
+  /* ---------- reset + jump ---------- */
+  function clearInputs(){
+    ["loginPhone","loginPassword","loginCode","regPhone","regCode","regPassword","regPassword2","forgotPhone","forgotCode","forgotPassword","forgotPassword2"].forEach(function(id){
+      var el = document.getElementById(id);
+      if (el) el.value = "";
+    });
+    ["loginAgree","regAgree","forgotAgree","privacyAgree","termsAgree"].forEach(function(id){
+      var el = document.getElementById(id);
+      if (el) el.checked = false;
+    });
+    setLoginMode("password");
+    clearAuthErrors();
+    syncPrivacy();
+    stopCountdowns();
+  }
+
+  function resetAll(){
+    clearTimer();
+    if (S.toastTimer) { clearTimeout(S.toastTimer); S.toastTimer = null; }
+    S.agreePrivacy = false;
+    S.agreeTerms = false;
+    S.loginMode = "password";
+    S.loggedIn = false;
+    S.btAllowed = false;
+    S.camAllowed = false;
+    S.device = "none";
+    S.connectedName = "";
+    S.connectingName = "";
+    S.patchBound = false;
+    S.home = "H01";
+    S.deviceOrigin = "H01";
+    S.deviceFromSettings = false;
+    S.updateFrom = "H04";
+    S.policyReturn = "privacy";
+    S.busy = false;
+    closeDialog();
+    hidePermission();
+    var scan = document.getElementById("screen-scan");
+    if (scan) scan.classList.remove("is-done");
+    var list = document.getElementById("deviceList");
+    if (list) list.classList.remove("ready");
+    var btn = document.getElementById("loginSubmit");
+    btn.disabled = false; btn.textContent = "立即登录";
+    var rbtn = document.getElementById("registerSubmit");
+    rbtn.disabled = false; rbtn.textContent = "注册并返回登录";
+    var fbtn = document.getElementById("forgotSubmit");
+    fbtn.disabled = false; fbtn.textContent = "确认修改";
+    clearInputs();
+    renderHome();
+  }
+
+  function jumpTo(n){
+    resetAll();
+    if (n === 1) {
+      setStep(1);
+      go("splash");
+      later(function(){ if (S.screen === "splash") { go("privacy"); setStep(1); } }, 1500);
+      return;
+    }
+    S.agreePrivacy = true;
+    S.agreeTerms = true;
+    document.getElementById("privacyAgree").checked = true;
+    document.getElementById("termsAgree").checked = true;
+    syncPrivacy();
+    if (n === 2) {
+      go("intro");
+      setStep(2);
+      return;
+    }
+    S.loggedIn = true;
+    if (n === 3) {
+      setHome("H01");
+      setStep(3);
+      return;
+    }
+    if (n === 4) {
+      setHome("H01");
+      setStep(4);
+      return;
+    }
+    S.btAllowed = true;
+    S.device = "connected";
+    S.connectedName = "HIB592NU5415";
+    if (n === 5) {
+      setHome("H02");
+      setStep(5);
+      return;
+    }
+    S.patchBound = true;
+    S.camAllowed = true;
+    if (n === 6) {
+      setHome("H03");
+      setStep(6);
+      return;
+    }
+    S.home = "H04";
+    setHome("H04");
+    setStep(7);
+  }
+
+  /* ---------- fit phone ---------- */
+  function fitPhone(){
+    var fit = document.getElementById("phoneFit");
+    if (!fit) return;
+    var w = fit.clientWidth || 392;
+    var s = Math.min(1, w / 392);
+    if (window.innerWidth >= 1001) {
+      var top = fit.getBoundingClientRect().top + window.scrollY;
+      var avail = window.innerHeight - top - 30;
+      s = Math.min(s, Math.max(0.9, avail / 832));
+    }
+    s = Math.max(0.62, s);
+    fit.style.setProperty("--s", s.toFixed(3));
+  }
+
+  /* ---------- events ---------- */
+  document.addEventListener("click", function(e){
+    var link = e.target.closest("a[data-act]");
+    if (link) {
+      e.preventDefault();
+      e.stopPropagation();
+    }
+    var t = e.target.closest("[data-act]");
+    if (!t) return;
+    var act = t.getAttribute("data-act");
+
+    switch (act) {
+      case "splash-next":
+        clearTimer(); go("privacy"); setStep(1);
+        break;
+      case "toggle-agree": {
+        var flag = t.getAttribute("data-flag");
+        var cb = document.getElementById(flag === "agreePrivacy" ? "privacyAgree" : "termsAgree");
+        if (e.target.closest(".view")) break;
+        cb.checked = !cb.checked;
+        syncPrivacy();
+        break;
+      }
+      case "open-policy":
+        openPolicy(t.getAttribute("data-from") || "privacy", "");
+        break;
+      case "policy-back":
+        policyBack();
+        break;
+      case "accept-privacy":
+        if (!(S.agreePrivacy && S.agreeTerms)) break;
+        go("intro"); setStep(2);
+        break;
+      case "reject-privacy":
+        openDialog("需要同意后才能使用", "隐私政策与使用条款是使用本服务的前提。", "退出应用", "返回同意", "reject");
+        break;
+      case "go-login":
+        go("login"); setStep(2);
+        break;
+      case "go-register":
+        go("register"); setStep(2);
+        break;
+      case "go-intro":
+        go("intro"); setStep(2);
+        break;
+      case "go-forgot":
+        go("forgot"); setStep(2);
+        break;
+      case "toggle-login-mode":
+        setLoginMode(S.loginMode === "password" ? "code" : "password");
+        break;
+      case "send-login-code": {
+        var p = document.getElementById("loginPhone").value.trim();
+        if (!validPhone(p)) { setFieldError("field-loginPhone", true); break; }
+        startCountdown(document.getElementById("loginCodeBtn"), "login", "获取验证码");
+        toast("演示验证码已发送：246810");
+        break;
+      }
+      case "send-reg-code": {
+        var rp = document.getElementById("regPhone").value.trim();
+        if (!validPhone(rp)) { setFieldError("field-regPhone", true); break; }
+        startCountdown(document.getElementById("regCodeBtn"), "reg", "获取验证码");
+        toast("演示验证码已发送：246810");
+        break;
+      }
+      case "send-forgot-code": {
+        var fp = document.getElementById("forgotPhone").value.trim();
+        if (!validPhone(fp)) { setFieldError("field-forgotPhone", true); break; }
+        startCountdown(document.getElementById("forgotCodeBtn"), "forgot", "获取验证码");
+        toast("演示验证码已发送：246810");
+        break;
+      }
+      case "login-submit":
+        doLogin();
+        break;
+      case "register-submit":
+        doRegister();
+        break;
+      case "forgot-submit":
+        doForgot();
+        break;
+      case "fill-login":
+        document.getElementById("loginPhone").value = "13800138000";
+        document.getElementById("loginPassword").value = "123456";
+        document.getElementById("loginCode").value = "246810";
+        document.getElementById("loginAgree").checked = true;
+        clearAuthErrors();
+        break;
+      case "open-settings":
+        openSettings();
+        break;
+      case "settings-back":
+        setHome(S.home);
+        setStep(HOME[S.home].step);
+        break;
+      case "settings-device":
+        openDevices(true);
+        break;
+      case "settings-policy":
+        openPolicy("settings", "");
+        break;
+      case "settings-terms":
+        openPolicy("settings", "terms");
+        break;
+      case "stub":
+        toast("该页未纳入本次导视");
+        break;
+      case "switch-account":
+        go("login"); setStep(2);
+        toast("已切换账号（演示）");
+        break;
+      case "logout":
+        openDialog("退出登录？", "退出后需要重新登录才能查看数据。", "退出", "取消", "logout");
+        break;
+      case "hero-action":
+        heroAction();
+        break;
+      case "banner-permission":
+        bannerPermission();
+        break;
+      case "device-card":
+        if (HOME[S.home].connected) openDevices(false);
+        else if (S.btAllowed) openDevices(false);
+        else showPermission("bt");
+        break;
+      case "device-back":
+        deviceBack();
+        break;
+      case "device-refresh":
+        refreshDevices();
+        break;
+      case "connect-device": {
+        var name = t.getAttribute("data-device");
+        if (name) connectDevice(name);
+        break;
+      }
+      case "scan-skip":
+        clearTimer();
+        setHome(S.patchBound ? "H03" : "H02");
+        break;
+      case "permission-allow":
+        allowPermission();
+        break;
+      case "permission-deny":
+        denyPermission();
+        break;
+      case "dialog-cancel":
+        closeDialog();
+        break;
+      case "dialog-ok":
+        if (S.dialogAction === "reject") {
+          closeDialog();
+          go("exit");
+        } else if (S.dialogAction === "logout") {
+          closeDialog();
+          S.loggedIn = false;
+          go("login");
+          setStep(2);
+          toast("已退出登录");
+        }
+        break;
+      case "restart":
+        resetAll();
+        setStep(1);
+        go("splash");
+        later(function(){ if (S.screen === "splash") { go("privacy"); setStep(1); } }, 1500);
+        break;
+      case "expand-trend":
+        toast("趋势展开页不在本次导视范围");
+        break;
+      default:
+        break;
+    }
+  });
+
+  document.addEventListener("change", function(e){
+    if (e.target && e.target.id === "privacyAgree") { S.agreePrivacy = e.target.checked; syncPrivacy(); }
+    if (e.target && e.target.id === "termsAgree") { S.agreeTerms = e.target.checked; syncPrivacy(); }
+  });
+
+  $$(".policy-row").forEach(function(row){
+    row.addEventListener("keydown", function(e){
+      if (e.key === " " || e.key === "Enter") {
+        e.preventDefault();
+        var flag = row.getAttribute("data-flag");
+        var cb = document.getElementById(flag === "agreePrivacy" ? "privacyAgree" : "termsAgree");
+        cb.checked = !cb.checked;
+        syncPrivacy();
+      }
+    });
+  });
+
+  $$(".step").forEach(function(el){
+    el.addEventListener("click", function(){
+      var n = Number(el.getAttribute("data-step"));
+      jumpTo(n);
+    });
+  });
+  document.getElementById("prevStep").addEventListener("click", function(){ jumpTo(Math.max(1, S.step - 1)); });
+  document.getElementById("nextStep").addEventListener("click", function(){ jumpTo(Math.min(7, S.step + 1)); });
+  document.getElementById("hintToggle").addEventListener("click", function(){
+    var phone = document.getElementById("phone");
+    var on = this.getAttribute("aria-pressed") === "true";
+    this.setAttribute("aria-pressed", on ? "false" : "true");
+    phone.classList.toggle("hints", !on);
+  });
+
+  window.addEventListener("resize", fitPhone);
+
+  /* ---------- boot ---------- */
+  clearInputs();
+  renderHome();
+  setStep(1);
+  go("splash");
+  fitPhone();
+  later(function(){ if (S.screen === "splash") { go("privacy"); setStep(1); } }, 1500);
+})();
+</script>

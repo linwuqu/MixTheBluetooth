@@ -1,0 +1,4487 @@
+{
+  "schemaVersion": "1.0",
+  "flows": [
+    {
+      "pageId": 1,
+      "starts": []
+    },
+    {
+      "pageId": 2,
+      "starts": []
+    },
+    {
+      "pageId": 3,
+      "starts": []
+    },
+    {
+      "pageId": 4,
+      "starts": []
+    },
+    {
+      "pageId": 5,
+      "starts": []
+    },
+    {
+      "pageId": 6,
+      "starts": []
+    },
+    {
+      "pageId": 4047,
+      "starts": [
+        {
+          "name": "首页全状态 / 总目录",
+          "start": 7602,
+          "description": ""
+        }
+      ]
+    },
+    {
+      "pageId": 8123,
+      "starts": []
+    },
+    {
+      "pageId": 10251,
+      "starts": [
+        {
+          "name": "01 / 密码登录→首页→设置",
+          "start": 8776,
+          "description": ""
+        },
+        {
+          "name": "02 / 验证码登录→首页",
+          "start": 8868,
+          "description": ""
+        },
+        {
+          "name": "03 / 创建账户与协议",
+          "start": 8725,
+          "description": ""
+        },
+        {
+          "name": "04 / 原稿设备连接两态",
+          "start": 9143,
+          "description": ""
+        }
+      ]
+    }
+  ],
+  "interactions": [
+    {
+      "nodeId": 3145,
+      "name": "Input/Selector",
+      "pageId": 6,
+      "topLevelNodeId": 3143,
+      "visible": false,
+      "referenceOnly": true,
+      "interpretation": "prototype_evidence_not_runtime_contract",
+      "interaction": {
+        "trigger": {
+          "type": "onClick"
+        },
+        "actions": [
+          {
+            "type": "conditional",
+            "blocks": [
+              {
+                "condition": {
+                  "op": {
+                    "op": "equals",
+                    "args": [
+                      {
+                        "value": {
+                          "type": "alias",
+                          "value": "VariableID:212"
+                        }
+                      },
+                      {
+                        "value": {
+                          "type": "string",
+                          "value": "昨天"
+                        }
+                      }
+                    ]
+                  }
+                },
+                "actions": [
+                  {
+                    "type": "openOverlay",
+                    "dest": 3170,
+                    "position": "center",
+                    "close_on_outside": true,
+                    "background": {
+                      "r": 0.08235294,
+                      "g": 0.23921569,
+                      "b": 0.28627452,
+                      "a": 0.4
+                    }
+                  }
+                ]
+              },
+              {
+                "actions": [
+                  {
+                    "type": "openOverlay",
+                    "dest": 3160,
+                    "position": "center",
+                    "close_on_outside": true,
+                    "background": {
+                      "r": 0.08235294,
+                      "g": 0.23921569,
+                      "b": 0.28627452,
+                      "a": 0.4
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "transition": {
+          "type": "instant"
+        },
+        "duration_ms": 300,
+        "easing": "easeOut"
+      }
+    },
+    {
+      "nodeId": 3155,
+      "name": "Input/Selector",
+      "pageId": 6,
+      "topLevelNodeId": 3143,
+      "visible": false,
+      "referenceOnly": true,
+      "interpretation": "prototype_evidence_not_runtime_contract",
+      "interaction": {
+        "trigger": {
+          "type": "onClick"
+        },
+        "actions": [
+          {
+            "type": "openOverlay",
+            "dest": 3180,
+            "position": "center",
+            "close_on_outside": true,
+            "background": {
+              "r": 0.08235294,
+              "g": 0.23921569,
+              "b": 0.28627452,
+              "a": 0.4
+            }
+          }
+        ],
+        "transition": {
+          "type": "instant"
+        },
+        "duration_ms": 300,
+        "easing": "easeOut"
+      }
+    },
+    {
+      "nodeId": 3160,
+      "name": "Archive / v1.8 picker demo",
+      "pageId": 6,
+      "topLevelNodeId": 3160,
+      "visible": false,
+      "referenceOnly": true,
+      "interpretation": "prototype_evidence_not_runtime_contract",
+      "interaction": {
+        "trigger": {
+          "type": "keyPress",
+          "key": "Escape"
+        },
+        "actions": [
+          {
+            "type": "closeOverlay"
+          }
+        ],
+        "transition": {
+          "type": "instant"
+        },
+        "duration_ms": 300,
+        "easing": "easeOut"
+      }
+    },
+    {
+      "nodeId": 3162,
+      "name": "TodayOption",
+      "pageId": 6,
+      "topLevelNodeId": 3160,
+      "visible": false,
+      "referenceOnly": true,
+      "interpretation": "prototype_evidence_not_runtime_contract",
+      "interaction": {
+        "trigger": {
+          "type": "onClick"
+        },
+        "actions": [
+          {
+            "type": "setVariable",
+            "variable": "VariableID:212",
+            "value": "今天"
+          },
+          {
+            "type": "closeOverlay"
+          }
+        ],
+        "transition": {
+          "type": "instant"
+        },
+        "duration_ms": 300,
+        "easing": "easeOut"
+      }
+    },
+    {
+      "nodeId": 3165,
+      "name": "YesterdayOption",
+      "pageId": 6,
+      "topLevelNodeId": 3160,
+      "visible": false,
+      "referenceOnly": true,
+      "interpretation": "prototype_evidence_not_runtime_contract",
+      "interaction": {
+        "trigger": {
+          "type": "onClick"
+        },
+        "actions": [
+          {
+            "type": "setVariable",
+            "variable": "VariableID:212",
+            "value": "昨天"
+          },
+          {
+            "type": "closeOverlay"
+          }
+        ],
+        "transition": {
+          "type": "instant"
+        },
+        "duration_ms": 300,
+        "easing": "easeOut"
+      }
+    },
+    {
+      "nodeId": 3170,
+      "name": "Archive / v1.8 picker demo",
+      "pageId": 6,
+      "topLevelNodeId": 3170,
+      "visible": false,
+      "referenceOnly": true,
+      "interpretation": "prototype_evidence_not_runtime_contract",
+      "interaction": {
+        "trigger": {
+          "type": "keyPress",
+          "key": "Escape"
+        },
+        "actions": [
+          {
+            "type": "closeOverlay"
+          }
+        ],
+        "transition": {
+          "type": "instant"
+        },
+        "duration_ms": 300,
+        "easing": "easeOut"
+      }
+    },
+    {
+      "nodeId": 3172,
+      "name": "TodayOption",
+      "pageId": 6,
+      "topLevelNodeId": 3170,
+      "visible": false,
+      "referenceOnly": true,
+      "interpretation": "prototype_evidence_not_runtime_contract",
+      "interaction": {
+        "trigger": {
+          "type": "onClick"
+        },
+        "actions": [
+          {
+            "type": "setVariable",
+            "variable": "VariableID:212",
+            "value": "今天"
+          },
+          {
+            "type": "closeOverlay"
+          }
+        ],
+        "transition": {
+          "type": "instant"
+        },
+        "duration_ms": 300,
+        "easing": "easeOut"
+      }
+    },
+    {
+      "nodeId": 3175,
+      "name": "YesterdayOption",
+      "pageId": 6,
+      "topLevelNodeId": 3170,
+      "visible": false,
+      "referenceOnly": true,
+      "interpretation": "prototype_evidence_not_runtime_contract",
+      "interaction": {
+        "trigger": {
+          "type": "onClick"
+        },
+        "actions": [
+          {
+            "type": "setVariable",
+            "variable": "VariableID:212",
+            "value": "昨天"
+          },
+          {
+            "type": "closeOverlay"
+          }
+        ],
+        "transition": {
+          "type": "instant"
+        },
+        "duration_ms": 300,
+        "easing": "easeOut"
+      }
+    },
+    {
+      "nodeId": 3180,
+      "name": "Archive / v1.8 picker demo",
+      "pageId": 6,
+      "topLevelNodeId": 3180,
+      "visible": false,
+      "referenceOnly": true,
+      "interpretation": "prototype_evidence_not_runtime_contract",
+      "interaction": {
+        "trigger": {
+          "type": "keyPress",
+          "key": "Escape"
+        },
+        "actions": [
+          {
+            "type": "closeOverlay"
+          }
+        ],
+        "transition": {
+          "type": "instant"
+        },
+        "duration_ms": 300,
+        "easing": "easeOut"
+      }
+    },
+    {
+      "nodeId": 3252,
+      "name": "CompactOption0",
+      "pageId": 3,
+      "topLevelNodeId": 3049,
+      "visible": true,
+      "referenceOnly": false,
+      "interpretation": "prototype_evidence_not_runtime_contract",
+      "interaction": {
+        "trigger": {
+          "type": "onClick"
+        },
+        "actions": [
+          {
+            "type": "closeOverlay"
+          }
+        ],
+        "transition": {
+          "type": "instant"
+        },
+        "duration_ms": 300,
+        "easing": "easeOut"
+      }
+    },
+    {
+      "nodeId": 3255,
+      "name": "CompactOption0",
+      "pageId": 3,
+      "topLevelNodeId": 3067,
+      "visible": false,
+      "referenceOnly": true,
+      "interpretation": "prototype_evidence_not_runtime_contract",
+      "interaction": {
+        "trigger": {
+          "type": "onClick"
+        },
+        "actions": [
+          {
+            "type": "closeOverlay"
+          }
+        ],
+        "transition": {
+          "type": "instant"
+        },
+        "duration_ms": 300,
+        "easing": "easeOut"
+      }
+    },
+    {
+      "nodeId": 3258,
+      "name": "CompactOption0",
+      "pageId": 6,
+      "topLevelNodeId": 3160,
+      "visible": false,
+      "referenceOnly": true,
+      "interpretation": "prototype_evidence_not_runtime_contract",
+      "interaction": {
+        "trigger": {
+          "type": "onClick"
+        },
+        "actions": [
+          {
+            "type": "closeOverlay"
+          }
+        ],
+        "transition": {
+          "type": "instant"
+        },
+        "duration_ms": 300,
+        "easing": "easeOut"
+      }
+    },
+    {
+      "nodeId": 3261,
+      "name": "CompactOption1",
+      "pageId": 3,
+      "topLevelNodeId": 3049,
+      "visible": true,
+      "referenceOnly": false,
+      "interpretation": "prototype_evidence_not_runtime_contract",
+      "interaction": {
+        "trigger": {
+          "type": "onClick"
+        },
+        "actions": [
+          {
+            "type": "closeOverlay"
+          }
+        ],
+        "transition": {
+          "type": "instant"
+        },
+        "duration_ms": 300,
+        "easing": "easeOut"
+      }
+    },
+    {
+      "nodeId": 3264,
+      "name": "CompactOption1",
+      "pageId": 3,
+      "topLevelNodeId": 3067,
+      "visible": false,
+      "referenceOnly": true,
+      "interpretation": "prototype_evidence_not_runtime_contract",
+      "interaction": {
+        "trigger": {
+          "type": "onClick"
+        },
+        "actions": [
+          {
+            "type": "closeOverlay"
+          }
+        ],
+        "transition": {
+          "type": "instant"
+        },
+        "duration_ms": 300,
+        "easing": "easeOut"
+      }
+    },
+    {
+      "nodeId": 3267,
+      "name": "CompactOption1",
+      "pageId": 6,
+      "topLevelNodeId": 3160,
+      "visible": false,
+      "referenceOnly": true,
+      "interpretation": "prototype_evidence_not_runtime_contract",
+      "interaction": {
+        "trigger": {
+          "type": "onClick"
+        },
+        "actions": [
+          {
+            "type": "closeOverlay"
+          }
+        ],
+        "transition": {
+          "type": "instant"
+        },
+        "duration_ms": 300,
+        "easing": "easeOut"
+      }
+    },
+    {
+      "nodeId": 3270,
+      "name": "CompactOption2",
+      "pageId": 3,
+      "topLevelNodeId": 3049,
+      "visible": true,
+      "referenceOnly": false,
+      "interpretation": "prototype_evidence_not_runtime_contract",
+      "interaction": {
+        "trigger": {
+          "type": "onClick"
+        },
+        "actions": [
+          {
+            "type": "closeOverlay"
+          }
+        ],
+        "transition": {
+          "type": "instant"
+        },
+        "duration_ms": 300,
+        "easing": "easeOut"
+      }
+    },
+    {
+      "nodeId": 3273,
+      "name": "CompactOption2",
+      "pageId": 3,
+      "topLevelNodeId": 3067,
+      "visible": false,
+      "referenceOnly": true,
+      "interpretation": "prototype_evidence_not_runtime_contract",
+      "interaction": {
+        "trigger": {
+          "type": "onClick"
+        },
+        "actions": [
+          {
+            "type": "closeOverlay"
+          }
+        ],
+        "transition": {
+          "type": "instant"
+        },
+        "duration_ms": 300,
+        "easing": "easeOut"
+      }
+    },
+    {
+      "nodeId": 3276,
+      "name": "CompactOption2",
+      "pageId": 6,
+      "topLevelNodeId": 3160,
+      "visible": false,
+      "referenceOnly": true,
+      "interpretation": "prototype_evidence_not_runtime_contract",
+      "interaction": {
+        "trigger": {
+          "type": "onClick"
+        },
+        "actions": [
+          {
+            "type": "closeOverlay"
+          }
+        ],
+        "transition": {
+          "type": "instant"
+        },
+        "duration_ms": 300,
+        "easing": "easeOut"
+      }
+    },
+    {
+      "nodeId": 3279,
+      "name": "CompactOption3",
+      "pageId": 3,
+      "topLevelNodeId": 3049,
+      "visible": true,
+      "referenceOnly": false,
+      "interpretation": "prototype_evidence_not_runtime_contract",
+      "interaction": {
+        "trigger": {
+          "type": "onClick"
+        },
+        "actions": [
+          {
+            "type": "closeOverlay"
+          }
+        ],
+        "transition": {
+          "type": "instant"
+        },
+        "duration_ms": 300,
+        "easing": "easeOut"
+      }
+    },
+    {
+      "nodeId": 3282,
+      "name": "CompactOption3",
+      "pageId": 3,
+      "topLevelNodeId": 3067,
+      "visible": false,
+      "referenceOnly": true,
+      "interpretation": "prototype_evidence_not_runtime_contract",
+      "interaction": {
+        "trigger": {
+          "type": "onClick"
+        },
+        "actions": [
+          {
+            "type": "closeOverlay"
+          }
+        ],
+        "transition": {
+          "type": "instant"
+        },
+        "duration_ms": 300,
+        "easing": "easeOut"
+      }
+    },
+    {
+      "nodeId": 3285,
+      "name": "CompactOption3",
+      "pageId": 6,
+      "topLevelNodeId": 3160,
+      "visible": false,
+      "referenceOnly": true,
+      "interpretation": "prototype_evidence_not_runtime_contract",
+      "interaction": {
+        "trigger": {
+          "type": "onClick"
+        },
+        "actions": [
+          {
+            "type": "closeOverlay"
+          }
+        ],
+        "transition": {
+          "type": "instant"
+        },
+        "duration_ms": 300,
+        "easing": "easeOut"
+      }
+    },
+    {
+      "nodeId": 3288,
+      "name": "CompactOption0",
+      "pageId": 3,
+      "topLevelNodeId": 3049,
+      "visible": true,
+      "referenceOnly": false,
+      "interpretation": "prototype_evidence_not_runtime_contract",
+      "interaction": {
+        "trigger": {
+          "type": "onClick"
+        },
+        "actions": [
+          {
+            "type": "closeOverlay"
+          }
+        ],
+        "transition": {
+          "type": "instant"
+        },
+        "duration_ms": 300,
+        "easing": "easeOut"
+      }
+    },
+    {
+      "nodeId": 3291,
+      "name": "CompactOption0",
+      "pageId": 6,
+      "topLevelNodeId": 3170,
+      "visible": false,
+      "referenceOnly": true,
+      "interpretation": "prototype_evidence_not_runtime_contract",
+      "interaction": {
+        "trigger": {
+          "type": "onClick"
+        },
+        "actions": [
+          {
+            "type": "closeOverlay"
+          }
+        ],
+        "transition": {
+          "type": "instant"
+        },
+        "duration_ms": 300,
+        "easing": "easeOut"
+      }
+    },
+    {
+      "nodeId": 3294,
+      "name": "CompactOption1",
+      "pageId": 3,
+      "topLevelNodeId": 3049,
+      "visible": true,
+      "referenceOnly": false,
+      "interpretation": "prototype_evidence_not_runtime_contract",
+      "interaction": {
+        "trigger": {
+          "type": "onClick"
+        },
+        "actions": [
+          {
+            "type": "closeOverlay"
+          }
+        ],
+        "transition": {
+          "type": "instant"
+        },
+        "duration_ms": 300,
+        "easing": "easeOut"
+      }
+    },
+    {
+      "nodeId": 3297,
+      "name": "CompactOption1",
+      "pageId": 6,
+      "topLevelNodeId": 3170,
+      "visible": false,
+      "referenceOnly": true,
+      "interpretation": "prototype_evidence_not_runtime_contract",
+      "interaction": {
+        "trigger": {
+          "type": "onClick"
+        },
+        "actions": [
+          {
+            "type": "closeOverlay"
+          }
+        ],
+        "transition": {
+          "type": "instant"
+        },
+        "duration_ms": 300,
+        "easing": "easeOut"
+      }
+    },
+    {
+      "nodeId": 3300,
+      "name": "CompactOption2",
+      "pageId": 3,
+      "topLevelNodeId": 3049,
+      "visible": true,
+      "referenceOnly": false,
+      "interpretation": "prototype_evidence_not_runtime_contract",
+      "interaction": {
+        "trigger": {
+          "type": "onClick"
+        },
+        "actions": [
+          {
+            "type": "closeOverlay"
+          }
+        ],
+        "transition": {
+          "type": "instant"
+        },
+        "duration_ms": 300,
+        "easing": "easeOut"
+      }
+    },
+    {
+      "nodeId": 3303,
+      "name": "CompactOption2",
+      "pageId": 6,
+      "topLevelNodeId": 3170,
+      "visible": false,
+      "referenceOnly": true,
+      "interpretation": "prototype_evidence_not_runtime_contract",
+      "interaction": {
+        "trigger": {
+          "type": "onClick"
+        },
+        "actions": [
+          {
+            "type": "closeOverlay"
+          }
+        ],
+        "transition": {
+          "type": "instant"
+        },
+        "duration_ms": 300,
+        "easing": "easeOut"
+      }
+    },
+    {
+      "nodeId": 3306,
+      "name": "CompactOption3",
+      "pageId": 3,
+      "topLevelNodeId": 3049,
+      "visible": true,
+      "referenceOnly": false,
+      "interpretation": "prototype_evidence_not_runtime_contract",
+      "interaction": {
+        "trigger": {
+          "type": "onClick"
+        },
+        "actions": [
+          {
+            "type": "closeOverlay"
+          }
+        ],
+        "transition": {
+          "type": "instant"
+        },
+        "duration_ms": 300,
+        "easing": "easeOut"
+      }
+    },
+    {
+      "nodeId": 3309,
+      "name": "CompactOption3",
+      "pageId": 6,
+      "topLevelNodeId": 3170,
+      "visible": false,
+      "referenceOnly": true,
+      "interpretation": "prototype_evidence_not_runtime_contract",
+      "interaction": {
+        "trigger": {
+          "type": "onClick"
+        },
+        "actions": [
+          {
+            "type": "closeOverlay"
+          }
+        ],
+        "transition": {
+          "type": "instant"
+        },
+        "duration_ms": 300,
+        "easing": "easeOut"
+      }
+    },
+    {
+      "nodeId": 3312,
+      "name": "CompactOption0",
+      "pageId": 3,
+      "topLevelNodeId": 3049,
+      "visible": true,
+      "referenceOnly": false,
+      "interpretation": "prototype_evidence_not_runtime_contract",
+      "interaction": {
+        "trigger": {
+          "type": "onClick"
+        },
+        "actions": [
+          {
+            "type": "closeOverlay"
+          }
+        ],
+        "transition": {
+          "type": "instant"
+        },
+        "duration_ms": 300,
+        "easing": "easeOut"
+      }
+    },
+    {
+      "nodeId": 3315,
+      "name": "CompactOption1",
+      "pageId": 3,
+      "topLevelNodeId": 3049,
+      "visible": true,
+      "referenceOnly": false,
+      "interpretation": "prototype_evidence_not_runtime_contract",
+      "interaction": {
+        "trigger": {
+          "type": "onClick"
+        },
+        "actions": [
+          {
+            "type": "closeOverlay"
+          }
+        ],
+        "transition": {
+          "type": "instant"
+        },
+        "duration_ms": 300,
+        "easing": "easeOut"
+      }
+    },
+    {
+      "nodeId": 3318,
+      "name": "CompactOption2",
+      "pageId": 3,
+      "topLevelNodeId": 3049,
+      "visible": true,
+      "referenceOnly": false,
+      "interpretation": "prototype_evidence_not_runtime_contract",
+      "interaction": {
+        "trigger": {
+          "type": "onClick"
+        },
+        "actions": [
+          {
+            "type": "closeOverlay"
+          }
+        ],
+        "transition": {
+          "type": "instant"
+        },
+        "duration_ms": 300,
+        "easing": "easeOut"
+      }
+    },
+    {
+      "nodeId": 3321,
+      "name": "CompactOption3",
+      "pageId": 3,
+      "topLevelNodeId": 3049,
+      "visible": true,
+      "referenceOnly": false,
+      "interpretation": "prototype_evidence_not_runtime_contract",
+      "interaction": {
+        "trigger": {
+          "type": "onClick"
+        },
+        "actions": [
+          {
+            "type": "closeOverlay"
+          }
+        ],
+        "transition": {
+          "type": "instant"
+        },
+        "duration_ms": 300,
+        "easing": "easeOut"
+      }
+    },
+    {
+      "nodeId": 3324,
+      "name": "CompactOption0",
+      "pageId": 3,
+      "topLevelNodeId": 3049,
+      "visible": true,
+      "referenceOnly": false,
+      "interpretation": "prototype_evidence_not_runtime_contract",
+      "interaction": {
+        "trigger": {
+          "type": "onClick"
+        },
+        "actions": [
+          {
+            "type": "closeOverlay"
+          }
+        ],
+        "transition": {
+          "type": "instant"
+        },
+        "duration_ms": 300,
+        "easing": "easeOut"
+      }
+    },
+    {
+      "nodeId": 3327,
+      "name": "CompactOption1",
+      "pageId": 3,
+      "topLevelNodeId": 3049,
+      "visible": true,
+      "referenceOnly": false,
+      "interpretation": "prototype_evidence_not_runtime_contract",
+      "interaction": {
+        "trigger": {
+          "type": "onClick"
+        },
+        "actions": [
+          {
+            "type": "closeOverlay"
+          }
+        ],
+        "transition": {
+          "type": "instant"
+        },
+        "duration_ms": 300,
+        "easing": "easeOut"
+      }
+    },
+    {
+      "nodeId": 3330,
+      "name": "CompactOption2",
+      "pageId": 3,
+      "topLevelNodeId": 3049,
+      "visible": true,
+      "referenceOnly": false,
+      "interpretation": "prototype_evidence_not_runtime_contract",
+      "interaction": {
+        "trigger": {
+          "type": "onClick"
+        },
+        "actions": [
+          {
+            "type": "closeOverlay"
+          }
+        ],
+        "transition": {
+          "type": "instant"
+        },
+        "duration_ms": 300,
+        "easing": "easeOut"
+      }
+    },
+    {
+      "nodeId": 3333,
+      "name": "CompactOption3",
+      "pageId": 3,
+      "topLevelNodeId": 3049,
+      "visible": true,
+      "referenceOnly": false,
+      "interpretation": "prototype_evidence_not_runtime_contract",
+      "interaction": {
+        "trigger": {
+          "type": "onClick"
+        },
+        "actions": [
+          {
+            "type": "closeOverlay"
+          }
+        ],
+        "transition": {
+          "type": "instant"
+        },
+        "duration_ms": 300,
+        "easing": "easeOut"
+      }
+    },
+    {
+      "nodeId": 3338,
+      "name": "CompactOption0",
+      "pageId": 3,
+      "topLevelNodeId": 3050,
+      "visible": true,
+      "referenceOnly": false,
+      "interpretation": "prototype_evidence_not_runtime_contract",
+      "interaction": {
+        "trigger": {
+          "type": "onClick"
+        },
+        "actions": [
+          {
+            "type": "closeOverlay"
+          }
+        ],
+        "transition": {
+          "type": "instant"
+        },
+        "duration_ms": 300,
+        "easing": "easeOut"
+      }
+    },
+    {
+      "nodeId": 3341,
+      "name": "CompactOption0",
+      "pageId": 3,
+      "topLevelNodeId": 3067,
+      "visible": false,
+      "referenceOnly": true,
+      "interpretation": "prototype_evidence_not_runtime_contract",
+      "interaction": {
+        "trigger": {
+          "type": "onClick"
+        },
+        "actions": [
+          {
+            "type": "closeOverlay"
+          }
+        ],
+        "transition": {
+          "type": "instant"
+        },
+        "duration_ms": 300,
+        "easing": "easeOut"
+      }
+    },
+    {
+      "nodeId": 3344,
+      "name": "CompactOption0",
+      "pageId": 6,
+      "topLevelNodeId": 3180,
+      "visible": false,
+      "referenceOnly": true,
+      "interpretation": "prototype_evidence_not_runtime_contract",
+      "interaction": {
+        "trigger": {
+          "type": "onClick"
+        },
+        "actions": [
+          {
+            "type": "closeOverlay"
+          }
+        ],
+        "transition": {
+          "type": "instant"
+        },
+        "duration_ms": 300,
+        "easing": "easeOut"
+      }
+    },
+    {
+      "nodeId": 3347,
+      "name": "CompactOption1",
+      "pageId": 3,
+      "topLevelNodeId": 3050,
+      "visible": true,
+      "referenceOnly": false,
+      "interpretation": "prototype_evidence_not_runtime_contract",
+      "interaction": {
+        "trigger": {
+          "type": "onClick"
+        },
+        "actions": [
+          {
+            "type": "closeOverlay"
+          }
+        ],
+        "transition": {
+          "type": "instant"
+        },
+        "duration_ms": 300,
+        "easing": "easeOut"
+      }
+    },
+    {
+      "nodeId": 3350,
+      "name": "CompactOption1",
+      "pageId": 3,
+      "topLevelNodeId": 3067,
+      "visible": false,
+      "referenceOnly": true,
+      "interpretation": "prototype_evidence_not_runtime_contract",
+      "interaction": {
+        "trigger": {
+          "type": "onClick"
+        },
+        "actions": [
+          {
+            "type": "closeOverlay"
+          }
+        ],
+        "transition": {
+          "type": "instant"
+        },
+        "duration_ms": 300,
+        "easing": "easeOut"
+      }
+    },
+    {
+      "nodeId": 3353,
+      "name": "CompactOption1",
+      "pageId": 6,
+      "topLevelNodeId": 3180,
+      "visible": false,
+      "referenceOnly": true,
+      "interpretation": "prototype_evidence_not_runtime_contract",
+      "interaction": {
+        "trigger": {
+          "type": "onClick"
+        },
+        "actions": [
+          {
+            "type": "closeOverlay"
+          }
+        ],
+        "transition": {
+          "type": "instant"
+        },
+        "duration_ms": 300,
+        "easing": "easeOut"
+      }
+    },
+    {
+      "nodeId": 3356,
+      "name": "CompactOption0",
+      "pageId": 3,
+      "topLevelNodeId": 3050,
+      "visible": true,
+      "referenceOnly": false,
+      "interpretation": "prototype_evidence_not_runtime_contract",
+      "interaction": {
+        "trigger": {
+          "type": "onClick"
+        },
+        "actions": [
+          {
+            "type": "closeOverlay"
+          }
+        ],
+        "transition": {
+          "type": "instant"
+        },
+        "duration_ms": 300,
+        "easing": "easeOut"
+      }
+    },
+    {
+      "nodeId": 3359,
+      "name": "CompactOption1",
+      "pageId": 3,
+      "topLevelNodeId": 3050,
+      "visible": true,
+      "referenceOnly": false,
+      "interpretation": "prototype_evidence_not_runtime_contract",
+      "interaction": {
+        "trigger": {
+          "type": "onClick"
+        },
+        "actions": [
+          {
+            "type": "closeOverlay"
+          }
+        ],
+        "transition": {
+          "type": "instant"
+        },
+        "duration_ms": 300,
+        "easing": "easeOut"
+      }
+    },
+    {
+      "nodeId": 3406,
+      "name": "CompactOption0",
+      "pageId": 3,
+      "topLevelNodeId": 3375,
+      "visible": true,
+      "referenceOnly": false,
+      "interpretation": "prototype_evidence_not_runtime_contract",
+      "interaction": {
+        "trigger": {
+          "type": "onClick"
+        },
+        "actions": [
+          {
+            "type": "closeOverlay"
+          }
+        ],
+        "transition": {
+          "type": "instant"
+        },
+        "duration_ms": 300,
+        "easing": "easeOut"
+      }
+    },
+    {
+      "nodeId": 3409,
+      "name": "CompactOption1",
+      "pageId": 3,
+      "topLevelNodeId": 3375,
+      "visible": true,
+      "referenceOnly": false,
+      "interpretation": "prototype_evidence_not_runtime_contract",
+      "interaction": {
+        "trigger": {
+          "type": "onClick"
+        },
+        "actions": [
+          {
+            "type": "closeOverlay"
+          }
+        ],
+        "transition": {
+          "type": "instant"
+        },
+        "duration_ms": 300,
+        "easing": "easeOut"
+      }
+    },
+    {
+      "nodeId": 3412,
+      "name": "CompactOption2",
+      "pageId": 3,
+      "topLevelNodeId": 3375,
+      "visible": true,
+      "referenceOnly": false,
+      "interpretation": "prototype_evidence_not_runtime_contract",
+      "interaction": {
+        "trigger": {
+          "type": "onClick"
+        },
+        "actions": [
+          {
+            "type": "closeOverlay"
+          }
+        ],
+        "transition": {
+          "type": "instant"
+        },
+        "duration_ms": 300,
+        "easing": "easeOut"
+      }
+    },
+    {
+      "nodeId": 3415,
+      "name": "CompactOption3",
+      "pageId": 3,
+      "topLevelNodeId": 3375,
+      "visible": true,
+      "referenceOnly": false,
+      "interpretation": "prototype_evidence_not_runtime_contract",
+      "interaction": {
+        "trigger": {
+          "type": "onClick"
+        },
+        "actions": [
+          {
+            "type": "closeOverlay"
+          }
+        ],
+        "transition": {
+          "type": "instant"
+        },
+        "duration_ms": 300,
+        "easing": "easeOut"
+      }
+    },
+    {
+      "nodeId": 3426,
+      "name": "CompactOption0",
+      "pageId": 3,
+      "topLevelNodeId": 3375,
+      "visible": true,
+      "referenceOnly": false,
+      "interpretation": "prototype_evidence_not_runtime_contract",
+      "interaction": {
+        "trigger": {
+          "type": "onClick"
+        },
+        "actions": [
+          {
+            "type": "closeOverlay"
+          }
+        ],
+        "transition": {
+          "type": "instant"
+        },
+        "duration_ms": 300,
+        "easing": "easeOut"
+      }
+    },
+    {
+      "nodeId": 3429,
+      "name": "CompactOption1",
+      "pageId": 3,
+      "topLevelNodeId": 3375,
+      "visible": true,
+      "referenceOnly": false,
+      "interpretation": "prototype_evidence_not_runtime_contract",
+      "interaction": {
+        "trigger": {
+          "type": "onClick"
+        },
+        "actions": [
+          {
+            "type": "closeOverlay"
+          }
+        ],
+        "transition": {
+          "type": "instant"
+        },
+        "duration_ms": 300,
+        "easing": "easeOut"
+      }
+    },
+    {
+      "nodeId": 3457,
+      "name": "Input/Selector",
+      "pageId": 6,
+      "topLevelNodeId": 3454,
+      "visible": true,
+      "referenceOnly": false,
+      "interpretation": "prototype_evidence_not_runtime_contract",
+      "interaction": {
+        "trigger": {
+          "type": "onClick"
+        },
+        "actions": [
+          {
+            "type": "conditional",
+            "blocks": [
+              {
+                "condition": {
+                  "op": {
+                    "op": "equals",
+                    "args": [
+                      {
+                        "value": {
+                          "type": "alias",
+                          "value": "VariableID:212"
+                        }
+                      },
+                      {
+                        "value": {
+                          "type": "string",
+                          "value": "11-5 (昨天)"
+                        }
+                      }
+                    ]
+                  }
+                },
+                "actions": [
+                  {
+                    "type": "openOverlay",
+                    "dest": 3496,
+                    "position": "manual",
+                    "close_on_outside": true,
+                    "background": {
+                      "r": 0.0,
+                      "g": 0.0,
+                      "b": 0.0,
+                      "a": 0.0
+                    },
+                    "offset": [
+                      0.0,
+                      48.0
+                    ],
+                    "anchor": "triggerOutside"
+                  }
+                ]
+              },
+              {
+                "condition": {
+                  "op": {
+                    "op": "equals",
+                    "args": [
+                      {
+                        "value": {
+                          "type": "alias",
+                          "value": "VariableID:212"
+                        }
+                      },
+                      {
+                        "value": {
+                          "type": "string",
+                          "value": "11-4 (周三)"
+                        }
+                      }
+                    ]
+                  }
+                },
+                "actions": [
+                  {
+                    "type": "openOverlay",
+                    "dest": 3518,
+                    "position": "manual",
+                    "close_on_outside": true,
+                    "background": {
+                      "r": 0.0,
+                      "g": 0.0,
+                      "b": 0.0,
+                      "a": 0.0
+                    },
+                    "offset": [
+                      0.0,
+                      48.0
+                    ],
+                    "anchor": "triggerOutside"
+                  }
+                ]
+              },
+              {
+                "condition": {
+                  "op": {
+                    "op": "equals",
+                    "args": [
+                      {
+                        "value": {
+                          "type": "alias",
+                          "value": "VariableID:212"
+                        }
+                      },
+                      {
+                        "value": {
+                          "type": "string",
+                          "value": "11-3 (周二)"
+                        }
+                      }
+                    ]
+                  }
+                },
+                "actions": [
+                  {
+                    "type": "openOverlay",
+                    "dest": 3540,
+                    "position": "manual",
+                    "close_on_outside": true,
+                    "background": {
+                      "r": 0.0,
+                      "g": 0.0,
+                      "b": 0.0,
+                      "a": 0.0
+                    },
+                    "offset": [
+                      0.0,
+                      48.0
+                    ],
+                    "anchor": "triggerOutside"
+                  }
+                ]
+              },
+              {
+                "actions": [
+                  {
+                    "type": "openOverlay",
+                    "dest": 3474,
+                    "position": "manual",
+                    "close_on_outside": true,
+                    "background": {
+                      "r": 0.0,
+                      "g": 0.0,
+                      "b": 0.0,
+                      "a": 0.0
+                    },
+                    "offset": [
+                      0.0,
+                      48.0
+                    ],
+                    "anchor": "triggerOutside"
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "transition": {
+          "type": "instant"
+        },
+        "duration_ms": 300,
+        "easing": "easeOut"
+      }
+    },
+    {
+      "nodeId": 3468,
+      "name": "Input/Selector",
+      "pageId": 6,
+      "topLevelNodeId": 3454,
+      "visible": true,
+      "referenceOnly": false,
+      "interpretation": "prototype_evidence_not_runtime_contract",
+      "interaction": {
+        "trigger": {
+          "type": "onClick"
+        },
+        "actions": [
+          {
+            "type": "conditional",
+            "blocks": [
+              {
+                "condition": {
+                  "op": {
+                    "op": "equals",
+                    "args": [
+                      {
+                        "value": {
+                          "type": "alias",
+                          "value": "VariableID:213"
+                        }
+                      },
+                      {
+                        "value": {
+                          "type": "string",
+                          "value": "贴片2（17:00–24:00）"
+                        }
+                      }
+                    ]
+                  }
+                },
+                "actions": [
+                  {
+                    "type": "openOverlay",
+                    "dest": 3576,
+                    "position": "manual",
+                    "close_on_outside": true,
+                    "background": {
+                      "r": 0.0,
+                      "g": 0.0,
+                      "b": 0.0,
+                      "a": 0.0
+                    },
+                    "offset": [
+                      0.0,
+                      48.0
+                    ],
+                    "anchor": "triggerOutside"
+                  }
+                ]
+              },
+              {
+                "actions": [
+                  {
+                    "type": "openOverlay",
+                    "dest": 3562,
+                    "position": "manual",
+                    "close_on_outside": true,
+                    "background": {
+                      "r": 0.0,
+                      "g": 0.0,
+                      "b": 0.0,
+                      "a": 0.0
+                    },
+                    "offset": [
+                      0.0,
+                      48.0
+                    ],
+                    "anchor": "triggerOutside"
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "transition": {
+          "type": "instant"
+        },
+        "duration_ms": 300,
+        "easing": "easeOut"
+      }
+    },
+    {
+      "nodeId": 3474,
+      "name": "Demo / Compact Date 0",
+      "pageId": 6,
+      "topLevelNodeId": 3474,
+      "visible": true,
+      "referenceOnly": false,
+      "interpretation": "prototype_evidence_not_runtime_contract",
+      "interaction": {
+        "trigger": {
+          "type": "keyPress",
+          "key": "Escape"
+        },
+        "actions": [
+          {
+            "type": "closeOverlay"
+          }
+        ],
+        "transition": {
+          "type": "instant"
+        },
+        "duration_ms": 300,
+        "easing": "easeOut"
+      }
+    },
+    {
+      "nodeId": 3484,
+      "name": "CompactOption0",
+      "pageId": 6,
+      "topLevelNodeId": 3474,
+      "visible": true,
+      "referenceOnly": false,
+      "interpretation": "prototype_evidence_not_runtime_contract",
+      "interaction": {
+        "trigger": {
+          "type": "onClick"
+        },
+        "actions": [
+          {
+            "type": "setVariable",
+            "variable": "VariableID:212",
+            "value": "11-6 (今天)"
+          },
+          {
+            "type": "closeOverlay"
+          }
+        ],
+        "transition": {
+          "type": "instant"
+        },
+        "duration_ms": 300,
+        "easing": "easeOut"
+      }
+    },
+    {
+      "nodeId": 3487,
+      "name": "CompactOption1",
+      "pageId": 6,
+      "topLevelNodeId": 3474,
+      "visible": true,
+      "referenceOnly": false,
+      "interpretation": "prototype_evidence_not_runtime_contract",
+      "interaction": {
+        "trigger": {
+          "type": "onClick"
+        },
+        "actions": [
+          {
+            "type": "setVariable",
+            "variable": "VariableID:212",
+            "value": "11-5 (昨天)"
+          },
+          {
+            "type": "closeOverlay"
+          }
+        ],
+        "transition": {
+          "type": "instant"
+        },
+        "duration_ms": 300,
+        "easing": "easeOut"
+      }
+    },
+    {
+      "nodeId": 3490,
+      "name": "CompactOption2",
+      "pageId": 6,
+      "topLevelNodeId": 3474,
+      "visible": true,
+      "referenceOnly": false,
+      "interpretation": "prototype_evidence_not_runtime_contract",
+      "interaction": {
+        "trigger": {
+          "type": "onClick"
+        },
+        "actions": [
+          {
+            "type": "setVariable",
+            "variable": "VariableID:212",
+            "value": "11-4 (周三)"
+          },
+          {
+            "type": "closeOverlay"
+          }
+        ],
+        "transition": {
+          "type": "instant"
+        },
+        "duration_ms": 300,
+        "easing": "easeOut"
+      }
+    },
+    {
+      "nodeId": 3493,
+      "name": "CompactOption3",
+      "pageId": 6,
+      "topLevelNodeId": 3474,
+      "visible": true,
+      "referenceOnly": false,
+      "interpretation": "prototype_evidence_not_runtime_contract",
+      "interaction": {
+        "trigger": {
+          "type": "onClick"
+        },
+        "actions": [
+          {
+            "type": "setVariable",
+            "variable": "VariableID:212",
+            "value": "11-3 (周二)"
+          },
+          {
+            "type": "closeOverlay"
+          }
+        ],
+        "transition": {
+          "type": "instant"
+        },
+        "duration_ms": 300,
+        "easing": "easeOut"
+      }
+    },
+    {
+      "nodeId": 3496,
+      "name": "Demo / Compact Date 1",
+      "pageId": 6,
+      "topLevelNodeId": 3496,
+      "visible": true,
+      "referenceOnly": false,
+      "interpretation": "prototype_evidence_not_runtime_contract",
+      "interaction": {
+        "trigger": {
+          "type": "keyPress",
+          "key": "Escape"
+        },
+        "actions": [
+          {
+            "type": "closeOverlay"
+          }
+        ],
+        "transition": {
+          "type": "instant"
+        },
+        "duration_ms": 300,
+        "easing": "easeOut"
+      }
+    },
+    {
+      "nodeId": 3506,
+      "name": "CompactOption0",
+      "pageId": 6,
+      "topLevelNodeId": 3496,
+      "visible": true,
+      "referenceOnly": false,
+      "interpretation": "prototype_evidence_not_runtime_contract",
+      "interaction": {
+        "trigger": {
+          "type": "onClick"
+        },
+        "actions": [
+          {
+            "type": "setVariable",
+            "variable": "VariableID:212",
+            "value": "11-6 (今天)"
+          },
+          {
+            "type": "closeOverlay"
+          }
+        ],
+        "transition": {
+          "type": "instant"
+        },
+        "duration_ms": 300,
+        "easing": "easeOut"
+      }
+    },
+    {
+      "nodeId": 3509,
+      "name": "CompactOption1",
+      "pageId": 6,
+      "topLevelNodeId": 3496,
+      "visible": true,
+      "referenceOnly": false,
+      "interpretation": "prototype_evidence_not_runtime_contract",
+      "interaction": {
+        "trigger": {
+          "type": "onClick"
+        },
+        "actions": [
+          {
+            "type": "setVariable",
+            "variable": "VariableID:212",
+            "value": "11-5 (昨天)"
+          },
+          {
+            "type": "closeOverlay"
+          }
+        ],
+        "transition": {
+          "type": "instant"
+        },
+        "duration_ms": 300,
+        "easing": "easeOut"
+      }
+    },
+    {
+      "nodeId": 3512,
+      "name": "CompactOption2",
+      "pageId": 6,
+      "topLevelNodeId": 3496,
+      "visible": true,
+      "referenceOnly": false,
+      "interpretation": "prototype_evidence_not_runtime_contract",
+      "interaction": {
+        "trigger": {
+          "type": "onClick"
+        },
+        "actions": [
+          {
+            "type": "setVariable",
+            "variable": "VariableID:212",
+            "value": "11-4 (周三)"
+          },
+          {
+            "type": "closeOverlay"
+          }
+        ],
+        "transition": {
+          "type": "instant"
+        },
+        "duration_ms": 300,
+        "easing": "easeOut"
+      }
+    },
+    {
+      "nodeId": 3515,
+      "name": "CompactOption3",
+      "pageId": 6,
+      "topLevelNodeId": 3496,
+      "visible": true,
+      "referenceOnly": false,
+      "interpretation": "prototype_evidence_not_runtime_contract",
+      "interaction": {
+        "trigger": {
+          "type": "onClick"
+        },
+        "actions": [
+          {
+            "type": "setVariable",
+            "variable": "VariableID:212",
+            "value": "11-3 (周二)"
+          },
+          {
+            "type": "closeOverlay"
+          }
+        ],
+        "transition": {
+          "type": "instant"
+        },
+        "duration_ms": 300,
+        "easing": "easeOut"
+      }
+    },
+    {
+      "nodeId": 3518,
+      "name": "Demo / Compact Date 2",
+      "pageId": 6,
+      "topLevelNodeId": 3518,
+      "visible": true,
+      "referenceOnly": false,
+      "interpretation": "prototype_evidence_not_runtime_contract",
+      "interaction": {
+        "trigger": {
+          "type": "keyPress",
+          "key": "Escape"
+        },
+        "actions": [
+          {
+            "type": "closeOverlay"
+          }
+        ],
+        "transition": {
+          "type": "instant"
+        },
+        "duration_ms": 300,
+        "easing": "easeOut"
+      }
+    },
+    {
+      "nodeId": 3528,
+      "name": "CompactOption0",
+      "pageId": 6,
+      "topLevelNodeId": 3518,
+      "visible": true,
+      "referenceOnly": false,
+      "interpretation": "prototype_evidence_not_runtime_contract",
+      "interaction": {
+        "trigger": {
+          "type": "onClick"
+        },
+        "actions": [
+          {
+            "type": "setVariable",
+            "variable": "VariableID:212",
+            "value": "11-6 (今天)"
+          },
+          {
+            "type": "closeOverlay"
+          }
+        ],
+        "transition": {
+          "type": "instant"
+        },
+        "duration_ms": 300,
+        "easing": "easeOut"
+      }
+    },
+    {
+      "nodeId": 3531,
+      "name": "CompactOption1",
+      "pageId": 6,
+      "topLevelNodeId": 3518,
+      "visible": true,
+      "referenceOnly": false,
+      "interpretation": "prototype_evidence_not_runtime_contract",
+      "interaction": {
+        "trigger": {
+          "type": "onClick"
+        },
+        "actions": [
+          {
+            "type": "setVariable",
+            "variable": "VariableID:212",
+            "value": "11-5 (昨天)"
+          },
+          {
+            "type": "closeOverlay"
+          }
+        ],
+        "transition": {
+          "type": "instant"
+        },
+        "duration_ms": 300,
+        "easing": "easeOut"
+      }
+    },
+    {
+      "nodeId": 3534,
+      "name": "CompactOption2",
+      "pageId": 6,
+      "topLevelNodeId": 3518,
+      "visible": true,
+      "referenceOnly": false,
+      "interpretation": "prototype_evidence_not_runtime_contract",
+      "interaction": {
+        "trigger": {
+          "type": "onClick"
+        },
+        "actions": [
+          {
+            "type": "setVariable",
+            "variable": "VariableID:212",
+            "value": "11-4 (周三)"
+          },
+          {
+            "type": "closeOverlay"
+          }
+        ],
+        "transition": {
+          "type": "instant"
+        },
+        "duration_ms": 300,
+        "easing": "easeOut"
+      }
+    },
+    {
+      "nodeId": 3537,
+      "name": "CompactOption3",
+      "pageId": 6,
+      "topLevelNodeId": 3518,
+      "visible": true,
+      "referenceOnly": false,
+      "interpretation": "prototype_evidence_not_runtime_contract",
+      "interaction": {
+        "trigger": {
+          "type": "onClick"
+        },
+        "actions": [
+          {
+            "type": "setVariable",
+            "variable": "VariableID:212",
+            "value": "11-3 (周二)"
+          },
+          {
+            "type": "closeOverlay"
+          }
+        ],
+        "transition": {
+          "type": "instant"
+        },
+        "duration_ms": 300,
+        "easing": "easeOut"
+      }
+    },
+    {
+      "nodeId": 3540,
+      "name": "Demo / Compact Date 3",
+      "pageId": 6,
+      "topLevelNodeId": 3540,
+      "visible": true,
+      "referenceOnly": false,
+      "interpretation": "prototype_evidence_not_runtime_contract",
+      "interaction": {
+        "trigger": {
+          "type": "keyPress",
+          "key": "Escape"
+        },
+        "actions": [
+          {
+            "type": "closeOverlay"
+          }
+        ],
+        "transition": {
+          "type": "instant"
+        },
+        "duration_ms": 300,
+        "easing": "easeOut"
+      }
+    },
+    {
+      "nodeId": 3550,
+      "name": "CompactOption0",
+      "pageId": 6,
+      "topLevelNodeId": 3540,
+      "visible": true,
+      "referenceOnly": false,
+      "interpretation": "prototype_evidence_not_runtime_contract",
+      "interaction": {
+        "trigger": {
+          "type": "onClick"
+        },
+        "actions": [
+          {
+            "type": "setVariable",
+            "variable": "VariableID:212",
+            "value": "11-6 (今天)"
+          },
+          {
+            "type": "closeOverlay"
+          }
+        ],
+        "transition": {
+          "type": "instant"
+        },
+        "duration_ms": 300,
+        "easing": "easeOut"
+      }
+    },
+    {
+      "nodeId": 3553,
+      "name": "CompactOption1",
+      "pageId": 6,
+      "topLevelNodeId": 3540,
+      "visible": true,
+      "referenceOnly": false,
+      "interpretation": "prototype_evidence_not_runtime_contract",
+      "interaction": {
+        "trigger": {
+          "type": "onClick"
+        },
+        "actions": [
+          {
+            "type": "setVariable",
+            "variable": "VariableID:212",
+            "value": "11-5 (昨天)"
+          },
+          {
+            "type": "closeOverlay"
+          }
+        ],
+        "transition": {
+          "type": "instant"
+        },
+        "duration_ms": 300,
+        "easing": "easeOut"
+      }
+    },
+    {
+      "nodeId": 3556,
+      "name": "CompactOption2",
+      "pageId": 6,
+      "topLevelNodeId": 3540,
+      "visible": true,
+      "referenceOnly": false,
+      "interpretation": "prototype_evidence_not_runtime_contract",
+      "interaction": {
+        "trigger": {
+          "type": "onClick"
+        },
+        "actions": [
+          {
+            "type": "setVariable",
+            "variable": "VariableID:212",
+            "value": "11-4 (周三)"
+          },
+          {
+            "type": "closeOverlay"
+          }
+        ],
+        "transition": {
+          "type": "instant"
+        },
+        "duration_ms": 300,
+        "easing": "easeOut"
+      }
+    },
+    {
+      "nodeId": 3559,
+      "name": "CompactOption3",
+      "pageId": 6,
+      "topLevelNodeId": 3540,
+      "visible": true,
+      "referenceOnly": false,
+      "interpretation": "prototype_evidence_not_runtime_contract",
+      "interaction": {
+        "trigger": {
+          "type": "onClick"
+        },
+        "actions": [
+          {
+            "type": "setVariable",
+            "variable": "VariableID:212",
+            "value": "11-3 (周二)"
+          },
+          {
+            "type": "closeOverlay"
+          }
+        ],
+        "transition": {
+          "type": "instant"
+        },
+        "duration_ms": 300,
+        "easing": "easeOut"
+      }
+    },
+    {
+      "nodeId": 3562,
+      "name": "Demo / Compact Patch 0",
+      "pageId": 6,
+      "topLevelNodeId": 3562,
+      "visible": true,
+      "referenceOnly": false,
+      "interpretation": "prototype_evidence_not_runtime_contract",
+      "interaction": {
+        "trigger": {
+          "type": "keyPress",
+          "key": "Escape"
+        },
+        "actions": [
+          {
+            "type": "closeOverlay"
+          }
+        ],
+        "transition": {
+          "type": "instant"
+        },
+        "duration_ms": 300,
+        "easing": "easeOut"
+      }
+    },
+    {
+      "nodeId": 3570,
+      "name": "CompactOption0",
+      "pageId": 6,
+      "topLevelNodeId": 3562,
+      "visible": true,
+      "referenceOnly": false,
+      "interpretation": "prototype_evidence_not_runtime_contract",
+      "interaction": {
+        "trigger": {
+          "type": "onClick"
+        },
+        "actions": [
+          {
+            "type": "setVariable",
+            "variable": "VariableID:213",
+            "value": "贴片1（08:00–20:00）"
+          },
+          {
+            "type": "closeOverlay"
+          }
+        ],
+        "transition": {
+          "type": "instant"
+        },
+        "duration_ms": 300,
+        "easing": "easeOut"
+      }
+    },
+    {
+      "nodeId": 3573,
+      "name": "CompactOption1",
+      "pageId": 6,
+      "topLevelNodeId": 3562,
+      "visible": true,
+      "referenceOnly": false,
+      "interpretation": "prototype_evidence_not_runtime_contract",
+      "interaction": {
+        "trigger": {
+          "type": "onClick"
+        },
+        "actions": [
+          {
+            "type": "setVariable",
+            "variable": "VariableID:213",
+            "value": "贴片2（17:00–24:00）"
+          },
+          {
+            "type": "closeOverlay"
+          }
+        ],
+        "transition": {
+          "type": "instant"
+        },
+        "duration_ms": 300,
+        "easing": "easeOut"
+      }
+    },
+    {
+      "nodeId": 3576,
+      "name": "Demo / Compact Patch 1",
+      "pageId": 6,
+      "topLevelNodeId": 3576,
+      "visible": true,
+      "referenceOnly": false,
+      "interpretation": "prototype_evidence_not_runtime_contract",
+      "interaction": {
+        "trigger": {
+          "type": "keyPress",
+          "key": "Escape"
+        },
+        "actions": [
+          {
+            "type": "closeOverlay"
+          }
+        ],
+        "transition": {
+          "type": "instant"
+        },
+        "duration_ms": 300,
+        "easing": "easeOut"
+      }
+    },
+    {
+      "nodeId": 3584,
+      "name": "CompactOption0",
+      "pageId": 6,
+      "topLevelNodeId": 3576,
+      "visible": true,
+      "referenceOnly": false,
+      "interpretation": "prototype_evidence_not_runtime_contract",
+      "interaction": {
+        "trigger": {
+          "type": "onClick"
+        },
+        "actions": [
+          {
+            "type": "setVariable",
+            "variable": "VariableID:213",
+            "value": "贴片1（08:00–20:00）"
+          },
+          {
+            "type": "closeOverlay"
+          }
+        ],
+        "transition": {
+          "type": "instant"
+        },
+        "duration_ms": 300,
+        "easing": "easeOut"
+      }
+    },
+    {
+      "nodeId": 3587,
+      "name": "CompactOption1",
+      "pageId": 6,
+      "topLevelNodeId": 3576,
+      "visible": true,
+      "referenceOnly": false,
+      "interpretation": "prototype_evidence_not_runtime_contract",
+      "interaction": {
+        "trigger": {
+          "type": "onClick"
+        },
+        "actions": [
+          {
+            "type": "setVariable",
+            "variable": "VariableID:213",
+            "value": "贴片2（17:00–24:00）"
+          },
+          {
+            "type": "closeOverlay"
+          }
+        ],
+        "transition": {
+          "type": "instant"
+        },
+        "duration_ms": 300,
+        "easing": "easeOut"
+      }
+    },
+    {
+      "nodeId": 7565,
+      "name": "CompactOption0",
+      "pageId": 4047,
+      "topLevelNodeId": 6979,
+      "visible": true,
+      "referenceOnly": false,
+      "interpretation": "prototype_evidence_not_runtime_contract",
+      "interaction": {
+        "trigger": {
+          "type": "onClick"
+        },
+        "actions": [
+          {
+            "type": "closeOverlay"
+          }
+        ],
+        "transition": {
+          "type": "instant"
+        },
+        "duration_ms": 300,
+        "easing": "easeOut"
+      }
+    },
+    {
+      "nodeId": 7568,
+      "name": "CompactOption1",
+      "pageId": 4047,
+      "topLevelNodeId": 6979,
+      "visible": true,
+      "referenceOnly": false,
+      "interpretation": "prototype_evidence_not_runtime_contract",
+      "interaction": {
+        "trigger": {
+          "type": "onClick"
+        },
+        "actions": [
+          {
+            "type": "closeOverlay"
+          }
+        ],
+        "transition": {
+          "type": "instant"
+        },
+        "duration_ms": 300,
+        "easing": "easeOut"
+      }
+    },
+    {
+      "nodeId": 7571,
+      "name": "CompactOption2",
+      "pageId": 4047,
+      "topLevelNodeId": 6979,
+      "visible": true,
+      "referenceOnly": false,
+      "interpretation": "prototype_evidence_not_runtime_contract",
+      "interaction": {
+        "trigger": {
+          "type": "onClick"
+        },
+        "actions": [
+          {
+            "type": "closeOverlay"
+          }
+        ],
+        "transition": {
+          "type": "instant"
+        },
+        "duration_ms": 300,
+        "easing": "easeOut"
+      }
+    },
+    {
+      "nodeId": 7574,
+      "name": "CompactOption3",
+      "pageId": 4047,
+      "topLevelNodeId": 6979,
+      "visible": true,
+      "referenceOnly": false,
+      "interpretation": "prototype_evidence_not_runtime_contract",
+      "interaction": {
+        "trigger": {
+          "type": "onClick"
+        },
+        "actions": [
+          {
+            "type": "closeOverlay"
+          }
+        ],
+        "transition": {
+          "type": "instant"
+        },
+        "duration_ms": 300,
+        "easing": "easeOut"
+      }
+    },
+    {
+      "nodeId": 7588,
+      "name": "CompactOption0",
+      "pageId": 4047,
+      "topLevelNodeId": 7129,
+      "visible": true,
+      "referenceOnly": false,
+      "interpretation": "prototype_evidence_not_runtime_contract",
+      "interaction": {
+        "trigger": {
+          "type": "onClick"
+        },
+        "actions": [
+          {
+            "type": "closeOverlay"
+          }
+        ],
+        "transition": {
+          "type": "instant"
+        },
+        "duration_ms": 300,
+        "easing": "easeOut"
+      }
+    },
+    {
+      "nodeId": 7591,
+      "name": "CompactOption1",
+      "pageId": 4047,
+      "topLevelNodeId": 7129,
+      "visible": true,
+      "referenceOnly": false,
+      "interpretation": "prototype_evidence_not_runtime_contract",
+      "interaction": {
+        "trigger": {
+          "type": "onClick"
+        },
+        "actions": [
+          {
+            "type": "closeOverlay"
+          }
+        ],
+        "transition": {
+          "type": "instant"
+        },
+        "duration_ms": 300,
+        "easing": "easeOut"
+      }
+    },
+    {
+      "nodeId": 7605,
+      "name": "H01 / 未连接设备",
+      "pageId": 4047,
+      "topLevelNodeId": 7602,
+      "visible": true,
+      "referenceOnly": false,
+      "interpretation": "prototype_evidence_not_runtime_contract",
+      "interaction": {
+        "trigger": {
+          "type": "onClick"
+        },
+        "actions": [
+          {
+            "type": "navigate",
+            "dest": 4049
+          }
+        ],
+        "transition": {
+          "type": "instant"
+        },
+        "duration_ms": 300,
+        "easing": "easeOut"
+      }
+    },
+    {
+      "nodeId": 7608,
+      "name": "H20 / 蓝牙权限未开启",
+      "pageId": 4047,
+      "topLevelNodeId": 7602,
+      "visible": true,
+      "referenceOnly": false,
+      "interpretation": "prototype_evidence_not_runtime_contract",
+      "interaction": {
+        "trigger": {
+          "type": "onClick"
+        },
+        "actions": [
+          {
+            "type": "navigate",
+            "dest": 4177
+          }
+        ],
+        "transition": {
+          "type": "instant"
+        },
+        "duration_ms": 300,
+        "easing": "easeOut"
+      }
+    },
+    {
+      "nodeId": 7611,
+      "name": "H02 / 已连接 · 待扫描贴片",
+      "pageId": 4047,
+      "topLevelNodeId": 7602,
+      "visible": true,
+      "referenceOnly": false,
+      "interpretation": "prototype_evidence_not_runtime_contract",
+      "interaction": {
+        "trigger": {
+          "type": "onClick"
+        },
+        "actions": [
+          {
+            "type": "navigate",
+            "dest": 4304
+          }
+        ],
+        "transition": {
+          "type": "instant"
+        },
+        "duration_ms": 300,
+        "easing": "easeOut"
+      }
+    },
+    {
+      "nodeId": 7614,
+      "name": "H21 / 相机权限未开启",
+      "pageId": 4047,
+      "topLevelNodeId": 7602,
+      "visible": true,
+      "referenceOnly": false,
+      "interpretation": "prototype_evidence_not_runtime_contract",
+      "interaction": {
+        "trigger": {
+          "type": "onClick"
+        },
+        "actions": [
+          {
+            "type": "navigate",
+            "dest": 4431
+          }
+        ],
+        "transition": {
+          "type": "instant"
+        },
+        "duration_ms": 300,
+        "easing": "easeOut"
+      }
+    },
+    {
+      "nodeId": 7617,
+      "name": "H03 / 准备就绪 · 手动开始",
+      "pageId": 4047,
+      "topLevelNodeId": 7602,
+      "visible": true,
+      "referenceOnly": false,
+      "interpretation": "prototype_evidence_not_runtime_contract",
+      "interaction": {
+        "trigger": {
+          "type": "onClick"
+        },
+        "actions": [
+          {
+            "type": "navigate",
+            "dest": 4558
+          }
+        ],
+        "transition": {
+          "type": "instant"
+        },
+        "duration_ms": 300,
+        "easing": "easeOut"
+      }
+    },
+    {
+      "nodeId": 7620,
+      "name": "H06 / 正在开始检测",
+      "pageId": 4047,
+      "topLevelNodeId": 7602,
+      "visible": true,
+      "referenceOnly": false,
+      "interpretation": "prototype_evidence_not_runtime_contract",
+      "interaction": {
+        "trigger": {
+          "type": "onClick"
+        },
+        "actions": [
+          {
+            "type": "navigate",
+            "dest": 4686
+          }
+        ],
+        "transition": {
+          "type": "instant"
+        },
+        "duration_ms": 300,
+        "easing": "easeOut"
+      }
+    },
+    {
+      "nodeId": 7623,
+      "name": "H12 / 开始检测失败",
+      "pageId": 4047,
+      "topLevelNodeId": 7602,
+      "visible": true,
+      "referenceOnly": false,
+      "interpretation": "prototype_evidence_not_runtime_contract",
+      "interaction": {
+        "trigger": {
+          "type": "onClick"
+        },
+        "actions": [
+          {
+            "type": "navigate",
+            "dest": 4813
+          }
+        ],
+        "transition": {
+          "type": "instant"
+        },
+        "duration_ms": 300,
+        "easing": "easeOut"
+      }
+    },
+    {
+      "nodeId": 7626,
+      "name": "H04 / 已开始 · 尚未取数",
+      "pageId": 4047,
+      "topLevelNodeId": 7602,
+      "visible": true,
+      "referenceOnly": false,
+      "interpretation": "prototype_evidence_not_runtime_contract",
+      "interaction": {
+        "trigger": {
+          "type": "onClick"
+        },
+        "actions": [
+          {
+            "type": "navigate",
+            "dest": 4940
+          }
+        ],
+        "transition": {
+          "type": "instant"
+        },
+        "duration_ms": 300,
+        "easing": "easeOut"
+      }
+    },
+    {
+      "nodeId": 7629,
+      "name": "H07 / 首次手动取数中",
+      "pageId": 4047,
+      "topLevelNodeId": 7602,
+      "visible": true,
+      "referenceOnly": false,
+      "interpretation": "prototype_evidence_not_runtime_contract",
+      "interaction": {
+        "trigger": {
+          "type": "onClick"
+        },
+        "actions": [
+          {
+            "type": "navigate",
+            "dest": 5067
+          }
+        ],
+        "transition": {
+          "type": "instant"
+        },
+        "duration_ms": 300,
+        "easing": "easeOut"
+      }
+    },
+    {
+      "nodeId": 7632,
+      "name": "H13 / 首次取数失败",
+      "pageId": 4047,
+      "topLevelNodeId": 7602,
+      "visible": true,
+      "referenceOnly": false,
+      "interpretation": "prototype_evidence_not_runtime_contract",
+      "interaction": {
+        "trigger": {
+          "type": "onClick"
+        },
+        "actions": [
+          {
+            "type": "navigate",
+            "dest": 5195
+          }
+        ],
+        "transition": {
+          "type": "instant"
+        },
+        "duration_ms": 300,
+        "easing": "easeOut"
+      }
+    },
+    {
+      "nodeId": 7635,
+      "name": "H16 / 尚无可获取数据",
+      "pageId": 4047,
+      "topLevelNodeId": 7602,
+      "visible": true,
+      "referenceOnly": false,
+      "interpretation": "prototype_evidence_not_runtime_contract",
+      "interaction": {
+        "trigger": {
+          "type": "onClick"
+        },
+        "actions": [
+          {
+            "type": "navigate",
+            "dest": 5322
+          }
+        ],
+        "transition": {
+          "type": "instant"
+        },
+        "duration_ms": 300,
+        "easing": "easeOut"
+      }
+    },
+    {
+      "nodeId": 7638,
+      "name": "H05 / 已获取读数 · 常态",
+      "pageId": 4047,
+      "topLevelNodeId": 7602,
+      "visible": true,
+      "referenceOnly": false,
+      "interpretation": "prototype_evidence_not_runtime_contract",
+      "interaction": {
+        "trigger": {
+          "type": "onClick"
+        },
+        "actions": [
+          {
+            "type": "navigate",
+            "dest": 5449
+          }
+        ],
+        "transition": {
+          "type": "instant"
+        },
+        "duration_ms": 300,
+        "easing": "easeOut"
+      }
+    },
+    {
+      "nodeId": 7641,
+      "name": "H08 / 后续手动更新中",
+      "pageId": 4047,
+      "topLevelNodeId": 7602,
+      "visible": true,
+      "referenceOnly": false,
+      "interpretation": "prototype_evidence_not_runtime_contract",
+      "interaction": {
+        "trigger": {
+          "type": "onClick"
+        },
+        "actions": [
+          {
+            "type": "navigate",
+            "dest": 5599
+          }
+        ],
+        "transition": {
+          "type": "instant"
+        },
+        "duration_ms": 300,
+        "easing": "easeOut"
+      }
+    },
+    {
+      "nodeId": 7644,
+      "name": "H14 / 后续更新失败",
+      "pageId": 4047,
+      "topLevelNodeId": 7602,
+      "visible": true,
+      "referenceOnly": false,
+      "interpretation": "prototype_evidence_not_runtime_contract",
+      "interaction": {
+        "trigger": {
+          "type": "onClick"
+        },
+        "actions": [
+          {
+            "type": "navigate",
+            "dest": 5750
+          }
+        ],
+        "transition": {
+          "type": "instant"
+        },
+        "duration_ms": 300,
+        "easing": "easeOut"
+      }
+    },
+    {
+      "nodeId": 7647,
+      "name": "H15 / 没有新的监测节点",
+      "pageId": 4047,
+      "topLevelNodeId": 7602,
+      "visible": true,
+      "referenceOnly": false,
+      "interpretation": "prototype_evidence_not_runtime_contract",
+      "interaction": {
+        "trigger": {
+          "type": "onClick"
+        },
+        "actions": [
+          {
+            "type": "navigate",
+            "dest": 5900
+          }
+        ],
+        "transition": {
+          "type": "instant"
+        },
+        "duration_ms": 300,
+        "easing": "easeOut"
+      }
+    },
+    {
+      "nodeId": 7650,
+      "name": "H11 / 趋势选点",
+      "pageId": 4047,
+      "topLevelNodeId": 7602,
+      "visible": true,
+      "referenceOnly": false,
+      "interpretation": "prototype_evidence_not_runtime_contract",
+      "interaction": {
+        "trigger": {
+          "type": "onClick"
+        },
+        "actions": [
+          {
+            "type": "navigate",
+            "dest": 6050
+          }
+        ],
+        "transition": {
+          "type": "instant"
+        },
+        "duration_ms": 300,
+        "easing": "easeOut"
+      }
+    },
+    {
+      "nodeId": 7653,
+      "name": "H09 / 连接中断 · 保留数据",
+      "pageId": 4047,
+      "topLevelNodeId": 7602,
+      "visible": true,
+      "referenceOnly": false,
+      "interpretation": "prototype_evidence_not_runtime_contract",
+      "interaction": {
+        "trigger": {
+          "type": "onClick"
+        },
+        "actions": [
+          {
+            "type": "navigate",
+            "dest": 6200
+          }
+        ],
+        "transition": {
+          "type": "instant"
+        },
+        "duration_ms": 300,
+        "easing": "easeOut"
+      }
+    },
+    {
+      "nodeId": 7656,
+      "name": "H19 / 蓝牙关闭 · 保留数据",
+      "pageId": 4047,
+      "topLevelNodeId": 7602,
+      "visible": true,
+      "referenceOnly": false,
+      "interpretation": "prototype_evidence_not_runtime_contract",
+      "interaction": {
+        "trigger": {
+          "type": "onClick"
+        },
+        "actions": [
+          {
+            "type": "navigate",
+            "dest": 6351
+          }
+        ],
+        "transition": {
+          "type": "instant"
+        },
+        "duration_ms": 300,
+        "easing": "easeOut"
+      }
+    },
+    {
+      "nodeId": 7659,
+      "name": "H17 / 贴片临期",
+      "pageId": 4047,
+      "topLevelNodeId": 7602,
+      "visible": true,
+      "referenceOnly": false,
+      "interpretation": "prototype_evidence_not_runtime_contract",
+      "interaction": {
+        "trigger": {
+          "type": "onClick"
+        },
+        "actions": [
+          {
+            "type": "navigate",
+            "dest": 6507
+          }
+        ],
+        "transition": {
+          "type": "instant"
+        },
+        "duration_ms": 300,
+        "easing": "easeOut"
+      }
+    },
+    {
+      "nodeId": 7662,
+      "name": "H10 / 贴片到期 · 保留历史",
+      "pageId": 4047,
+      "topLevelNodeId": 7602,
+      "visible": true,
+      "referenceOnly": false,
+      "interpretation": "prototype_evidence_not_runtime_contract",
+      "interaction": {
+        "trigger": {
+          "type": "onClick"
+        },
+        "actions": [
+          {
+            "type": "navigate",
+            "dest": 6665
+          }
+        ],
+        "transition": {
+          "type": "instant"
+        },
+        "duration_ms": 300,
+        "easing": "easeOut"
+      }
+    },
+    {
+      "nodeId": 7665,
+      "name": "H18 / 通知权限未开启",
+      "pageId": 4047,
+      "topLevelNodeId": 7602,
+      "visible": true,
+      "referenceOnly": false,
+      "interpretation": "prototype_evidence_not_runtime_contract",
+      "interaction": {
+        "trigger": {
+          "type": "onClick"
+        },
+        "actions": [
+          {
+            "type": "navigate",
+            "dest": 6823
+          }
+        ],
+        "transition": {
+          "type": "instant"
+        },
+        "duration_ms": 300,
+        "easing": "easeOut"
+      }
+    },
+    {
+      "nodeId": 7668,
+      "name": "H22 / 日期下拉展开",
+      "pageId": 4047,
+      "topLevelNodeId": 7602,
+      "visible": true,
+      "referenceOnly": false,
+      "interpretation": "prototype_evidence_not_runtime_contract",
+      "interaction": {
+        "trigger": {
+          "type": "onClick"
+        },
+        "actions": [
+          {
+            "type": "navigate",
+            "dest": 6980
+          }
+        ],
+        "transition": {
+          "type": "instant"
+        },
+        "duration_ms": 300,
+        "easing": "easeOut"
+      }
+    },
+    {
+      "nodeId": 7671,
+      "name": "H23 / 贴片下拉展开",
+      "pageId": 4047,
+      "topLevelNodeId": 7602,
+      "visible": true,
+      "referenceOnly": false,
+      "interpretation": "prototype_evidence_not_runtime_contract",
+      "interaction": {
+        "trigger": {
+          "type": "onClick"
+        },
+        "actions": [
+          {
+            "type": "navigate",
+            "dest": 7130
+          }
+        ],
+        "transition": {
+          "type": "instant"
+        },
+        "duration_ms": 300,
+        "easing": "easeOut"
+      }
+    },
+    {
+      "nodeId": 7674,
+      "name": "H24 / 所选日期无历史记录",
+      "pageId": 4047,
+      "topLevelNodeId": 7602,
+      "visible": true,
+      "referenceOnly": false,
+      "interpretation": "prototype_evidence_not_runtime_contract",
+      "interaction": {
+        "trigger": {
+          "type": "onClick"
+        },
+        "actions": [
+          {
+            "type": "navigate",
+            "dest": 7280
+          }
+        ],
+        "transition": {
+          "type": "instant"
+        },
+        "duration_ms": 300,
+        "easing": "easeOut"
+      }
+    },
+    {
+      "nodeId": 7918,
+      "name": "CompactOption0",
+      "pageId": 4047,
+      "topLevelNodeId": 7678,
+      "visible": true,
+      "referenceOnly": false,
+      "interpretation": "prototype_evidence_not_runtime_contract",
+      "interaction": {
+        "trigger": {
+          "type": "onClick"
+        },
+        "actions": [
+          {
+            "type": "closeOverlay"
+          }
+        ],
+        "transition": {
+          "type": "instant"
+        },
+        "duration_ms": 300,
+        "easing": "easeOut"
+      }
+    },
+    {
+      "nodeId": 7921,
+      "name": "CompactOption1",
+      "pageId": 4047,
+      "topLevelNodeId": 7678,
+      "visible": true,
+      "referenceOnly": false,
+      "interpretation": "prototype_evidence_not_runtime_contract",
+      "interaction": {
+        "trigger": {
+          "type": "onClick"
+        },
+        "actions": [
+          {
+            "type": "closeOverlay"
+          }
+        ],
+        "transition": {
+          "type": "instant"
+        },
+        "duration_ms": 300,
+        "easing": "easeOut"
+      }
+    },
+    {
+      "nodeId": 7924,
+      "name": "CompactOption2",
+      "pageId": 4047,
+      "topLevelNodeId": 7678,
+      "visible": true,
+      "referenceOnly": false,
+      "interpretation": "prototype_evidence_not_runtime_contract",
+      "interaction": {
+        "trigger": {
+          "type": "onClick"
+        },
+        "actions": [
+          {
+            "type": "closeOverlay"
+          }
+        ],
+        "transition": {
+          "type": "instant"
+        },
+        "duration_ms": 300,
+        "easing": "easeOut"
+      }
+    },
+    {
+      "nodeId": 7927,
+      "name": "CompactOption3",
+      "pageId": 4047,
+      "topLevelNodeId": 7678,
+      "visible": true,
+      "referenceOnly": false,
+      "interpretation": "prototype_evidence_not_runtime_contract",
+      "interaction": {
+        "trigger": {
+          "type": "onClick"
+        },
+        "actions": [
+          {
+            "type": "closeOverlay"
+          }
+        ],
+        "transition": {
+          "type": "instant"
+        },
+        "duration_ms": 300,
+        "easing": "easeOut"
+      }
+    },
+    {
+      "nodeId": 7940,
+      "name": "CompactOption0",
+      "pageId": 4047,
+      "topLevelNodeId": 7678,
+      "visible": true,
+      "referenceOnly": false,
+      "interpretation": "prototype_evidence_not_runtime_contract",
+      "interaction": {
+        "trigger": {
+          "type": "onClick"
+        },
+        "actions": [
+          {
+            "type": "closeOverlay"
+          }
+        ],
+        "transition": {
+          "type": "instant"
+        },
+        "duration_ms": 300,
+        "easing": "easeOut"
+      }
+    },
+    {
+      "nodeId": 7943,
+      "name": "CompactOption1",
+      "pageId": 4047,
+      "topLevelNodeId": 7678,
+      "visible": true,
+      "referenceOnly": false,
+      "interpretation": "prototype_evidence_not_runtime_contract",
+      "interaction": {
+        "trigger": {
+          "type": "onClick"
+        },
+        "actions": [
+          {
+            "type": "closeOverlay"
+          }
+        ],
+        "transition": {
+          "type": "instant"
+        },
+        "duration_ms": 300,
+        "easing": "easeOut"
+      }
+    },
+    {
+      "nodeId": 7946,
+      "name": "CompactOption2",
+      "pageId": 4047,
+      "topLevelNodeId": 7678,
+      "visible": true,
+      "referenceOnly": false,
+      "interpretation": "prototype_evidence_not_runtime_contract",
+      "interaction": {
+        "trigger": {
+          "type": "onClick"
+        },
+        "actions": [
+          {
+            "type": "closeOverlay"
+          }
+        ],
+        "transition": {
+          "type": "instant"
+        },
+        "duration_ms": 300,
+        "easing": "easeOut"
+      }
+    },
+    {
+      "nodeId": 7949,
+      "name": "CompactOption3",
+      "pageId": 4047,
+      "topLevelNodeId": 7678,
+      "visible": true,
+      "referenceOnly": false,
+      "interpretation": "prototype_evidence_not_runtime_contract",
+      "interaction": {
+        "trigger": {
+          "type": "onClick"
+        },
+        "actions": [
+          {
+            "type": "closeOverlay"
+          }
+        ],
+        "transition": {
+          "type": "instant"
+        },
+        "duration_ms": 300,
+        "easing": "easeOut"
+      }
+    },
+    {
+      "nodeId": 7962,
+      "name": "CompactOption0",
+      "pageId": 4047,
+      "topLevelNodeId": 7678,
+      "visible": true,
+      "referenceOnly": false,
+      "interpretation": "prototype_evidence_not_runtime_contract",
+      "interaction": {
+        "trigger": {
+          "type": "onClick"
+        },
+        "actions": [
+          {
+            "type": "closeOverlay"
+          }
+        ],
+        "transition": {
+          "type": "instant"
+        },
+        "duration_ms": 300,
+        "easing": "easeOut"
+      }
+    },
+    {
+      "nodeId": 7965,
+      "name": "CompactOption1",
+      "pageId": 4047,
+      "topLevelNodeId": 7678,
+      "visible": true,
+      "referenceOnly": false,
+      "interpretation": "prototype_evidence_not_runtime_contract",
+      "interaction": {
+        "trigger": {
+          "type": "onClick"
+        },
+        "actions": [
+          {
+            "type": "closeOverlay"
+          }
+        ],
+        "transition": {
+          "type": "instant"
+        },
+        "duration_ms": 300,
+        "easing": "easeOut"
+      }
+    },
+    {
+      "nodeId": 7968,
+      "name": "CompactOption2",
+      "pageId": 4047,
+      "topLevelNodeId": 7678,
+      "visible": true,
+      "referenceOnly": false,
+      "interpretation": "prototype_evidence_not_runtime_contract",
+      "interaction": {
+        "trigger": {
+          "type": "onClick"
+        },
+        "actions": [
+          {
+            "type": "closeOverlay"
+          }
+        ],
+        "transition": {
+          "type": "instant"
+        },
+        "duration_ms": 300,
+        "easing": "easeOut"
+      }
+    },
+    {
+      "nodeId": 7971,
+      "name": "CompactOption3",
+      "pageId": 4047,
+      "topLevelNodeId": 7678,
+      "visible": true,
+      "referenceOnly": false,
+      "interpretation": "prototype_evidence_not_runtime_contract",
+      "interaction": {
+        "trigger": {
+          "type": "onClick"
+        },
+        "actions": [
+          {
+            "type": "closeOverlay"
+          }
+        ],
+        "transition": {
+          "type": "instant"
+        },
+        "duration_ms": 300,
+        "easing": "easeOut"
+      }
+    },
+    {
+      "nodeId": 7984,
+      "name": "CompactOption0",
+      "pageId": 4047,
+      "topLevelNodeId": 7678,
+      "visible": true,
+      "referenceOnly": false,
+      "interpretation": "prototype_evidence_not_runtime_contract",
+      "interaction": {
+        "trigger": {
+          "type": "onClick"
+        },
+        "actions": [
+          {
+            "type": "closeOverlay"
+          }
+        ],
+        "transition": {
+          "type": "instant"
+        },
+        "duration_ms": 300,
+        "easing": "easeOut"
+      }
+    },
+    {
+      "nodeId": 7987,
+      "name": "CompactOption1",
+      "pageId": 4047,
+      "topLevelNodeId": 7678,
+      "visible": true,
+      "referenceOnly": false,
+      "interpretation": "prototype_evidence_not_runtime_contract",
+      "interaction": {
+        "trigger": {
+          "type": "onClick"
+        },
+        "actions": [
+          {
+            "type": "closeOverlay"
+          }
+        ],
+        "transition": {
+          "type": "instant"
+        },
+        "duration_ms": 300,
+        "easing": "easeOut"
+      }
+    },
+    {
+      "nodeId": 7990,
+      "name": "CompactOption2",
+      "pageId": 4047,
+      "topLevelNodeId": 7678,
+      "visible": true,
+      "referenceOnly": false,
+      "interpretation": "prototype_evidence_not_runtime_contract",
+      "interaction": {
+        "trigger": {
+          "type": "onClick"
+        },
+        "actions": [
+          {
+            "type": "closeOverlay"
+          }
+        ],
+        "transition": {
+          "type": "instant"
+        },
+        "duration_ms": 300,
+        "easing": "easeOut"
+      }
+    },
+    {
+      "nodeId": 7993,
+      "name": "CompactOption3",
+      "pageId": 4047,
+      "topLevelNodeId": 7678,
+      "visible": true,
+      "referenceOnly": false,
+      "interpretation": "prototype_evidence_not_runtime_contract",
+      "interaction": {
+        "trigger": {
+          "type": "onClick"
+        },
+        "actions": [
+          {
+            "type": "closeOverlay"
+          }
+        ],
+        "transition": {
+          "type": "instant"
+        },
+        "duration_ms": 300,
+        "easing": "easeOut"
+      }
+    },
+    {
+      "nodeId": 8010,
+      "name": "CompactOption0",
+      "pageId": 4047,
+      "topLevelNodeId": 7678,
+      "visible": true,
+      "referenceOnly": false,
+      "interpretation": "prototype_evidence_not_runtime_contract",
+      "interaction": {
+        "trigger": {
+          "type": "onClick"
+        },
+        "actions": [
+          {
+            "type": "closeOverlay"
+          }
+        ],
+        "transition": {
+          "type": "instant"
+        },
+        "duration_ms": 300,
+        "easing": "easeOut"
+      }
+    },
+    {
+      "nodeId": 8013,
+      "name": "CompactOption1",
+      "pageId": 4047,
+      "topLevelNodeId": 7678,
+      "visible": true,
+      "referenceOnly": false,
+      "interpretation": "prototype_evidence_not_runtime_contract",
+      "interaction": {
+        "trigger": {
+          "type": "onClick"
+        },
+        "actions": [
+          {
+            "type": "closeOverlay"
+          }
+        ],
+        "transition": {
+          "type": "instant"
+        },
+        "duration_ms": 300,
+        "easing": "easeOut"
+      }
+    },
+    {
+      "nodeId": 8024,
+      "name": "CompactOption0",
+      "pageId": 4047,
+      "topLevelNodeId": 7678,
+      "visible": true,
+      "referenceOnly": false,
+      "interpretation": "prototype_evidence_not_runtime_contract",
+      "interaction": {
+        "trigger": {
+          "type": "onClick"
+        },
+        "actions": [
+          {
+            "type": "closeOverlay"
+          }
+        ],
+        "transition": {
+          "type": "instant"
+        },
+        "duration_ms": 300,
+        "easing": "easeOut"
+      }
+    },
+    {
+      "nodeId": 8027,
+      "name": "CompactOption1",
+      "pageId": 4047,
+      "topLevelNodeId": 7678,
+      "visible": true,
+      "referenceOnly": false,
+      "interpretation": "prototype_evidence_not_runtime_contract",
+      "interaction": {
+        "trigger": {
+          "type": "onClick"
+        },
+        "actions": [
+          {
+            "type": "closeOverlay"
+          }
+        ],
+        "transition": {
+          "type": "instant"
+        },
+        "duration_ms": 300,
+        "easing": "easeOut"
+      }
+    },
+    {
+      "nodeId": 8649,
+      "name": "Frame 3",
+      "pageId": 10251,
+      "topLevelNodeId": 8648,
+      "visible": true,
+      "referenceOnly": false,
+      "interpretation": "prototype_evidence_not_runtime_contract",
+      "interaction": {
+        "trigger": {
+          "type": "onClick"
+        },
+        "actions": [
+          {
+            "type": "navigate",
+            "dest": 8651
+          }
+        ],
+        "transition": {
+          "type": "instant"
+        },
+        "duration_ms": 300,
+        "easing": "easeOut"
+      }
+    },
+    {
+      "nodeId": 8665,
+      "name": "Frame 9",
+      "pageId": 10251,
+      "topLevelNodeId": 8651,
+      "visible": true,
+      "referenceOnly": false,
+      "interpretation": "prototype_evidence_not_runtime_contract",
+      "interaction": {
+        "trigger": {
+          "type": "onClick"
+        },
+        "actions": [
+          {
+            "type": "navigate",
+            "dest": 8909
+          }
+        ],
+        "transition": {
+          "type": "instant"
+        },
+        "duration_ms": 300,
+        "easing": "easeOut"
+      }
+    },
+    {
+      "nodeId": 8671,
+      "name": "Frame 10",
+      "pageId": 10251,
+      "topLevelNodeId": 8651,
+      "visible": true,
+      "referenceOnly": false,
+      "interpretation": "prototype_evidence_not_runtime_contract",
+      "interaction": {
+        "trigger": {
+          "type": "onClick"
+        },
+        "actions": [
+          {
+            "type": "navigate",
+            "dest": 8687
+          }
+        ],
+        "transition": {
+          "type": "instant"
+        },
+        "duration_ms": 300,
+        "easing": "easeOut"
+      }
+    },
+    {
+      "nodeId": 8702,
+      "name": "Frame 9",
+      "pageId": 10251,
+      "topLevelNodeId": 8687,
+      "visible": true,
+      "referenceOnly": false,
+      "interpretation": "prototype_evidence_not_runtime_contract",
+      "interaction": {
+        "trigger": {
+          "type": "onClick"
+        },
+        "actions": [
+          {
+            "type": "navigate",
+            "dest": 8909
+          }
+        ],
+        "transition": {
+          "type": "instant"
+        },
+        "duration_ms": 300,
+        "easing": "easeOut"
+      }
+    },
+    {
+      "nodeId": 8723,
+      "name": "Frame 13",
+      "pageId": 10251,
+      "topLevelNodeId": 8687,
+      "visible": true,
+      "referenceOnly": false,
+      "interpretation": "prototype_evidence_not_runtime_contract",
+      "interaction": {
+        "trigger": {
+          "type": "onClick"
+        },
+        "actions": [
+          {
+            "type": "navigate",
+            "dest": 8725
+          }
+        ],
+        "transition": {
+          "type": "instant"
+        },
+        "duration_ms": 300,
+        "easing": "easeOut"
+      }
+    },
+    {
+      "nodeId": 8734,
+      "name": "Frame 16",
+      "pageId": 10251,
+      "topLevelNodeId": 8725,
+      "visible": true,
+      "referenceOnly": false,
+      "interpretation": "prototype_evidence_not_runtime_contract",
+      "interaction": {
+        "trigger": {
+          "type": "onClick"
+        },
+        "actions": [
+          {
+            "type": "navigate",
+            "dest": 8776
+          }
+        ],
+        "transition": {
+          "type": "instant"
+        },
+        "duration_ms": 300,
+        "easing": "easeOut"
+      }
+    },
+    {
+      "nodeId": 8737,
+      "name": "Frame 14",
+      "pageId": 10251,
+      "topLevelNodeId": 8725,
+      "visible": true,
+      "referenceOnly": false,
+      "interpretation": "prototype_evidence_not_runtime_contract",
+      "interaction": {
+        "trigger": {
+          "type": "onClick"
+        },
+        "actions": [
+          {
+            "type": "navigate",
+            "dest": 8740
+          }
+        ],
+        "transition": {
+          "type": "instant"
+        },
+        "duration_ms": 300,
+        "easing": "easeOut"
+      }
+    },
+    {
+      "nodeId": 8745,
+      "name": "Frame",
+      "pageId": 10251,
+      "topLevelNodeId": 8740,
+      "visible": true,
+      "referenceOnly": false,
+      "interpretation": "prototype_evidence_not_runtime_contract",
+      "interaction": {
+        "trigger": {
+          "type": "onClick"
+        },
+        "actions": [
+          {
+            "type": "navigate",
+            "dest": 8725
+          }
+        ],
+        "transition": {
+          "type": "instant"
+        },
+        "duration_ms": 300,
+        "easing": "easeOut"
+      }
+    },
+    {
+      "nodeId": 8774,
+      "name": "Frame 135",
+      "pageId": 10251,
+      "topLevelNodeId": 8740,
+      "visible": true,
+      "referenceOnly": false,
+      "interpretation": "prototype_evidence_not_runtime_contract",
+      "interaction": {
+        "trigger": {
+          "type": "onClick"
+        },
+        "actions": [
+          {
+            "type": "navigate",
+            "dest": 8776
+          }
+        ],
+        "transition": {
+          "type": "instant"
+        },
+        "duration_ms": 300,
+        "easing": "easeOut"
+      }
+    },
+    {
+      "nodeId": 8781,
+      "name": "Frame",
+      "pageId": 10251,
+      "topLevelNodeId": 8776,
+      "visible": true,
+      "referenceOnly": false,
+      "interpretation": "prototype_evidence_not_runtime_contract",
+      "interaction": {
+        "trigger": {
+          "type": "onClick"
+        },
+        "actions": [
+          {
+            "type": "navigate",
+            "dest": 8725
+          }
+        ],
+        "transition": {
+          "type": "instant"
+        },
+        "duration_ms": 300,
+        "easing": "easeOut"
+      }
+    },
+    {
+      "nodeId": 8794,
+      "name": "Frame 141",
+      "pageId": 10251,
+      "topLevelNodeId": 8776,
+      "visible": true,
+      "referenceOnly": false,
+      "interpretation": "prototype_evidence_not_runtime_contract",
+      "interaction": {
+        "trigger": {
+          "type": "onClick"
+        },
+        "actions": [
+          {
+            "type": "navigate",
+            "dest": 8815
+          }
+        ],
+        "transition": {
+          "type": "instant"
+        },
+        "duration_ms": 300,
+        "easing": "easeOut"
+      }
+    },
+    {
+      "nodeId": 8795,
+      "name": "Frame 142",
+      "pageId": 10251,
+      "topLevelNodeId": 8776,
+      "visible": true,
+      "referenceOnly": false,
+      "interpretation": "prototype_evidence_not_runtime_contract",
+      "interaction": {
+        "trigger": {
+          "type": "onClick"
+        },
+        "actions": [
+          {
+            "type": "navigate",
+            "dest": 8868
+          }
+        ],
+        "transition": {
+          "type": "instant"
+        },
+        "duration_ms": 300,
+        "easing": "easeOut"
+      }
+    },
+    {
+      "nodeId": 8813,
+      "name": "Frame 135",
+      "pageId": 10251,
+      "topLevelNodeId": 8776,
+      "visible": true,
+      "referenceOnly": false,
+      "interpretation": "prototype_evidence_not_runtime_contract",
+      "interaction": {
+        "trigger": {
+          "type": "onClick"
+        },
+        "actions": [
+          {
+            "type": "navigate",
+            "dest": 10273
+          }
+        ],
+        "transition": {
+          "type": "instant"
+        },
+        "duration_ms": 300,
+        "easing": "easeOut"
+      }
+    },
+    {
+      "nodeId": 8866,
+      "name": "Frame 135",
+      "pageId": 10251,
+      "topLevelNodeId": 8815,
+      "visible": true,
+      "referenceOnly": false,
+      "interpretation": "prototype_evidence_not_runtime_contract",
+      "interaction": {
+        "trigger": {
+          "type": "onClick"
+        },
+        "actions": [
+          {
+            "type": "navigate",
+            "dest": 8776
+          }
+        ],
+        "transition": {
+          "type": "instant"
+        },
+        "duration_ms": 300,
+        "easing": "easeOut"
+      }
+    },
+    {
+      "nodeId": 8873,
+      "name": "Frame",
+      "pageId": 10251,
+      "topLevelNodeId": 8868,
+      "visible": true,
+      "referenceOnly": false,
+      "interpretation": "prototype_evidence_not_runtime_contract",
+      "interaction": {
+        "trigger": {
+          "type": "onClick"
+        },
+        "actions": [
+          {
+            "type": "navigate",
+            "dest": 8725
+          }
+        ],
+        "transition": {
+          "type": "instant"
+        },
+        "duration_ms": 300,
+        "easing": "easeOut"
+      }
+    },
+    {
+      "nodeId": 8889,
+      "name": "Frame 142",
+      "pageId": 10251,
+      "topLevelNodeId": 8868,
+      "visible": true,
+      "referenceOnly": false,
+      "interpretation": "prototype_evidence_not_runtime_contract",
+      "interaction": {
+        "trigger": {
+          "type": "onClick"
+        },
+        "actions": [
+          {
+            "type": "navigate",
+            "dest": 8776
+          }
+        ],
+        "transition": {
+          "type": "instant"
+        },
+        "duration_ms": 300,
+        "easing": "easeOut"
+      }
+    },
+    {
+      "nodeId": 8907,
+      "name": "Frame 135",
+      "pageId": 10251,
+      "topLevelNodeId": 8868,
+      "visible": true,
+      "referenceOnly": false,
+      "interpretation": "prototype_evidence_not_runtime_contract",
+      "interaction": {
+        "trigger": {
+          "type": "onClick"
+        },
+        "actions": [
+          {
+            "type": "navigate",
+            "dest": 10273
+          }
+        ],
+        "transition": {
+          "type": "instant"
+        },
+        "duration_ms": 300,
+        "easing": "easeOut"
+      }
+    },
+    {
+      "nodeId": 8914,
+      "name": "Frame",
+      "pageId": 10251,
+      "topLevelNodeId": 8909,
+      "visible": true,
+      "referenceOnly": false,
+      "interpretation": "prototype_evidence_not_runtime_contract",
+      "interaction": {
+        "trigger": {
+          "type": "onClick"
+        },
+        "actions": [
+          {
+            "type": "navigate",
+            "dest": 8651
+          }
+        ],
+        "transition": {
+          "type": "instant"
+        },
+        "duration_ms": 300,
+        "easing": "easeOut"
+      }
+    },
+    {
+      "nodeId": 8986,
+      "name": "Frame",
+      "pageId": 10251,
+      "topLevelNodeId": 8980,
+      "visible": true,
+      "referenceOnly": false,
+      "interpretation": "prototype_evidence_not_runtime_contract",
+      "interaction": {
+        "trigger": {
+          "type": "onClick"
+        },
+        "actions": [
+          {
+            "type": "navigate",
+            "dest": 10273
+          }
+        ],
+        "transition": {
+          "type": "instant"
+        },
+        "duration_ms": 300,
+        "easing": "easeOut"
+      }
+    },
+    {
+      "nodeId": 8990,
+      "name": "Frame 119",
+      "pageId": 10251,
+      "topLevelNodeId": 8980,
+      "visible": true,
+      "referenceOnly": false,
+      "interpretation": "prototype_evidence_not_runtime_contract",
+      "interaction": {
+        "trigger": {
+          "type": "onClick"
+        },
+        "actions": [
+          {
+            "type": "navigate",
+            "dest": 9058
+          }
+        ],
+        "transition": {
+          "type": "instant"
+        },
+        "duration_ms": 300,
+        "easing": "easeOut"
+      }
+    },
+    {
+      "nodeId": 9001,
+      "name": "Frame 121",
+      "pageId": 10251,
+      "topLevelNodeId": 8980,
+      "visible": true,
+      "referenceOnly": false,
+      "interpretation": "prototype_evidence_not_runtime_contract",
+      "interaction": {
+        "trigger": {
+          "type": "onClick"
+        },
+        "actions": [
+          {
+            "type": "navigate",
+            "dest": 9143
+          }
+        ],
+        "transition": {
+          "type": "instant"
+        },
+        "duration_ms": 300,
+        "easing": "easeOut"
+      }
+    },
+    {
+      "nodeId": 9010,
+      "name": "Frame 122",
+      "pageId": 10251,
+      "topLevelNodeId": 8980,
+      "visible": true,
+      "referenceOnly": false,
+      "interpretation": "prototype_evidence_not_runtime_contract",
+      "interaction": {
+        "trigger": {
+          "type": "onClick"
+        },
+        "actions": [
+          {
+            "type": "navigate",
+            "dest": 9103
+          }
+        ],
+        "transition": {
+          "type": "instant"
+        },
+        "duration_ms": 300,
+        "easing": "easeOut"
+      }
+    },
+    {
+      "nodeId": 9064,
+      "name": "Frame",
+      "pageId": 10251,
+      "topLevelNodeId": 9058,
+      "visible": true,
+      "referenceOnly": false,
+      "interpretation": "prototype_evidence_not_runtime_contract",
+      "interaction": {
+        "trigger": {
+          "type": "onClick"
+        },
+        "actions": [
+          {
+            "type": "navigate",
+            "dest": 8980
+          }
+        ],
+        "transition": {
+          "type": "instant"
+        },
+        "duration_ms": 300,
+        "easing": "easeOut"
+      }
+    },
+    {
+      "nodeId": 9080,
+      "name": "Frame 121",
+      "pageId": 10251,
+      "topLevelNodeId": 9058,
+      "visible": true,
+      "referenceOnly": false,
+      "interpretation": "prototype_evidence_not_runtime_contract",
+      "interaction": {
+        "trigger": {
+          "type": "onClick"
+        },
+        "actions": [
+          {
+            "type": "navigate",
+            "dest": 9302
+          }
+        ],
+        "transition": {
+          "type": "instant"
+        },
+        "duration_ms": 300,
+        "easing": "easeOut"
+      }
+    },
+    {
+      "nodeId": 9109,
+      "name": "Frame",
+      "pageId": 10251,
+      "topLevelNodeId": 9103,
+      "visible": true,
+      "referenceOnly": false,
+      "interpretation": "prototype_evidence_not_runtime_contract",
+      "interaction": {
+        "trigger": {
+          "type": "onClick"
+        },
+        "actions": [
+          {
+            "type": "navigate",
+            "dest": 8980
+          }
+        ],
+        "transition": {
+          "type": "instant"
+        },
+        "duration_ms": 300,
+        "easing": "easeOut"
+      }
+    },
+    {
+      "nodeId": 9149,
+      "name": "Frame",
+      "pageId": 10251,
+      "topLevelNodeId": 9143,
+      "visible": true,
+      "referenceOnly": false,
+      "interpretation": "prototype_evidence_not_runtime_contract",
+      "interaction": {
+        "trigger": {
+          "type": "onClick"
+        },
+        "actions": [
+          {
+            "type": "navigate",
+            "dest": 8980
+          }
+        ],
+        "transition": {
+          "type": "instant"
+        },
+        "duration_ms": 300,
+        "easing": "easeOut"
+      }
+    },
+    {
+      "nodeId": 9174,
+      "name": "Frame 145",
+      "pageId": 10251,
+      "topLevelNodeId": 9143,
+      "visible": true,
+      "referenceOnly": false,
+      "interpretation": "prototype_evidence_not_runtime_contract",
+      "interaction": {
+        "trigger": {
+          "type": "onClick"
+        },
+        "actions": [
+          {
+            "type": "navigate",
+            "dest": 9219
+          }
+        ],
+        "transition": {
+          "type": "instant"
+        },
+        "duration_ms": 300,
+        "easing": "easeOut"
+      }
+    },
+    {
+      "nodeId": 9225,
+      "name": "Frame",
+      "pageId": 10251,
+      "topLevelNodeId": 9219,
+      "visible": true,
+      "referenceOnly": false,
+      "interpretation": "prototype_evidence_not_runtime_contract",
+      "interaction": {
+        "trigger": {
+          "type": "onClick"
+        },
+        "actions": [
+          {
+            "type": "navigate",
+            "dest": 8980
+          }
+        ],
+        "transition": {
+          "type": "instant"
+        },
+        "duration_ms": 300,
+        "easing": "easeOut"
+      }
+    },
+    {
+      "nodeId": 9326,
+      "name": "Frame 135",
+      "pageId": 10251,
+      "topLevelNodeId": 9302,
+      "visible": true,
+      "referenceOnly": false,
+      "interpretation": "prototype_evidence_not_runtime_contract",
+      "interaction": {
+        "trigger": {
+          "type": "onClick"
+        },
+        "actions": [
+          {
+            "type": "navigate",
+            "dest": 9058
+          }
+        ],
+        "transition": {
+          "type": "instant"
+        },
+        "duration_ms": 300,
+        "easing": "easeOut"
+      }
+    },
+    {
+      "nodeId": 10281,
+      "name": "Settings",
+      "pageId": 10251,
+      "topLevelNodeId": 10273,
+      "visible": true,
+      "referenceOnly": false,
+      "interpretation": "prototype_evidence_not_runtime_contract",
+      "interaction": {
+        "trigger": {
+          "type": "onClick"
+        },
+        "actions": [
+          {
+            "type": "navigate",
+            "dest": 8980
+          }
+        ],
+        "transition": {
+          "type": "instant"
+        },
+        "duration_ms": 0,
+        "easing": "linear"
+      }
+    },
+    {
+      "nodeId": 10295,
+      "name": "PrimaryAction",
+      "pageId": 10251,
+      "topLevelNodeId": 10273,
+      "visible": true,
+      "referenceOnly": false,
+      "interpretation": "prototype_evidence_not_runtime_contract",
+      "interaction": {
+        "trigger": {
+          "type": "onClick"
+        },
+        "actions": [
+          {
+            "type": "navigate",
+            "dest": 9143
+          }
+        ],
+        "transition": {
+          "type": "instant"
+        },
+        "duration_ms": 0,
+        "easing": "linear"
+      }
+    },
+    {
+      "nodeId": 10407,
+      "name": "Settings",
+      "pageId": 10251,
+      "topLevelNodeId": 10399,
+      "visible": true,
+      "referenceOnly": false,
+      "interpretation": "prototype_evidence_not_runtime_contract",
+      "interaction": {
+        "trigger": {
+          "type": "onClick"
+        },
+        "actions": [
+          {
+            "type": "navigate",
+            "dest": 8980
+          }
+        ],
+        "transition": {
+          "type": "instant"
+        },
+        "duration_ms": 0,
+        "easing": "linear"
+      }
+    },
+    {
+      "nodeId": 10557,
+      "name": "Settings",
+      "pageId": 10251,
+      "topLevelNodeId": 10549,
+      "visible": true,
+      "referenceOnly": false,
+      "interpretation": "prototype_evidence_not_runtime_contract",
+      "interaction": {
+        "trigger": {
+          "type": "onClick"
+        },
+        "actions": [
+          {
+            "type": "navigate",
+            "dest": 8980
+          }
+        ],
+        "transition": {
+          "type": "instant"
+        },
+        "duration_ms": 0,
+        "easing": "linear"
+      }
+    },
+    {
+      "nodeId": 10707,
+      "name": "Settings",
+      "pageId": 10251,
+      "topLevelNodeId": 10699,
+      "visible": true,
+      "referenceOnly": false,
+      "interpretation": "prototype_evidence_not_runtime_contract",
+      "interaction": {
+        "trigger": {
+          "type": "onClick"
+        },
+        "actions": [
+          {
+            "type": "navigate",
+            "dest": 8980
+          }
+        ],
+        "transition": {
+          "type": "instant"
+        },
+        "duration_ms": 0,
+        "easing": "linear"
+      }
+    },
+    {
+      "nodeId": 10857,
+      "name": "Settings",
+      "pageId": 10251,
+      "topLevelNodeId": 10849,
+      "visible": true,
+      "referenceOnly": false,
+      "interpretation": "prototype_evidence_not_runtime_contract",
+      "interaction": {
+        "trigger": {
+          "type": "onClick"
+        },
+        "actions": [
+          {
+            "type": "navigate",
+            "dest": 8980
+          }
+        ],
+        "transition": {
+          "type": "instant"
+        },
+        "duration_ms": 0,
+        "easing": "linear"
+      }
+    },
+    {
+      "nodeId": 11160,
+      "name": "Frame",
+      "pageId": 10251,
+      "topLevelNodeId": 11154,
+      "visible": true,
+      "referenceOnly": false,
+      "interpretation": "prototype_evidence_not_runtime_contract",
+      "interaction": {
+        "trigger": {
+          "type": "onClick"
+        },
+        "actions": [
+          {
+            "type": "navigate",
+            "dest": 8980
+          }
+        ],
+        "transition": {
+          "type": "instant"
+        },
+        "duration_ms": 300,
+        "easing": "easeOut"
+      }
+    }
+  ]
+}

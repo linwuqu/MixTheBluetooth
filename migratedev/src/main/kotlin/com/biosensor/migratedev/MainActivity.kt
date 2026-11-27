@@ -6,7 +6,6 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.getValue
@@ -15,6 +14,7 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.lifecycleScope
 import com.biosensor.migratedev.port.adapter.localport.file.CgmDocumentStore
 import com.biosensor.migratedev.ui.AppMain
+import com.biosensor.migratedev.ui.design.token.MigrateDevTheme
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -33,7 +33,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         if (appGraph.cgmDocuments.hasAccess()) prepareArchive()
         setContent {
-            MaterialTheme {
+            MigrateDevTheme {
                 if (archiveReady) {
                     AppMain(appGraph)
                 } else {

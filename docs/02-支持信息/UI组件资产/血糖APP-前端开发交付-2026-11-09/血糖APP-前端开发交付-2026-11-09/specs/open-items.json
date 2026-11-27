@@ -1,0 +1,111 @@
+{
+  "schemaVersion": "1.0",
+  "items": [
+    {
+      "id": "P01",
+      "category": "pending_decision",
+      "title": "正式血糖参考及告警参数",
+      "scope": [
+        "8573",
+        "1538",
+        "3668"
+      ],
+      "details": "3.9–7.8没有批准为正式医学阈值；图中5–10及比例也只是历史样例。不要硬编码上下限或诊断逻辑。",
+      "developerAction": "使用上游状态枚举或未启用的可配置参数；正式范围须得到产品/设备依据确认。"
+    },
+    {
+      "id": "P02",
+      "category": "source_conflict",
+      "title": "连接中整页沿用了已连接标题及元数据",
+      "scope": [
+        "11154",
+        "11171",
+        "11172",
+        "11181"
+      ],
+      "details": "用户最新新增16/设备连接中，按钮为连接中，但顶部仍为设备已连接/当前设备，plugin_data沿用connectedToThisPhone。画面原样保留，此信息不能作为真实连接成功依据。",
+      "developerAction": "按R04连接中语义实现pending；顶部最终文案待视觉确认，异步成功后才进入已连接。原型未串全中间态。"
+    },
+    {
+      "id": "P03",
+      "category": "source_conflict",
+      "title": "修改密码成功去向与提示未统一",
+      "scope": [
+        "9302",
+        "9326"
+      ],
+      "details": "当前原型确认修改跳账号与安全；此前用户要求修改后自动跳转登录页。当前画面不提供独立成功/失败或服务校验。",
+      "developerAction": "遵循成功后重新登录的用户方向，接口成功、会话失效、提示文案需产品确认；不能点击即视为改密成功。"
+    },
+    {
+      "id": "P04",
+      "category": "design_gap",
+      "title": "权限管理画面仍含静态开关",
+      "scope": [
+        "9103"
+      ],
+      "details": "静态页面保留开关表达，但用户确认去开启交系统；未实现授权/返回同步。",
+      "developerAction": "系统API读取状态，去开启跳对应系统设置；不要把静态开关做成虚假授权。最终页面交互样式待确认。"
+    },
+    {
+      "id": "P05",
+      "category": "content_pending",
+      "title": "协议正文含参考品牌",
+      "scope": [
+        "8909"
+      ],
+      "details": "保留用户1.0原文；不能作为本产品正式法律政策发布。",
+      "developerAction": "等待正式协议、隐私政策与品牌文案。"
+    },
+    {
+      "id": "P06",
+      "category": "design_gap",
+      "title": "蓝牙/二维码与错误路径未完整交付",
+      "scope": [
+        "9143",
+        "11154",
+        "9219"
+      ],
+      "details": "设备搜索/忙碌/已连接现有视觉；扫码、绑定、权限细分、失败重试、断开/重连、超时、跨设备竞争未完整设计或接入服务。",
+      "developerAction": "实现互斥和忙碌保护，API与错误码由服务方确认；不要据完整组件库声明完整App已完成。"
+    },
+    {
+      "id": "P07",
+      "category": "pending_decision",
+      "title": "统计与贴片数据合同",
+      "scope": [
+        "3668",
+        "1539"
+      ],
+      "details": "缺失时长、有效记录策略、起算点、到期限制、低电量阈值、多权限优先级等未全部确认。",
+      "developerAction": "使用真实设备能力定义字段；不可从示例图推断算法或阈值。"
+    },
+    {
+      "id": "P08",
+      "category": "implementation_gap",
+      "title": "静态原型不等于运行时状态机",
+      "scope": [],
+      "details": "部分按钮为演示导航，设备页搜索首项直接跳成功页，第三项无结果页；Loading无真实异步；登录/短信/注销均未接服务。",
+      "developerAction": "只在异步请求成功后转状态；接入真实服务后验证重入、失败恢复与互斥。"
+    },
+    {
+      "id": "P09",
+      "category": "verification_gap",
+      "title": "字体和真实手机可读性",
+      "scope": [],
+      "details": "源字体HarmonyOS Sans/SC保留，本机CLI替代字体出图。白字对亮色底、长数字、大字体、窄屏、滚动安全区未完成真实手机验收。",
+      "developerAction": "按目标系统加载合法字体；校验读屏、字号、对比度、按钮禁用和焦点；不自行加文字阴影。"
+    },
+    {
+      "id": "P10",
+      "category": "source_metadata_conflict",
+      "title": "信号示例文字与旧元数据不同",
+      "scope": [
+        "11049",
+        "11243"
+      ],
+      "details": "用户可见信号弱，旧plugin_data signal仍为strong。可见文案与用户最新修改优先；所有设备ID/信号为静态示例。",
+      "developerAction": "实际信号由设备提供，禁止以旧plugin_data输出正式数据。"
+    }
+  ]
+}

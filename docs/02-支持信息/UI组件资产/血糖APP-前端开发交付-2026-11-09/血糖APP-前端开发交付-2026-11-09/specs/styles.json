@@ -1,0 +1,1030 @@
+{
+  "schemaVersion": "1.0",
+  "styles": [
+    {
+      "id": "S:1",
+      "name": "Type/Heading/Large",
+      "description": "首页v16提取的Type/Brand；操作文字统一14/20",
+      "type": "text",
+      "style": {
+        "font_family": "HarmonyOS Sans SC",
+        "font_style": "Medium",
+        "font_size": 20.0,
+        "line_height": {
+          "unit": "pixels",
+          "value": 28.0
+        },
+        "letter_spacing": {
+          "unit": "percent",
+          "value": 0.0
+        },
+        "decoration": "none",
+        "case": "original",
+        "fills": null,
+        "link": null
+      },
+      "bound": {
+        "fontFamily": "VariableID:144",
+        "fontSize": "VariableID:206",
+        "fontStyle": "VariableID:147",
+        "lineHeight": "VariableID:163"
+      }
+    },
+    {
+      "id": "S:3",
+      "name": "Type/Heading/Card",
+      "description": "首页v16提取的Type/Heading/Card；操作文字统一14/20",
+      "type": "text",
+      "style": {
+        "font_family": "HarmonyOS Sans SC",
+        "font_style": "Medium",
+        "font_size": 16.0,
+        "line_height": {
+          "unit": "pixels",
+          "value": 24.0
+        },
+        "letter_spacing": {
+          "unit": "percent",
+          "value": 0.0
+        },
+        "decoration": "none",
+        "case": "original",
+        "fills": null,
+        "link": null
+      },
+      "bound": {
+        "fontFamily": "VariableID:144",
+        "fontSize": "VariableID:153",
+        "fontStyle": "VariableID:147",
+        "lineHeight": "VariableID:162"
+      }
+    },
+    {
+      "id": "S:5",
+      "name": "Type/Body",
+      "description": "首页v16提取的Type/Body/Default；操作文字统一14/20",
+      "type": "text",
+      "style": {
+        "font_family": "HarmonyOS Sans SC",
+        "font_style": "Regular",
+        "font_size": 14.0,
+        "line_height": {
+          "unit": "pixels",
+          "value": 22.0
+        },
+        "letter_spacing": {
+          "unit": "percent",
+          "value": 0.0
+        },
+        "decoration": "none",
+        "case": "original",
+        "fills": null,
+        "link": null
+      },
+      "bound": {
+        "fontFamily": "VariableID:144",
+        "fontSize": "VariableID:151",
+        "fontStyle": "VariableID:146",
+        "lineHeight": "VariableID:161"
+      }
+    },
+    {
+      "id": "S:6",
+      "name": "Type/Body/Strong",
+      "description": "首页v16提取的Type/Body/Strong；操作文字统一14/20",
+      "type": "text",
+      "style": {
+        "font_family": "HarmonyOS Sans SC",
+        "font_style": "Medium",
+        "font_size": 14.0,
+        "line_height": {
+          "unit": "pixels",
+          "value": 22.0
+        },
+        "letter_spacing": {
+          "unit": "percent",
+          "value": 0.0
+        },
+        "decoration": "none",
+        "case": "original",
+        "fills": null,
+        "link": null
+      },
+      "bound": {
+        "fontFamily": "VariableID:144",
+        "fontSize": "VariableID:151",
+        "fontStyle": "VariableID:147",
+        "lineHeight": "VariableID:161"
+      }
+    },
+    {
+      "id": "S:8",
+      "name": "Type/Caption",
+      "description": "首页v16提取的Type/Body/Description；操作文字统一14/20",
+      "type": "text",
+      "style": {
+        "font_family": "HarmonyOS Sans SC",
+        "font_style": "Regular",
+        "font_size": 12.0,
+        "line_height": {
+          "unit": "pixels",
+          "value": 18.0
+        },
+        "letter_spacing": {
+          "unit": "percent",
+          "value": 0.0
+        },
+        "decoration": "none",
+        "case": "original",
+        "fills": null,
+        "link": null
+      },
+      "bound": {
+        "fontFamily": "VariableID:144",
+        "fontSize": "VariableID:149",
+        "fontStyle": "VariableID:146",
+        "lineHeight": "VariableID:159"
+      }
+    },
+    {
+      "id": "S:9",
+      "name": "Type/Caption/Strong",
+      "description": "首页v16提取的Type/Label/Control；操作文字统一14/20",
+      "type": "text",
+      "style": {
+        "font_family": "HarmonyOS Sans SC",
+        "font_style": "Medium",
+        "font_size": 12.0,
+        "line_height": {
+          "unit": "pixels",
+          "value": 18.0
+        },
+        "letter_spacing": {
+          "unit": "percent",
+          "value": 0.0
+        },
+        "decoration": "none",
+        "case": "original",
+        "fills": null,
+        "link": null
+      },
+      "bound": {
+        "fontFamily": "VariableID:144",
+        "fontSize": "VariableID:149",
+        "fontStyle": "VariableID:147",
+        "lineHeight": "VariableID:159"
+      }
+    },
+    {
+      "id": "S:13",
+      "name": "Type/Action",
+      "description": "首页v16提取的Type/Action；操作文字统一14/20",
+      "type": "text",
+      "style": {
+        "font_family": "HarmonyOS Sans SC",
+        "font_style": "Medium",
+        "font_size": 14.0,
+        "line_height": {
+          "unit": "pixels",
+          "value": 20.0
+        },
+        "letter_spacing": {
+          "unit": "percent",
+          "value": 0.0
+        },
+        "decoration": "none",
+        "case": "original",
+        "fills": null,
+        "link": null
+      },
+      "bound": {
+        "fontFamily": "VariableID:144",
+        "fontSize": "VariableID:151",
+        "fontStyle": "VariableID:147",
+        "lineHeight": "VariableID:160"
+      }
+    },
+    {
+      "id": "S:14",
+      "name": "Type/Numeric/Glucose",
+      "description": "首页当前读数80px/108行高；值自适应宽度；横屏字号保持独立规范。",
+      "type": "text",
+      "style": {
+        "font_family": "HarmonyOS Sans",
+        "font_style": "Medium",
+        "font_size": 96.0,
+        "line_height": {
+          "unit": "pixels",
+          "value": 108.0
+        },
+        "letter_spacing": {
+          "unit": "percent",
+          "value": 0.0
+        },
+        "decoration": "none",
+        "case": "original",
+        "fills": null,
+        "link": null
+      },
+      "bound": {
+        "fontFamily": "VariableID:145",
+        "fontSize": "VariableID:157",
+        "fontStyle": "VariableID:147",
+        "lineHeight": "VariableID:165"
+      }
+    },
+    {
+      "id": "S:15",
+      "name": "Type/Numeric/Statistic",
+      "description": "首页v16提取的Type/Numeric/Statistic；操作文字统一14/20",
+      "type": "text",
+      "style": {
+        "font_family": "HarmonyOS Sans",
+        "font_style": "Medium",
+        "font_size": 24.0,
+        "line_height": {
+          "unit": "pixels",
+          "value": 32.0
+        },
+        "letter_spacing": {
+          "unit": "percent",
+          "value": 0.0
+        },
+        "decoration": "none",
+        "case": "original",
+        "fills": null,
+        "link": null
+      },
+      "bound": {
+        "fontFamily": "VariableID:145",
+        "fontSize": "VariableID:156",
+        "fontStyle": "VariableID:147",
+        "lineHeight": "VariableID:164"
+      }
+    },
+    {
+      "id": "S:18",
+      "name": "Effect/Card/Soft",
+      "description": "沿用第十六版的card阴影",
+      "type": "effect",
+      "effects": [
+        {
+          "type": "dropShadow",
+          "color": {
+            "r": 0.08235294,
+            "g": 0.23921569,
+            "b": 0.24705882,
+            "a": 0.02745098
+          },
+          "offset": [
+            0.0,
+            3.0
+          ],
+          "radius": 12.0,
+          "spread": 0.0,
+          "blend": "normal",
+          "show_behind": false,
+          "visible": true
+        }
+      ],
+      "bound": {
+        "effects/0/color": "VariableID:177",
+        "effects/0/offsetY": "VariableID:181",
+        "effects/0/radius": "VariableID:180"
+      }
+    },
+    {
+      "id": "S:19",
+      "name": "Effect/Dialog",
+      "description": "沿用第十六版的dialog阴影",
+      "type": "effect",
+      "effects": [
+        {
+          "type": "dropShadow",
+          "color": {
+            "r": 0.14117648,
+            "g": 0.30588236,
+            "b": 0.3647059,
+            "a": 0.101960786
+          },
+          "offset": [
+            0.0,
+            12.0
+          ],
+          "radius": 30.0,
+          "spread": 0.0,
+          "blend": "normal",
+          "show_behind": false,
+          "visible": true
+        }
+      ],
+      "bound": {
+        "effects/0/color": "VariableID:179",
+        "effects/0/offsetY": "VariableID:183",
+        "effects/0/radius": "VariableID:182"
+      }
+    },
+    {
+      "id": "S:20",
+      "name": "Paint/Home/Background/Base",
+      "description": "首页原有渐变；保持源渐变手柄与透明度",
+      "type": "paint",
+      "paints": [
+        {
+          "type": "gradient",
+          "kind": "linear",
+          "stops": [
+            {
+              "position": 0.0,
+              "color": {
+                "r": 0.9411765,
+                "g": 0.9843137,
+                "b": 0.9843137,
+                "a": 1.0
+              }
+            },
+            {
+              "position": 0.3,
+              "color": {
+                "r": 0.9529412,
+                "g": 0.9882353,
+                "b": 0.98039216,
+                "a": 1.0
+              }
+            },
+            {
+              "position": 0.5,
+              "color": {
+                "r": 0.95686275,
+                "g": 0.9843137,
+                "b": 0.9843137,
+                "a": 1.0
+              }
+            },
+            {
+              "position": 1.0,
+              "color": {
+                "r": 0.95686275,
+                "g": 0.9843137,
+                "b": 0.9843137,
+                "a": 1.0
+              }
+            }
+          ],
+          "from": [
+            0.5,
+            0.0
+          ],
+          "to": [
+            0.5,
+            1.0
+          ],
+          "width": [
+            -0.5,
+            0.0
+          ],
+          "opacity": 1.0,
+          "visible": true,
+          "blend": "normal"
+        }
+      ],
+      "bound": {
+        "fills/0/stops/0/color": "VariableID:101",
+        "fills/0/stops/1/color": "VariableID:102",
+        "fills/0/stops/2/color": "VariableID:62",
+        "fills/0/stops/3/color": "VariableID:62"
+      }
+    },
+    {
+      "id": "S:21",
+      "name": "Paint/Home/Background/CoolLight",
+      "description": "首页原有渐变；保持源渐变手柄与透明度",
+      "type": "paint",
+      "paints": [
+        {
+          "type": "gradient",
+          "kind": "radial",
+          "stops": [
+            {
+              "position": 0.0,
+              "color": {
+                "r": 0.54509807,
+                "g": 0.8666667,
+                "b": 0.9254902,
+                "a": 0.8
+              }
+            },
+            {
+              "position": 0.45,
+              "color": {
+                "r": 0.6901961,
+                "g": 0.9137255,
+                "b": 0.9411765,
+                "a": 0.5019608
+              }
+            },
+            {
+              "position": 1.0,
+              "color": {
+                "r": 0.8235294,
+                "g": 0.9607843,
+                "b": 0.9607843,
+                "a": 0.0
+              }
+            }
+          ],
+          "from": [
+            0.5,
+            0.5
+          ],
+          "to": [
+            1.0,
+            0.5
+          ],
+          "width": [
+            0.5,
+            1.0
+          ],
+          "opacity": 1.0,
+          "visible": true,
+          "blend": "normal"
+        }
+      ],
+      "bound": {
+        "fills/0/stops/0/color": "VariableID:103",
+        "fills/0/stops/1/color": "VariableID:104",
+        "fills/0/stops/2/color": "VariableID:105"
+      }
+    },
+    {
+      "id": "S:22",
+      "name": "Paint/Home/Background/TopRightLight",
+      "description": "首页原有渐变；保持源渐变手柄与透明度",
+      "type": "paint",
+      "paints": [
+        {
+          "type": "gradient",
+          "kind": "radial",
+          "stops": [
+            {
+              "position": 0.0,
+              "color": {
+                "r": 0.4509804,
+                "g": 0.8784314,
+                "b": 0.83137256,
+                "a": 0.7019608
+              }
+            },
+            {
+              "position": 0.45,
+              "color": {
+                "r": 0.6431373,
+                "g": 0.92156863,
+                "b": 0.8862745,
+                "a": 0.5019608
+              }
+            },
+            {
+              "position": 1.0,
+              "color": {
+                "r": 0.84705883,
+                "g": 0.972549,
+                "b": 0.94509804,
+                "a": 0.0
+              }
+            }
+          ],
+          "from": [
+            0.5,
+            0.5
+          ],
+          "to": [
+            1.0,
+            0.5
+          ],
+          "width": [
+            0.5,
+            1.0
+          ],
+          "opacity": 1.0,
+          "visible": true,
+          "blend": "normal"
+        }
+      ],
+      "bound": {
+        "fills/0/stops/0/color": "VariableID:106",
+        "fills/0/stops/1/color": "VariableID:107",
+        "fills/0/stops/2/color": "VariableID:108"
+      }
+    },
+    {
+      "id": "S:23",
+      "name": "Paint/Home/Background/MintGlow",
+      "description": "首页原有渐变；保持源渐变手柄与透明度",
+      "type": "paint",
+      "paints": [
+        {
+          "type": "gradient",
+          "kind": "radial",
+          "stops": [
+            {
+              "position": 0.0,
+              "color": {
+                "r": 1.0,
+                "g": 1.0,
+                "b": 1.0,
+                "a": 0.7019608
+              }
+            },
+            {
+              "position": 0.45,
+              "color": {
+                "r": 0.92156863,
+                "g": 0.98039216,
+                "b": 0.96862745,
+                "a": 0.2
+              }
+            },
+            {
+              "position": 1.0,
+              "color": {
+                "r": 1.0,
+                "g": 1.0,
+                "b": 1.0,
+                "a": 0.0
+              }
+            }
+          ],
+          "from": [
+            0.5,
+            0.5
+          ],
+          "to": [
+            1.0,
+            0.5
+          ],
+          "width": [
+            0.5,
+            1.0
+          ],
+          "opacity": 1.0,
+          "visible": true,
+          "blend": "normal"
+        }
+      ],
+      "bound": {
+        "fills/0/stops/0/color": "VariableID:109",
+        "fills/0/stops/1/color": "VariableID:110",
+        "fills/0/stops/2/color": "VariableID:111"
+      }
+    },
+    {
+      "id": "S:24",
+      "name": "Paint/Home/Chart/Area",
+      "description": "当前曲线淡青绿面积；分段配色青绿/橙/蓝。",
+      "type": "paint",
+      "paints": [
+        {
+          "type": "gradient",
+          "kind": "linear",
+          "stops": [
+            {
+              "position": 0.0,
+              "color": {
+                "r": 0.8627451,
+                "g": 0.95686275,
+                "b": 0.9490196,
+                "a": 0.6
+              }
+            },
+            {
+              "position": 1.0,
+              "color": {
+                "r": 1.0,
+                "g": 1.0,
+                "b": 1.0,
+                "a": 0.0
+              }
+            }
+          ],
+          "from": [
+            0.5,
+            0.0
+          ],
+          "to": [
+            0.5,
+            1.0
+          ],
+          "width": [
+            -0.5,
+            0.0
+          ],
+          "opacity": 1.0,
+          "visible": true,
+          "blend": "normal"
+        }
+      ],
+      "bound": {
+        "fills/0/stops/0/color": "VariableID:113",
+        "fills/0/stops/1/color": "VariableID:111"
+      }
+    },
+    {
+      "id": "S:25",
+      "name": "Paint/Home/Patch/Progress",
+      "description": "首页原有渐变；保持源渐变手柄与透明度",
+      "type": "paint",
+      "paints": [
+        {
+          "type": "gradient",
+          "kind": "linear",
+          "stops": [
+            {
+              "position": 0.0,
+              "color": {
+                "r": 0.13333334,
+                "g": 0.7411765,
+                "b": 0.81960785,
+                "a": 1.0
+              }
+            },
+            {
+              "position": 1.0,
+              "color": {
+                "r": 0.3529412,
+                "g": 0.85882354,
+                "b": 0.8156863,
+                "a": 1.0
+              }
+            }
+          ],
+          "from": [
+            0.0,
+            0.5
+          ],
+          "to": [
+            1.0,
+            0.5
+          ],
+          "width": [
+            0.0,
+            1.5
+          ],
+          "opacity": 1.0,
+          "visible": true,
+          "blend": "normal"
+        }
+      ],
+      "bound": {
+        "fills/0/stops/0/color": "VariableID:97",
+        "fills/0/stops/1/color": "VariableID:98"
+      }
+    },
+    {
+      "id": "S:26",
+      "name": "Paint/Action/PrimaryGradient",
+      "description": "",
+      "type": "paint",
+      "paints": [
+        {
+          "type": "gradient",
+          "kind": "linear",
+          "stops": [
+            {
+              "position": 0.0,
+              "color": {
+                "r": 0.3529412,
+                "g": 0.85882354,
+                "b": 0.8156863,
+                "a": 1.0
+              }
+            },
+            {
+              "position": 1.0,
+              "color": {
+                "r": 0.13333334,
+                "g": 0.7411765,
+                "b": 0.81960785,
+                "a": 1.0
+              }
+            }
+          ],
+          "from": [
+            0.0,
+            0.0
+          ],
+          "to": [
+            1.0,
+            1.0
+          ],
+          "width": [
+            -1.0,
+            1.0
+          ],
+          "opacity": 1.0,
+          "visible": true,
+          "blend": "normal"
+        }
+      ],
+      "bound": {
+        "fills/0/stops/0/color": "VariableID:204",
+        "fills/0/stops/1/color": "VariableID:205"
+      }
+    },
+    {
+      "id": "S:27",
+      "name": "Paint/Home/Status/InRange",
+      "description": "从用户保存的三态背景提取；淡色下移、单色渐隐，非医学阈值。",
+      "type": "paint",
+      "paints": [
+        {
+          "type": "gradient",
+          "kind": "linear",
+          "stops": [
+            {
+              "position": 0.0,
+              "color": {
+                "r": 0.15294118,
+                "g": 0.76862746,
+                "b": 0.7921569,
+                "a": 1.0
+              }
+            },
+            {
+              "position": 0.16,
+              "color": {
+                "r": 0.18682353,
+                "g": 0.77788234,
+                "b": 0.8004706,
+                "a": 1.0
+              }
+            },
+            {
+              "position": 0.36,
+              "color": {
+                "r": 0.44094118,
+                "g": 0.8472941,
+                "b": 0.86282355,
+                "a": 1.0
+              }
+            },
+            {
+              "position": 0.56,
+              "color": {
+                "r": 0.7967059,
+                "g": 0.9444706,
+                "b": 0.95011765,
+                "a": 1.0
+              }
+            },
+            {
+              "position": 0.82,
+              "color": {
+                "r": 0.9491765,
+                "g": 0.98611766,
+                "b": 0.9875294,
+                "a": 1.0
+              }
+            },
+            {
+              "position": 1.0,
+              "color": {
+                "r": 0.9745882,
+                "g": 0.9930588,
+                "b": 0.9937647,
+                "a": 1.0
+              }
+            }
+          ],
+          "from": [
+            0.5,
+            0.0
+          ],
+          "to": [
+            0.5,
+            1.0
+          ],
+          "width": [
+            -0.5,
+            0.0
+          ],
+          "opacity": 1.0,
+          "visible": true,
+          "blend": "normal"
+        }
+      ]
+    },
+    {
+      "id": "S:28",
+      "name": "Paint/Home/Status/High",
+      "description": "从用户保存的三态背景提取；淡色下移、单色渐隐，非医学阈值。",
+      "type": "paint",
+      "paints": [
+        {
+          "type": "gradient",
+          "kind": "linear",
+          "stops": [
+            {
+              "position": 0.0,
+              "color": {
+                "r": 1.0,
+                "g": 0.47058824,
+                "b": 0.003921569,
+                "a": 1.0
+              }
+            },
+            {
+              "position": 0.16,
+              "color": {
+                "r": 1.0,
+                "g": 0.4917647,
+                "b": 0.043764707,
+                "a": 1.0
+              }
+            },
+            {
+              "position": 0.36,
+              "color": {
+                "r": 1.0,
+                "g": 0.6505882,
+                "b": 0.34258825,
+                "a": 1.0
+              }
+            },
+            {
+              "position": 0.56,
+              "color": {
+                "r": 1.0,
+                "g": 0.8729412,
+                "b": 0.76094115,
+                "a": 1.0
+              }
+            },
+            {
+              "position": 0.82,
+              "color": {
+                "r": 1.0,
+                "g": 0.9682353,
+                "b": 0.9402353,
+                "a": 1.0
+              }
+            },
+            {
+              "position": 1.0,
+              "color": {
+                "r": 1.0,
+                "g": 0.9841176,
+                "b": 0.9701176,
+                "a": 1.0
+              }
+            }
+          ],
+          "from": [
+            0.5,
+            0.0
+          ],
+          "to": [
+            0.5,
+            1.0
+          ],
+          "width": [
+            -0.5,
+            0.0
+          ],
+          "opacity": 1.0,
+          "visible": true,
+          "blend": "normal"
+        }
+      ]
+    },
+    {
+      "id": "S:29",
+      "name": "Paint/Home/Status/Low",
+      "description": "从用户保存的三态背景提取；淡色下移、单色渐隐，非医学阈值。",
+      "type": "paint",
+      "paints": [
+        {
+          "type": "gradient",
+          "kind": "linear",
+          "stops": [
+            {
+              "position": 0.0,
+              "color": {
+                "r": 0.0,
+                "g": 0.6156863,
+                "b": 1.0,
+                "a": 1.0
+              }
+            },
+            {
+              "position": 0.16,
+              "color": {
+                "r": 0.04,
+                "g": 0.6310588,
+                "b": 1.0,
+                "a": 1.0
+              }
+            },
+            {
+              "position": 0.36,
+              "color": {
+                "r": 0.34,
+                "g": 0.746353,
+                "b": 1.0,
+                "a": 1.0
+              }
+            },
+            {
+              "position": 0.56,
+              "color": {
+                "r": 0.76,
+                "g": 0.90776473,
+                "b": 1.0,
+                "a": 1.0
+              }
+            },
+            {
+              "position": 0.82,
+              "color": {
+                "r": 0.94,
+                "g": 0.97694117,
+                "b": 1.0,
+                "a": 1.0
+              }
+            },
+            {
+              "position": 1.0,
+              "color": {
+                "r": 0.97,
+                "g": 0.9884706,
+                "b": 1.0,
+                "a": 1.0
+              }
+            }
+          ],
+          "from": [
+            0.5,
+            0.0
+          ],
+          "to": [
+            0.5,
+            1.0
+          ],
+          "width": [
+            -0.5,
+            0.0
+          ],
+          "opacity": 1.0,
+          "visible": true,
+          "blend": "normal"
+        }
+      ]
+    },
+    {
+      "id": "S:30",
+      "name": "Type/Home/Brand",
+      "description": "当前首页品牌标题18px；不改变其他标题或横屏字号。",
+      "type": "text",
+      "style": {
+        "font_family": "HarmonyOS Sans SC",
+        "font_style": "Medium",
+        "font_size": 18.0,
+        "line_height": {
+          "unit": "pixels",
+          "value": 28.0
+        },
+        "letter_spacing": {
+          "unit": "percent",
+          "value": 0.0
+        },
+        "decoration": "none",
+        "case": "original",
+        "fills": null,
+        "link": null
+      }
+    },
+    {
+      "id": "S:31",
+      "name": "Paint/Action/Connecting",
+      "description": "连接中浅主题色，与正常连接和灰色不可连接区分。",
+      "type": "paint",
+      "paints": [
+        {
+          "type": "solid",
+          "color": {
+            "r": 0.44941175,
+            "g": 0.8496078,
+            "b": 0.8649019,
+            "a": 1.0
+          },
+          "opacity": 1.0,
+          "visible": true,
+          "blend": "normal"
+        }
+      ],
+      "bound": {
+        "fills/0/color": "VariableID:228"
+      }
+    }
+  ]
+}

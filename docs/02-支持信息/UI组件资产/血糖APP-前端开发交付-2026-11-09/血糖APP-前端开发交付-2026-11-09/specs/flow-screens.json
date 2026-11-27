@@ -1,0 +1,2524 @@
+{
+  "schemaVersion": "1.0",
+  "screens": [
+    {
+      "code": "F8648",
+      "nodeId": 8648,
+      "name": "01 / 启动",
+      "pageId": 10251,
+      "purpose": "启动入口示例；不凭静态图推断启动时长、网络或路由策略。",
+      "status": "visual_defined_with_open_items",
+      "size": {
+        "width": 360.0,
+        "height": 800.0
+      },
+      "textEvidence": [
+        {
+          "nodeId": 8650,
+          "text": "Logo",
+          "visible": true
+        }
+      ],
+      "preview": "previews/screens/F8648.png",
+      "openIssueIds": []
+    },
+    {
+      "code": "F8651",
+      "nodeId": 8651,
+      "name": "02 / 隐私与条款 · 未确认",
+      "pageId": 10251,
+      "purpose": "隐私/条款未勾选；先获用户同意，不能静默默认勾选。",
+      "status": "visual_defined_with_open_items",
+      "size": {
+        "width": 360.0,
+        "height": 800.0
+      },
+      "textEvidence": [
+        {
+          "nodeId": 8655,
+          "text": "隐私政策及使用条款",
+          "visible": true
+        },
+        {
+          "nodeId": 8656,
+          "text": "欢迎使用辅理善瞬感|FreeStyleLibre。请仔细阅读隐私政策和使用条款，以了解您的权利以及我们如何处理和使用您的个人信息。隐私政策解释了Abbott Diabetes Care,Inc.如何收集、保护、存储和分享您的个人信息，包括医疗保健数据。",
+          "visible": true
+        },
+        {
+          "nodeId": 8663,
+          "text": "隐私政策",
+          "visible": true
+        },
+        {
+          "nodeId": 8664,
+          "text": "我已阅读并理解隐私政策。",
+          "visible": true
+        },
+        {
+          "nodeId": 8666,
+          "text": "查看",
+          "visible": true
+        },
+        {
+          "nodeId": 8675,
+          "text": "使用条款",
+          "visible": true
+        },
+        {
+          "nodeId": 8676,
+          "text": "我已阅读并理解隐私政策。",
+          "visible": true
+        },
+        {
+          "nodeId": 8678,
+          "text": "查看",
+          "visible": true
+        },
+        {
+          "nodeId": 8684,
+          "text": "拒绝",
+          "visible": true
+        },
+        {
+          "nodeId": 8686,
+          "text": "确认",
+          "visible": true
+        }
+      ],
+      "preview": "previews/screens/F8651.png",
+      "openIssueIds": []
+    },
+    {
+      "code": "F8687",
+      "nodeId": 8687,
+      "name": "03 / 隐私与条款 · 已确认",
+      "pageId": 10251,
+      "purpose": "隐私/条款已勾选示例；勾选不代表服务已创建账号。",
+      "status": "visual_defined_with_open_items",
+      "size": {
+        "width": 360.0,
+        "height": 800.0
+      },
+      "textEvidence": [
+        {
+          "nodeId": 8691,
+          "text": "隐私政策及使用条款",
+          "visible": true
+        },
+        {
+          "nodeId": 8692,
+          "text": "欢迎使用辅理善瞬感|FreeStyleLibre。请仔细阅读隐私政策和使用条款，以了解您的权利以及我们如何处理和使用您的个人信息。隐私政策解释了Abbott Diabetes Care,Inc.如何收集、保护、存储和分享您的个人信息，包括医疗保健数据。",
+          "visible": true
+        },
+        {
+          "nodeId": 8700,
+          "text": "隐私政策",
+          "visible": true
+        },
+        {
+          "nodeId": 8701,
+          "text": "我已阅读并理解隐私政策。",
+          "visible": true
+        },
+        {
+          "nodeId": 8703,
+          "text": "查看",
+          "visible": true
+        },
+        {
+          "nodeId": 8713,
+          "text": "使用条款",
+          "visible": true
+        },
+        {
+          "nodeId": 8714,
+          "text": "我已阅读并理解隐私政策。",
+          "visible": true
+        },
+        {
+          "nodeId": 8716,
+          "text": "查看",
+          "visible": true
+        },
+        {
+          "nodeId": 8722,
+          "text": "拒绝",
+          "visible": true
+        },
+        {
+          "nodeId": 8724,
+          "text": "确认",
+          "visible": false
+        },
+        {
+          "nodeId": 10254,
+          "text": "确认",
+          "visible": true
+        }
+      ],
+      "preview": "previews/screens/F8687.png",
+      "openIssueIds": []
+    },
+    {
+      "code": "F8909",
+      "nodeId": 8909,
+      "name": "04 / 隐私政策正文",
+      "pageId": 10251,
+      "purpose": "原1.0协议正文；含参考品牌，正式文案待提供。",
+      "status": "visual_defined_with_open_items",
+      "size": {
+        "width": 360.0,
+        "height": 800.0
+      },
+      "textEvidence": [
+        {
+          "nodeId": 8913,
+          "text": "隐私政策及使用条款",
+          "visible": true
+        },
+        {
+          "nodeId": 8916,
+          "text": "欢迎使用辅理善瞬感|FreeStyleLibre。请仔细阅读隐私政策和使用条款，以了解您的权利以及我们如何处理和使用您的个人信息。隐私政策解释了Abbott Diabetes Care,Inc.如何收集、保护、存储和分享您的个人信息，包括医疗保健数据。欢迎使用辅理善瞬感|FreeStyleLibre。请仔细阅读隐私政策和使用条款，以了解您的权利以及我们如何处理和使用您的个人信息。隐私政策解释了Abbott Diabetes Care,Inc.如何收集、保护、存储和分享您的个人信息，包括医疗保健数据。欢迎使用辅理善瞬感|FreeStyleLibre。请仔细阅读隐私政策和使用条款，以了解您的权利以及我们如何处理和使用您的个人信息。隐私政策解释了Abbott Diabetes Care,Inc.如何收集、保护、存储和分享您的个人信息，包括医疗保健数据。欢迎使用辅理善瞬感|FreeStyleLibre。请仔细阅读隐私政策和使用条款，以了解您的权利以及我们如何处理和使用您的个人信息。隐私政策解释了Abbott Diabetes Care,Inc.如何收集、保护、存储和分享您的个人信息，包括医疗保健数据。",
+          "visible": true
+        }
+      ],
+      "preview": "previews/screens/F8909.png",
+      "openIssueIds": [
+        "P05"
+      ]
+    },
+    {
+      "code": "F8725",
+      "nodeId": 8725,
+      "name": "05 / 产品介绍",
+      "pageId": 10251,
+      "purpose": "产品介绍及账号入口；以现有按钮文字和导航为证据。",
+      "status": "visual_defined_with_open_items",
+      "size": {
+        "width": 360.0,
+        "height": 800.0
+      },
+      "textEvidence": [
+        {
+          "nodeId": 8728,
+          "text": "产品功能介绍+App功能介绍",
+          "visible": true
+        },
+        {
+          "nodeId": 8735,
+          "text": "已有账户？",
+          "visible": true
+        },
+        {
+          "nodeId": 8736,
+          "text": "登录",
+          "visible": true
+        },
+        {
+          "nodeId": 8739,
+          "text": "创建账户",
+          "visible": false
+        },
+        {
+          "nodeId": 10257,
+          "text": "创建账户",
+          "visible": true
+        }
+      ],
+      "preview": "previews/screens/F8725.png",
+      "openIssueIds": []
+    },
+    {
+      "code": "F8740",
+      "nodeId": 8740,
+      "name": "06 / 创建账户",
+      "pageId": 10251,
+      "purpose": "创建账户表单；字段见文字清单，校验/短信/错误码尚未完整定义。",
+      "status": "visual_defined_with_open_items",
+      "size": {
+        "width": 360.0,
+        "height": 800.0
+      },
+      "textEvidence": [
+        {
+          "nodeId": 8744,
+          "text": "创建账户",
+          "visible": true
+        },
+        {
+          "nodeId": 8750,
+          "text": "手机号码",
+          "visible": true
+        },
+        {
+          "nodeId": 8753,
+          "text": "请输入手机号",
+          "visible": true
+        },
+        {
+          "nodeId": 8755,
+          "text": "验证码",
+          "visible": true
+        },
+        {
+          "nodeId": 8758,
+          "text": "请输入验证码",
+          "visible": true
+        },
+        {
+          "nodeId": 8759,
+          "text": "获取验证码",
+          "visible": true
+        },
+        {
+          "nodeId": 8761,
+          "text": "设置密码",
+          "visible": true
+        },
+        {
+          "nodeId": 8763,
+          "text": "请输入密码",
+          "visible": true
+        },
+        {
+          "nodeId": 8765,
+          "text": "确认密码",
+          "visible": true
+        },
+        {
+          "nodeId": 8767,
+          "text": "请输入密码",
+          "visible": true
+        },
+        {
+          "nodeId": 8773,
+          "text": "我已阅读并理解《隐私政策》与《用户政策》",
+          "visible": true
+        },
+        {
+          "nodeId": 8775,
+          "text": "注册并返回登录",
+          "visible": false
+        },
+        {
+          "nodeId": 10260,
+          "text": "注册并返回登录",
+          "visible": true
+        }
+      ],
+      "preview": "previews/screens/F8740.png",
+      "openIssueIds": []
+    },
+    {
+      "code": "F8776",
+      "nodeId": 8776,
+      "name": "07 / 密码登录",
+      "pageId": 10251,
+      "purpose": "密码登录；接口成功后进入未连接首页10273，不能点击即登录。",
+      "status": "visual_defined_with_open_items",
+      "size": {
+        "width": 360.0,
+        "height": 800.0
+      },
+      "textEvidence": [
+        {
+          "nodeId": 8780,
+          "text": "登录",
+          "visible": true
+        },
+        {
+          "nodeId": 8786,
+          "text": "手机号码",
+          "visible": true
+        },
+        {
+          "nodeId": 8789,
+          "text": "请输入手机号",
+          "visible": true
+        },
+        {
+          "nodeId": 8791,
+          "text": "密码",
+          "visible": true
+        },
+        {
+          "nodeId": 8793,
+          "text": "请输入密码",
+          "visible": true
+        },
+        {
+          "nodeId": 8803,
+          "text": "验证码登录",
+          "visible": true
+        },
+        {
+          "nodeId": 8806,
+          "text": "忘记密码？",
+          "visible": true
+        },
+        {
+          "nodeId": 8812,
+          "text": "我已阅读并理解《隐私政策》与《用户政策》",
+          "visible": true
+        },
+        {
+          "nodeId": 8814,
+          "text": "立即登录",
+          "visible": false
+        },
+        {
+          "nodeId": 10263,
+          "text": "立即登录",
+          "visible": true
+        }
+      ],
+      "preview": "previews/screens/F8776.png",
+      "openIssueIds": []
+    },
+    {
+      "code": "F8868",
+      "nodeId": 8868,
+      "name": "08 / 验证码登录",
+      "pageId": 10251,
+      "purpose": "验证码登录；接口成功后进入未连接首页10273；倒计时/错误码待接服务。",
+      "status": "visual_defined_with_open_items",
+      "size": {
+        "width": 360.0,
+        "height": 800.0
+      },
+      "textEvidence": [
+        {
+          "nodeId": 8872,
+          "text": "登录",
+          "visible": true
+        },
+        {
+          "nodeId": 8878,
+          "text": "手机号码",
+          "visible": true
+        },
+        {
+          "nodeId": 8881,
+          "text": "请输入手机号",
+          "visible": true
+        },
+        {
+          "nodeId": 8883,
+          "text": "验证码",
+          "visible": true
+        },
+        {
+          "nodeId": 8886,
+          "text": "请输入验证码",
+          "visible": true
+        },
+        {
+          "nodeId": 8887,
+          "text": "获取验证码",
+          "visible": true
+        },
+        {
+          "nodeId": 8897,
+          "text": "密码登录",
+          "visible": true
+        },
+        {
+          "nodeId": 8900,
+          "text": "忘记密码？",
+          "visible": false
+        },
+        {
+          "nodeId": 8906,
+          "text": "我已阅读并理解《隐私政策》与《用户政策》",
+          "visible": true
+        },
+        {
+          "nodeId": 8908,
+          "text": "立即登录",
+          "visible": false
+        },
+        {
+          "nodeId": 10269,
+          "text": "立即登录",
+          "visible": true
+        }
+      ],
+      "preview": "previews/screens/F8868.png",
+      "openIssueIds": []
+    },
+    {
+      "code": "F8815",
+      "nodeId": 8815,
+      "name": "09 / 忘记密码",
+      "pageId": 10251,
+      "purpose": "忘记密码；验证与提交失败细节待补，按钮保留原稿。",
+      "status": "visual_defined_with_open_items",
+      "size": {
+        "width": 360.0,
+        "height": 800.0
+      },
+      "textEvidence": [
+        {
+          "nodeId": 8819,
+          "text": "忘记密码",
+          "visible": true
+        },
+        {
+          "nodeId": 8825,
+          "text": "手机号码",
+          "visible": true
+        },
+        {
+          "nodeId": 8828,
+          "text": "请输入手机号",
+          "visible": true
+        },
+        {
+          "nodeId": 8830,
+          "text": "验证码",
+          "visible": true
+        },
+        {
+          "nodeId": 8833,
+          "text": "请输入验证码",
+          "visible": true
+        },
+        {
+          "nodeId": 8834,
+          "text": "获取验证码",
+          "visible": true
+        },
+        {
+          "nodeId": 8836,
+          "text": "设置密码",
+          "visible": true
+        },
+        {
+          "nodeId": 8838,
+          "text": "请输入密码",
+          "visible": true
+        },
+        {
+          "nodeId": 8840,
+          "text": "确认密码",
+          "visible": true
+        },
+        {
+          "nodeId": 8842,
+          "text": "请输入密码",
+          "visible": true
+        },
+        {
+          "nodeId": 8852,
+          "text": "验证码登录",
+          "visible": false
+        },
+        {
+          "nodeId": 8855,
+          "text": "忘记密码？",
+          "visible": false
+        },
+        {
+          "nodeId": 8861,
+          "text": "我已阅读并理解《隐私政策》与《用户政策》",
+          "visible": true
+        },
+        {
+          "nodeId": 8865,
+          "text": "修改后自动跳转至登录页",
+          "visible": true
+        },
+        {
+          "nodeId": 8867,
+          "text": "确认修改",
+          "visible": false
+        },
+        {
+          "nodeId": 10266,
+          "text": "确认修改",
+          "visible": true
+        }
+      ],
+      "preview": "previews/screens/F8815.png",
+      "openIssueIds": []
+    },
+    {
+      "code": "F8980",
+      "nodeId": 8980,
+      "name": "10 / 设置",
+      "pageId": 10251,
+      "purpose": "设置入口；返回首页，账号与安全/设备/权限/切换退出见实际导航。退出是100%操作文字。",
+      "status": "visual_defined_with_open_items",
+      "size": {
+        "width": 360.0,
+        "height": 800.0
+      },
+      "textEvidence": [
+        {
+          "nodeId": 8985,
+          "text": "设置",
+          "visible": true
+        },
+        {
+          "nodeId": 8998,
+          "text": "账号与安全",
+          "visible": true
+        },
+        {
+          "nodeId": 9007,
+          "text": "设备连接",
+          "visible": true
+        },
+        {
+          "nodeId": 9016,
+          "text": "系统权限管理",
+          "visible": true
+        },
+        {
+          "nodeId": 9028,
+          "text": "隐私政策",
+          "visible": true
+        },
+        {
+          "nodeId": 9037,
+          "text": "服务协议",
+          "visible": true
+        },
+        {
+          "nodeId": 9046,
+          "text": "个人信息收集清单",
+          "visible": true
+        },
+        {
+          "nodeId": 9053,
+          "text": "切换账号",
+          "visible": true
+        },
+        {
+          "nodeId": 9057,
+          "text": "退出登录",
+          "visible": true
+        }
+      ],
+      "preview": "previews/screens/F8980.png",
+      "openIssueIds": []
+    },
+    {
+      "code": "F9058",
+      "nodeId": 9058,
+      "name": "11 / 账号与安全",
+      "pageId": 10251,
+      "purpose": "账号与安全；手机号为示例；改密与注销需真实验证，注销必须删除范围确认。",
+      "status": "visual_defined_with_open_items",
+      "size": {
+        "width": 360.0,
+        "height": 800.0
+      },
+      "textEvidence": [
+        {
+          "nodeId": 9063,
+          "text": "账号与安全",
+          "visible": true
+        },
+        {
+          "nodeId": 9076,
+          "text": "手机号",
+          "visible": true
+        },
+        {
+          "nodeId": 9077,
+          "text": "+86 17800000001",
+          "visible": true
+        },
+        {
+          "nodeId": 9086,
+          "text": "修改密码",
+          "visible": true
+        },
+        {
+          "nodeId": 9095,
+          "text": "系统权限管理",
+          "visible": false
+        },
+        {
+          "nodeId": 9102,
+          "text": "注销账户",
+          "visible": true
+        }
+      ],
+      "preview": "previews/screens/F9058.png",
+      "openIssueIds": []
+    },
+    {
+      "code": "F9302",
+      "nodeId": 9302,
+      "name": "12 / 修改密码",
+      "pageId": 10251,
+      "purpose": "修改密码；当前/新/确认密码字段；成功去向存在冲突，见P03。",
+      "status": "visual_defined_with_open_items",
+      "size": {
+        "width": 360.0,
+        "height": 800.0
+      },
+      "textEvidence": [
+        {
+          "nodeId": 9307,
+          "text": "修改密码",
+          "visible": true
+        },
+        {
+          "nodeId": 9314,
+          "text": "输入当前密码",
+          "visible": true
+        },
+        {
+          "nodeId": 9317,
+          "text": "请输入密码",
+          "visible": true
+        },
+        {
+          "nodeId": 9319,
+          "text": "设置新密码",
+          "visible": true
+        },
+        {
+          "nodeId": 9322,
+          "text": "请输入密码",
+          "visible": true
+        },
+        {
+          "nodeId": 9325,
+          "text": "请再次输入密码",
+          "visible": true
+        },
+        {
+          "nodeId": 9327,
+          "text": "确认修改",
+          "visible": false
+        },
+        {
+          "nodeId": 10272,
+          "text": "确认修改",
+          "visible": true
+        }
+      ],
+      "preview": "previews/screens/F9302.png",
+      "openIssueIds": [
+        "P03"
+      ]
+    },
+    {
+      "code": "F9103",
+      "nodeId": 9103,
+      "name": "13 / 系统权限管理",
+      "pageId": 10251,
+      "purpose": "系统权限管理静态原稿；实际去开启交系统，返回读取授权，见P04。",
+      "status": "visual_defined_with_open_items",
+      "size": {
+        "width": 360.0,
+        "height": 800.0
+      },
+      "textEvidence": [
+        {
+          "nodeId": 9108,
+          "text": "系统权限管理",
+          "visible": true
+        },
+        {
+          "nodeId": 9117,
+          "text": "蓝牙权限",
+          "visible": true
+        },
+        {
+          "nodeId": 9124,
+          "text": "蓝牙开关",
+          "visible": true
+        },
+        {
+          "nodeId": 9131,
+          "text": "通知",
+          "visible": true
+        },
+        {
+          "nodeId": 9140,
+          "text": "系统权限管理",
+          "visible": false
+        }
+      ],
+      "preview": "previews/screens/F9103.png",
+      "openIssueIds": [
+        "P04"
+      ]
+    },
+    {
+      "code": "F9143",
+      "nodeId": 9143,
+      "name": "14 / 设备搜索",
+      "pageId": 10251,
+      "purpose": "设备搜索列表：空闲可连、他机占用灰色连接；本机无已连接。",
+      "status": "visual_defined_with_open_items",
+      "size": {
+        "width": 360.0,
+        "height": 800.0
+      },
+      "textEvidence": [
+        {
+          "nodeId": 9148,
+          "text": "设备连接",
+          "visible": true
+        },
+        {
+          "nodeId": 9160,
+          "text": "设备搜索中",
+          "visible": true
+        },
+        {
+          "nodeId": 9161,
+          "text": "请确保设备已开启并靠近手机",
+          "visible": true
+        },
+        {
+          "nodeId": 9164,
+          "text": "附近设备",
+          "visible": true
+        },
+        {
+          "nodeId": 9182,
+          "text": "系统权限管理",
+          "visible": false
+        },
+        {
+          "nodeId": 9173,
+          "text": "HIB592NU5415",
+          "visible": true
+        },
+        {
+          "nodeId": 9175,
+          "text": "连接",
+          "visible": false
+        },
+        {
+          "nodeId": 11026,
+          "text": "连接",
+          "visible": true
+        },
+        {
+          "nodeId": 11041,
+          "text": "信号强",
+          "visible": true
+        },
+        {
+          "nodeId": 9199,
+          "text": "系统权限管理",
+          "visible": false
+        },
+        {
+          "nodeId": 9190,
+          "text": "JUGB8426JUG",
+          "visible": true
+        },
+        {
+          "nodeId": 9192,
+          "text": "已被占用",
+          "visible": false
+        },
+        {
+          "nodeId": 11029,
+          "text": "连接",
+          "visible": true
+        },
+        {
+          "nodeId": 11042,
+          "text": "已连接其他设备",
+          "visible": true
+        },
+        {
+          "nodeId": 9216,
+          "text": "系统权限管理",
+          "visible": false
+        },
+        {
+          "nodeId": 9207,
+          "text": "HUYL9268K85",
+          "visible": true
+        },
+        {
+          "nodeId": 9209,
+          "text": "连接",
+          "visible": false
+        },
+        {
+          "nodeId": 11032,
+          "text": "连接",
+          "visible": true
+        },
+        {
+          "nodeId": 11043,
+          "text": "信号强",
+          "visible": true
+        },
+        {
+          "nodeId": 11044,
+          "text": "设备仅支持连接一台手机。已被占用的设备暂不可连接。",
+          "visible": false
+        }
+      ],
+      "preview": "previews/screens/F9143.png",
+      "openIssueIds": [
+        "P06"
+      ]
+    },
+    {
+      "code": "F11154",
+      "nodeId": 11154,
+      "name": "16 / 设备连接中",
+      "pageId": 10251,
+      "purpose": "设备连接中最新用户画面：浅主题按钮；顶部及旧元数据仍是已连接，见P02。",
+      "status": "visual_defined_with_open_items",
+      "size": {
+        "width": 360.0,
+        "height": 800.0
+      },
+      "textEvidence": [
+        {
+          "nodeId": 11159,
+          "text": "设备连接",
+          "visible": true
+        },
+        {
+          "nodeId": 11171,
+          "text": "设备已连接",
+          "visible": true
+        },
+        {
+          "nodeId": 11172,
+          "text": "当前设备 HIB592NU5415",
+          "visible": true
+        },
+        {
+          "nodeId": 11177,
+          "text": "附近设备",
+          "visible": true
+        },
+        {
+          "nodeId": 11192,
+          "text": "系统权限管理",
+          "visible": false
+        },
+        {
+          "nodeId": 11195,
+          "text": "HIB592NU5415",
+          "visible": true
+        },
+        {
+          "nodeId": 11197,
+          "text": "已连接",
+          "visible": false
+        },
+        {
+          "nodeId": 11245,
+          "text": "连接中",
+          "visible": true
+        },
+        {
+          "nodeId": 11201,
+          "text": "信号强",
+          "visible": true
+        },
+        {
+          "nodeId": 11213,
+          "text": "系统权限管理",
+          "visible": false
+        },
+        {
+          "nodeId": 11216,
+          "text": "JUGB8426JUG",
+          "visible": true
+        },
+        {
+          "nodeId": 11218,
+          "text": "已被占用",
+          "visible": false
+        },
+        {
+          "nodeId": 11221,
+          "text": "连接",
+          "visible": true
+        },
+        {
+          "nodeId": 11222,
+          "text": "已连接其他设备",
+          "visible": true
+        },
+        {
+          "nodeId": 11234,
+          "text": "系统权限管理",
+          "visible": false
+        },
+        {
+          "nodeId": 11237,
+          "text": "HUYL9268K85",
+          "visible": true
+        },
+        {
+          "nodeId": 11239,
+          "text": "连接",
+          "visible": false
+        },
+        {
+          "nodeId": 11242,
+          "text": "连接",
+          "visible": true
+        },
+        {
+          "nodeId": 11243,
+          "text": "信号弱",
+          "visible": true
+        }
+      ],
+      "preview": "previews/screens/F11154.png",
+      "openIssueIds": [
+        "P02",
+        "P06"
+      ]
+    },
+    {
+      "code": "F9219",
+      "nodeId": 9219,
+      "name": "15 / 设备已连接",
+      "pageId": 10251,
+      "purpose": "本机已连接一台，只有该行已连接，其余连接禁用；不自动切换设备。",
+      "status": "visual_defined_with_open_items",
+      "size": {
+        "width": 360.0,
+        "height": 800.0
+      },
+      "textEvidence": [
+        {
+          "nodeId": 9224,
+          "text": "设备连接",
+          "visible": true
+        },
+        {
+          "nodeId": 9236,
+          "text": "设备已连接",
+          "visible": true
+        },
+        {
+          "nodeId": 9237,
+          "text": "当前设备 HIB592NU5415",
+          "visible": true
+        },
+        {
+          "nodeId": 9240,
+          "text": "附近设备",
+          "visible": true
+        },
+        {
+          "nodeId": 9258,
+          "text": "系统权限管理",
+          "visible": false
+        },
+        {
+          "nodeId": 9249,
+          "text": "HIB592NU5415",
+          "visible": true
+        },
+        {
+          "nodeId": 9251,
+          "text": "已连接",
+          "visible": false
+        },
+        {
+          "nodeId": 11053,
+          "text": "已连接",
+          "visible": true
+        },
+        {
+          "nodeId": 11047,
+          "text": "信号强",
+          "visible": true
+        },
+        {
+          "nodeId": 9275,
+          "text": "系统权限管理",
+          "visible": false
+        },
+        {
+          "nodeId": 9266,
+          "text": "JUGB8426JUG",
+          "visible": true
+        },
+        {
+          "nodeId": 9268,
+          "text": "已被占用",
+          "visible": false
+        },
+        {
+          "nodeId": 11035,
+          "text": "连接",
+          "visible": true
+        },
+        {
+          "nodeId": 11048,
+          "text": "已连接其他设备",
+          "visible": true
+        },
+        {
+          "nodeId": 9292,
+          "text": "系统权限管理",
+          "visible": false
+        },
+        {
+          "nodeId": 9283,
+          "text": "HUYL9268K85",
+          "visible": true
+        },
+        {
+          "nodeId": 9285,
+          "text": "连接",
+          "visible": false
+        },
+        {
+          "nodeId": 11038,
+          "text": "连接",
+          "visible": true
+        },
+        {
+          "nodeId": 11049,
+          "text": "信号弱",
+          "visible": true
+        }
+      ],
+      "preview": "previews/screens/F9219.png",
+      "openIssueIds": [
+        "P06"
+      ]
+    },
+    {
+      "code": "F10273",
+      "nodeId": 10273,
+      "name": "首页承接 / 未连接",
+      "pageId": 10251,
+      "purpose": "当前首页承接示例；8.4仍为旧样例值，不据此冻结状态阈值。",
+      "status": "composition_example",
+      "size": {
+        "width": 360.0,
+        "height": 1148.0
+      },
+      "textEvidence": [
+        {
+          "nodeId": 10280,
+          "text": "APP名称",
+          "visible": true
+        },
+        {
+          "nodeId": 10287,
+          "text": "连接设备",
+          "visible": true
+        },
+        {
+          "nodeId": 10288,
+          "text": "连接设备后，扫描贴片二维码",
+          "visible": true
+        },
+        {
+          "nodeId": 10294,
+          "text": "未连接设备",
+          "visible": true
+        },
+        {
+          "nodeId": 10297,
+          "text": "连接设备",
+          "visible": true
+        },
+        {
+          "nodeId": 10299,
+          "text": "最高血糖",
+          "visible": false
+        },
+        {
+          "nodeId": 10301,
+          "text": "—",
+          "visible": false
+        },
+        {
+          "nodeId": 10303,
+          "text": "mmol/L",
+          "visible": false
+        },
+        {
+          "nodeId": 10305,
+          "text": "最低血糖",
+          "visible": false
+        },
+        {
+          "nodeId": 10307,
+          "text": "—",
+          "visible": false
+        },
+        {
+          "nodeId": 10309,
+          "text": "mmol/L",
+          "visible": false
+        },
+        {
+          "nodeId": 10311,
+          "text": "平均血糖",
+          "visible": false
+        },
+        {
+          "nodeId": 10313,
+          "text": "—",
+          "visible": false
+        },
+        {
+          "nodeId": 10315,
+          "text": "mmol/L",
+          "visible": false
+        },
+        {
+          "nodeId": 10317,
+          "text": "达标时长",
+          "visible": false
+        },
+        {
+          "nodeId": 10319,
+          "text": "—",
+          "visible": false
+        },
+        {
+          "nodeId": 10321,
+          "text": "",
+          "visible": false
+        },
+        {
+          "nodeId": 10324,
+          "text": "血糖趋势",
+          "visible": true
+        },
+        {
+          "nodeId": 10326,
+          "text": "暂无监测数据",
+          "visible": true
+        },
+        {
+          "nodeId": 10327,
+          "text": "开始检测并手动更新后查看",
+          "visible": true
+        },
+        {
+          "nodeId": 10336,
+          "text": "11-6 (今天)",
+          "visible": true
+        },
+        {
+          "nodeId": 10341,
+          "text": "未绑定",
+          "visible": true
+        },
+        {
+          "nodeId": 10346,
+          "text": "最高血糖",
+          "visible": true
+        },
+        {
+          "nodeId": 10348,
+          "text": "—",
+          "visible": true
+        },
+        {
+          "nodeId": 10349,
+          "text": "mmol/L",
+          "visible": false
+        },
+        {
+          "nodeId": 10351,
+          "text": "最低血糖",
+          "visible": true
+        },
+        {
+          "nodeId": 10353,
+          "text": "—",
+          "visible": true
+        },
+        {
+          "nodeId": 10354,
+          "text": "mmol/L",
+          "visible": false
+        },
+        {
+          "nodeId": 10356,
+          "text": "平均血糖",
+          "visible": true
+        },
+        {
+          "nodeId": 10358,
+          "text": "—",
+          "visible": true
+        },
+        {
+          "nodeId": 10359,
+          "text": "mmol/L",
+          "visible": false
+        },
+        {
+          "nodeId": 10360,
+          "text": "当前贴片统计",
+          "visible": true
+        },
+        {
+          "nodeId": 10362,
+          "text": "暂无统计",
+          "visible": true
+        },
+        {
+          "nodeId": 10363,
+          "text": "—",
+          "visible": true
+        },
+        {
+          "nodeId": 10368,
+          "text": "达标时长 —\n统计时长 —",
+          "visible": true
+        },
+        {
+          "nodeId": 10370,
+          "text": "达标 —",
+          "visible": true
+        },
+        {
+          "nodeId": 10372,
+          "text": "偏高 —",
+          "visible": true
+        },
+        {
+          "nodeId": 10374,
+          "text": "偏低 —",
+          "visible": true
+        },
+        {
+          "nodeId": 10377,
+          "text": "贴片使用进度",
+          "visible": true
+        },
+        {
+          "nodeId": 10378,
+          "text": "未绑定贴片",
+          "visible": true
+        },
+        {
+          "nodeId": 10380,
+          "text": "已使用 —",
+          "visible": true
+        },
+        {
+          "nodeId": 10381,
+          "text": "剩余时间 —",
+          "visible": true
+        },
+        {
+          "nodeId": 10383,
+          "text": "设备状态",
+          "visible": true
+        },
+        {
+          "nodeId": 10385,
+          "text": "未连接",
+          "visible": true
+        },
+        {
+          "nodeId": 10386,
+          "text": "尚未连接设备",
+          "visible": true
+        },
+        {
+          "nodeId": 10387,
+          "text": "信号 --",
+          "visible": true
+        },
+        {
+          "nodeId": 10388,
+          "text": "电量 --",
+          "visible": true
+        }
+      ],
+      "preview": "previews/screens/F10273.png",
+      "openIssueIds": [
+        "P01"
+      ]
+    },
+    {
+      "code": "F10399",
+      "nodeId": 10399,
+      "name": "首页承接 / 当前主题",
+      "pageId": 10251,
+      "purpose": "当前首页承接示例；8.4仍为旧样例值，不据此冻结状态阈值。",
+      "status": "composition_example",
+      "size": {
+        "width": 360.0,
+        "height": 1148.0
+      },
+      "textEvidence": [
+        {
+          "nodeId": 10406,
+          "text": "APP名称",
+          "visible": true
+        },
+        {
+          "nodeId": 10413,
+          "text": "6.8",
+          "visible": true
+        },
+        {
+          "nodeId": 10415,
+          "text": "mmol/L",
+          "visible": true
+        },
+        {
+          "nodeId": 10423,
+          "text": "监测时间 · 今天 12:20",
+          "visible": true
+        },
+        {
+          "nodeId": 10426,
+          "text": "更新数据",
+          "visible": true
+        },
+        {
+          "nodeId": 10428,
+          "text": "最高血糖",
+          "visible": false
+        },
+        {
+          "nodeId": 10430,
+          "text": "10.4",
+          "visible": false
+        },
+        {
+          "nodeId": 10432,
+          "text": "mmol/L",
+          "visible": false
+        },
+        {
+          "nodeId": 10434,
+          "text": "最低血糖",
+          "visible": false
+        },
+        {
+          "nodeId": 10436,
+          "text": "4.7",
+          "visible": false
+        },
+        {
+          "nodeId": 10438,
+          "text": "mmol/L",
+          "visible": false
+        },
+        {
+          "nodeId": 10440,
+          "text": "平均血糖",
+          "visible": false
+        },
+        {
+          "nodeId": 10442,
+          "text": "7.3",
+          "visible": false
+        },
+        {
+          "nodeId": 10444,
+          "text": "mmol/L",
+          "visible": false
+        },
+        {
+          "nodeId": 10446,
+          "text": "达标时长",
+          "visible": false
+        },
+        {
+          "nodeId": 10448,
+          "text": "3h57m",
+          "visible": false
+        },
+        {
+          "nodeId": 10450,
+          "text": "",
+          "visible": false
+        },
+        {
+          "nodeId": 10453,
+          "text": "血糖趋势",
+          "visible": true
+        },
+        {
+          "nodeId": 10456,
+          "text": "15",
+          "visible": true
+        },
+        {
+          "nodeId": 10458,
+          "text": "10",
+          "visible": true
+        },
+        {
+          "nodeId": 10460,
+          "text": "5",
+          "visible": true
+        },
+        {
+          "nodeId": 10462,
+          "text": "0",
+          "visible": true
+        },
+        {
+          "nodeId": 10466,
+          "text": "08:00",
+          "visible": true
+        },
+        {
+          "nodeId": 10467,
+          "text": "09:00",
+          "visible": true
+        },
+        {
+          "nodeId": 10468,
+          "text": "10:00",
+          "visible": true
+        },
+        {
+          "nodeId": 10469,
+          "text": "11:00",
+          "visible": true
+        },
+        {
+          "nodeId": 10470,
+          "text": "12:20",
+          "visible": true
+        },
+        {
+          "nodeId": 10481,
+          "text": "11-6 (今天)",
+          "visible": true
+        },
+        {
+          "nodeId": 10486,
+          "text": "贴片1（08:00–20:00）",
+          "visible": true
+        },
+        {
+          "nodeId": 10495,
+          "text": "最高血糖",
+          "visible": true
+        },
+        {
+          "nodeId": 10497,
+          "text": "10.4",
+          "visible": true
+        },
+        {
+          "nodeId": 10498,
+          "text": "mmol/L",
+          "visible": true
+        },
+        {
+          "nodeId": 10500,
+          "text": "最低血糖",
+          "visible": true
+        },
+        {
+          "nodeId": 10502,
+          "text": "4.7",
+          "visible": true
+        },
+        {
+          "nodeId": 10503,
+          "text": "mmol/L",
+          "visible": true
+        },
+        {
+          "nodeId": 10505,
+          "text": "平均血糖",
+          "visible": true
+        },
+        {
+          "nodeId": 10507,
+          "text": "7.3",
+          "visible": true
+        },
+        {
+          "nodeId": 10508,
+          "text": "mmol/L",
+          "visible": true
+        },
+        {
+          "nodeId": 10509,
+          "text": "当前贴片统计",
+          "visible": true
+        },
+        {
+          "nodeId": 10511,
+          "text": "达标占比",
+          "visible": true
+        },
+        {
+          "nodeId": 10512,
+          "text": "91.2%",
+          "visible": true
+        },
+        {
+          "nodeId": 10516,
+          "text": "达标时长 3h57m\n统计时长 4h20m",
+          "visible": true
+        },
+        {
+          "nodeId": 10518,
+          "text": "达标 91.23%",
+          "visible": true
+        },
+        {
+          "nodeId": 10520,
+          "text": "偏高 3.72%",
+          "visible": true
+        },
+        {
+          "nodeId": 10522,
+          "text": "偏低 5.05%",
+          "visible": true
+        },
+        {
+          "nodeId": 10525,
+          "text": "贴片使用进度",
+          "visible": true
+        },
+        {
+          "nodeId": 10526,
+          "text": "贴片1 · 使用中",
+          "visible": true
+        },
+        {
+          "nodeId": 10529,
+          "text": "已使用56%",
+          "visible": true
+        },
+        {
+          "nodeId": 10530,
+          "text": "剩余5h17m",
+          "visible": true
+        },
+        {
+          "nodeId": 10532,
+          "text": "设备状态",
+          "visible": true
+        },
+        {
+          "nodeId": 10534,
+          "text": "已连接",
+          "visible": true
+        },
+        {
+          "nodeId": 10535,
+          "text": "HIB592NU5415",
+          "visible": true
+        },
+        {
+          "nodeId": 10536,
+          "text": "信号 --",
+          "visible": true
+        },
+        {
+          "nodeId": 10537,
+          "text": "电量 --",
+          "visible": true
+        },
+        {
+          "nodeId": 10548,
+          "text": "参考范围内",
+          "visible": false
+        }
+      ],
+      "preview": "previews/screens/F10399.png",
+      "openIssueIds": [
+        "P01"
+      ]
+    },
+    {
+      "code": "F10549",
+      "nodeId": 10549,
+      "name": "首页承接 / 橙色示例",
+      "pageId": 10251,
+      "purpose": "当前首页承接示例；8.4仍为旧样例值，不据此冻结状态阈值。",
+      "status": "composition_example",
+      "size": {
+        "width": 360.0,
+        "height": 1148.0
+      },
+      "textEvidence": [
+        {
+          "nodeId": 10556,
+          "text": "APP名称",
+          "visible": true
+        },
+        {
+          "nodeId": 10563,
+          "text": "10.2",
+          "visible": true
+        },
+        {
+          "nodeId": 10565,
+          "text": "mmol/L",
+          "visible": true
+        },
+        {
+          "nodeId": 10573,
+          "text": "监测时间 · 今天 12:20",
+          "visible": true
+        },
+        {
+          "nodeId": 10576,
+          "text": "更新数据",
+          "visible": true
+        },
+        {
+          "nodeId": 10578,
+          "text": "最高血糖",
+          "visible": false
+        },
+        {
+          "nodeId": 10580,
+          "text": "10.4",
+          "visible": false
+        },
+        {
+          "nodeId": 10582,
+          "text": "mmol/L",
+          "visible": false
+        },
+        {
+          "nodeId": 10584,
+          "text": "最低血糖",
+          "visible": false
+        },
+        {
+          "nodeId": 10586,
+          "text": "4.7",
+          "visible": false
+        },
+        {
+          "nodeId": 10588,
+          "text": "mmol/L",
+          "visible": false
+        },
+        {
+          "nodeId": 10590,
+          "text": "平均血糖",
+          "visible": false
+        },
+        {
+          "nodeId": 10592,
+          "text": "7.3",
+          "visible": false
+        },
+        {
+          "nodeId": 10594,
+          "text": "mmol/L",
+          "visible": false
+        },
+        {
+          "nodeId": 10596,
+          "text": "达标时长",
+          "visible": false
+        },
+        {
+          "nodeId": 10598,
+          "text": "3h57m",
+          "visible": false
+        },
+        {
+          "nodeId": 10600,
+          "text": "",
+          "visible": false
+        },
+        {
+          "nodeId": 10603,
+          "text": "血糖趋势",
+          "visible": true
+        },
+        {
+          "nodeId": 10606,
+          "text": "15",
+          "visible": true
+        },
+        {
+          "nodeId": 10608,
+          "text": "10",
+          "visible": true
+        },
+        {
+          "nodeId": 10610,
+          "text": "5",
+          "visible": true
+        },
+        {
+          "nodeId": 10612,
+          "text": "0",
+          "visible": true
+        },
+        {
+          "nodeId": 10616,
+          "text": "08:00",
+          "visible": true
+        },
+        {
+          "nodeId": 10617,
+          "text": "09:00",
+          "visible": true
+        },
+        {
+          "nodeId": 10618,
+          "text": "10:00",
+          "visible": true
+        },
+        {
+          "nodeId": 10619,
+          "text": "11:00",
+          "visible": true
+        },
+        {
+          "nodeId": 10620,
+          "text": "12:20",
+          "visible": true
+        },
+        {
+          "nodeId": 10631,
+          "text": "11-6 (今天)",
+          "visible": true
+        },
+        {
+          "nodeId": 10636,
+          "text": "贴片1（08:00–20:00）",
+          "visible": true
+        },
+        {
+          "nodeId": 10645,
+          "text": "最高血糖",
+          "visible": true
+        },
+        {
+          "nodeId": 10647,
+          "text": "10.4",
+          "visible": true
+        },
+        {
+          "nodeId": 10648,
+          "text": "mmol/L",
+          "visible": true
+        },
+        {
+          "nodeId": 10650,
+          "text": "最低血糖",
+          "visible": true
+        },
+        {
+          "nodeId": 10652,
+          "text": "4.7",
+          "visible": true
+        },
+        {
+          "nodeId": 10653,
+          "text": "mmol/L",
+          "visible": true
+        },
+        {
+          "nodeId": 10655,
+          "text": "平均血糖",
+          "visible": true
+        },
+        {
+          "nodeId": 10657,
+          "text": "7.3",
+          "visible": true
+        },
+        {
+          "nodeId": 10658,
+          "text": "mmol/L",
+          "visible": true
+        },
+        {
+          "nodeId": 10659,
+          "text": "当前贴片统计",
+          "visible": true
+        },
+        {
+          "nodeId": 10661,
+          "text": "达标占比",
+          "visible": true
+        },
+        {
+          "nodeId": 10662,
+          "text": "91.2%",
+          "visible": true
+        },
+        {
+          "nodeId": 10666,
+          "text": "达标时长 3h57m\n统计时长 4h20m",
+          "visible": true
+        },
+        {
+          "nodeId": 10668,
+          "text": "达标 91.23%",
+          "visible": true
+        },
+        {
+          "nodeId": 10670,
+          "text": "偏高 3.72%",
+          "visible": true
+        },
+        {
+          "nodeId": 10672,
+          "text": "偏低 5.05%",
+          "visible": true
+        },
+        {
+          "nodeId": 10675,
+          "text": "贴片使用进度",
+          "visible": true
+        },
+        {
+          "nodeId": 10676,
+          "text": "贴片1 · 使用中",
+          "visible": true
+        },
+        {
+          "nodeId": 10679,
+          "text": "已使用56%",
+          "visible": true
+        },
+        {
+          "nodeId": 10680,
+          "text": "剩余5h17m",
+          "visible": true
+        },
+        {
+          "nodeId": 10682,
+          "text": "设备状态",
+          "visible": true
+        },
+        {
+          "nodeId": 10684,
+          "text": "已连接",
+          "visible": true
+        },
+        {
+          "nodeId": 10685,
+          "text": "HIB592NU5415",
+          "visible": true
+        },
+        {
+          "nodeId": 10686,
+          "text": "信号 --",
+          "visible": true
+        },
+        {
+          "nodeId": 10687,
+          "text": "电量 --",
+          "visible": true
+        },
+        {
+          "nodeId": 10698,
+          "text": "读数偏高",
+          "visible": false
+        }
+      ],
+      "preview": "previews/screens/F10549.png",
+      "openIssueIds": [
+        "P01"
+      ]
+    },
+    {
+      "code": "F10699",
+      "nodeId": 10699,
+      "name": "首页承接 / 蓝色示例",
+      "pageId": 10251,
+      "purpose": "当前首页承接示例；8.4仍为旧样例值，不据此冻结状态阈值。",
+      "status": "composition_example",
+      "size": {
+        "width": 360.0,
+        "height": 1148.0
+      },
+      "textEvidence": [
+        {
+          "nodeId": 10706,
+          "text": "APP名称",
+          "visible": true
+        },
+        {
+          "nodeId": 10713,
+          "text": "3.2",
+          "visible": true
+        },
+        {
+          "nodeId": 10715,
+          "text": "mmol/L",
+          "visible": true
+        },
+        {
+          "nodeId": 10723,
+          "text": "监测时间 · 今天 12:20",
+          "visible": true
+        },
+        {
+          "nodeId": 10726,
+          "text": "更新数据",
+          "visible": true
+        },
+        {
+          "nodeId": 10728,
+          "text": "最高血糖",
+          "visible": false
+        },
+        {
+          "nodeId": 10730,
+          "text": "10.4",
+          "visible": false
+        },
+        {
+          "nodeId": 10732,
+          "text": "mmol/L",
+          "visible": false
+        },
+        {
+          "nodeId": 10734,
+          "text": "最低血糖",
+          "visible": false
+        },
+        {
+          "nodeId": 10736,
+          "text": "4.7",
+          "visible": false
+        },
+        {
+          "nodeId": 10738,
+          "text": "mmol/L",
+          "visible": false
+        },
+        {
+          "nodeId": 10740,
+          "text": "平均血糖",
+          "visible": false
+        },
+        {
+          "nodeId": 10742,
+          "text": "7.3",
+          "visible": false
+        },
+        {
+          "nodeId": 10744,
+          "text": "mmol/L",
+          "visible": false
+        },
+        {
+          "nodeId": 10746,
+          "text": "达标时长",
+          "visible": false
+        },
+        {
+          "nodeId": 10748,
+          "text": "3h57m",
+          "visible": false
+        },
+        {
+          "nodeId": 10750,
+          "text": "",
+          "visible": false
+        },
+        {
+          "nodeId": 10753,
+          "text": "血糖趋势",
+          "visible": true
+        },
+        {
+          "nodeId": 10756,
+          "text": "15",
+          "visible": true
+        },
+        {
+          "nodeId": 10758,
+          "text": "10",
+          "visible": true
+        },
+        {
+          "nodeId": 10760,
+          "text": "5",
+          "visible": true
+        },
+        {
+          "nodeId": 10762,
+          "text": "0",
+          "visible": true
+        },
+        {
+          "nodeId": 10766,
+          "text": "08:00",
+          "visible": true
+        },
+        {
+          "nodeId": 10767,
+          "text": "09:00",
+          "visible": true
+        },
+        {
+          "nodeId": 10768,
+          "text": "10:00",
+          "visible": true
+        },
+        {
+          "nodeId": 10769,
+          "text": "11:00",
+          "visible": true
+        },
+        {
+          "nodeId": 10770,
+          "text": "12:20",
+          "visible": true
+        },
+        {
+          "nodeId": 10781,
+          "text": "11-6 (今天)",
+          "visible": true
+        },
+        {
+          "nodeId": 10786,
+          "text": "贴片1（08:00–20:00）",
+          "visible": true
+        },
+        {
+          "nodeId": 10795,
+          "text": "最高血糖",
+          "visible": true
+        },
+        {
+          "nodeId": 10797,
+          "text": "10.4",
+          "visible": true
+        },
+        {
+          "nodeId": 10798,
+          "text": "mmol/L",
+          "visible": true
+        },
+        {
+          "nodeId": 10800,
+          "text": "最低血糖",
+          "visible": true
+        },
+        {
+          "nodeId": 10802,
+          "text": "4.7",
+          "visible": true
+        },
+        {
+          "nodeId": 10803,
+          "text": "mmol/L",
+          "visible": true
+        },
+        {
+          "nodeId": 10805,
+          "text": "平均血糖",
+          "visible": true
+        },
+        {
+          "nodeId": 10807,
+          "text": "7.3",
+          "visible": true
+        },
+        {
+          "nodeId": 10808,
+          "text": "mmol/L",
+          "visible": true
+        },
+        {
+          "nodeId": 10809,
+          "text": "当前贴片统计",
+          "visible": true
+        },
+        {
+          "nodeId": 10811,
+          "text": "达标占比",
+          "visible": true
+        },
+        {
+          "nodeId": 10812,
+          "text": "91.2%",
+          "visible": true
+        },
+        {
+          "nodeId": 10816,
+          "text": "达标时长 3h57m\n统计时长 4h20m",
+          "visible": true
+        },
+        {
+          "nodeId": 10818,
+          "text": "达标 91.23%",
+          "visible": true
+        },
+        {
+          "nodeId": 10820,
+          "text": "偏高 3.72%",
+          "visible": true
+        },
+        {
+          "nodeId": 10822,
+          "text": "偏低 5.05%",
+          "visible": true
+        },
+        {
+          "nodeId": 10825,
+          "text": "贴片使用进度",
+          "visible": true
+        },
+        {
+          "nodeId": 10826,
+          "text": "贴片1 · 使用中",
+          "visible": true
+        },
+        {
+          "nodeId": 10829,
+          "text": "已使用56%",
+          "visible": true
+        },
+        {
+          "nodeId": 10830,
+          "text": "剩余5h17m",
+          "visible": true
+        },
+        {
+          "nodeId": 10832,
+          "text": "设备状态",
+          "visible": true
+        },
+        {
+          "nodeId": 10834,
+          "text": "已连接",
+          "visible": true
+        },
+        {
+          "nodeId": 10835,
+          "text": "HIB592NU5415",
+          "visible": true
+        },
+        {
+          "nodeId": 10836,
+          "text": "信号 --",
+          "visible": true
+        },
+        {
+          "nodeId": 10837,
+          "text": "电量 --",
+          "visible": true
+        },
+        {
+          "nodeId": 10848,
+          "text": "读数偏低",
+          "visible": false
+        }
+      ],
+      "preview": "previews/screens/F10699.png",
+      "openIssueIds": [
+        "P01"
+      ]
+    },
+    {
+      "code": "F10849",
+      "nodeId": 10849,
+      "name": "首页承接 / 8.4旧样例",
+      "pageId": 10251,
+      "purpose": "当前首页承接示例；8.4仍为旧样例值，不据此冻结状态阈值。",
+      "status": "composition_example",
+      "size": {
+        "width": 360.0,
+        "height": 1148.0
+      },
+      "textEvidence": [
+        {
+          "nodeId": 10856,
+          "text": "APP名称",
+          "visible": true
+        },
+        {
+          "nodeId": 10863,
+          "text": "8.4",
+          "visible": true
+        },
+        {
+          "nodeId": 10865,
+          "text": "mmol/L",
+          "visible": true
+        },
+        {
+          "nodeId": 10873,
+          "text": "监测时间 · 今天 12:20",
+          "visible": true
+        },
+        {
+          "nodeId": 10876,
+          "text": "更新数据",
+          "visible": true
+        },
+        {
+          "nodeId": 10878,
+          "text": "最高血糖",
+          "visible": false
+        },
+        {
+          "nodeId": 10880,
+          "text": "10.4",
+          "visible": false
+        },
+        {
+          "nodeId": 10882,
+          "text": "mmol/L",
+          "visible": false
+        },
+        {
+          "nodeId": 10884,
+          "text": "最低血糖",
+          "visible": false
+        },
+        {
+          "nodeId": 10886,
+          "text": "4.7",
+          "visible": false
+        },
+        {
+          "nodeId": 10888,
+          "text": "mmol/L",
+          "visible": false
+        },
+        {
+          "nodeId": 10890,
+          "text": "平均血糖",
+          "visible": false
+        },
+        {
+          "nodeId": 10892,
+          "text": "7.3",
+          "visible": false
+        },
+        {
+          "nodeId": 10894,
+          "text": "mmol/L",
+          "visible": false
+        },
+        {
+          "nodeId": 10896,
+          "text": "达标时长",
+          "visible": false
+        },
+        {
+          "nodeId": 10898,
+          "text": "3h57m",
+          "visible": false
+        },
+        {
+          "nodeId": 10900,
+          "text": "",
+          "visible": false
+        },
+        {
+          "nodeId": 10903,
+          "text": "血糖趋势",
+          "visible": true
+        },
+        {
+          "nodeId": 10906,
+          "text": "15",
+          "visible": true
+        },
+        {
+          "nodeId": 10908,
+          "text": "10",
+          "visible": true
+        },
+        {
+          "nodeId": 10910,
+          "text": "5",
+          "visible": true
+        },
+        {
+          "nodeId": 10912,
+          "text": "0",
+          "visible": true
+        },
+        {
+          "nodeId": 10916,
+          "text": "08:00",
+          "visible": true
+        },
+        {
+          "nodeId": 10917,
+          "text": "09:00",
+          "visible": true
+        },
+        {
+          "nodeId": 10918,
+          "text": "10:00",
+          "visible": true
+        },
+        {
+          "nodeId": 10919,
+          "text": "11:00",
+          "visible": true
+        },
+        {
+          "nodeId": 10920,
+          "text": "12:20",
+          "visible": true
+        },
+        {
+          "nodeId": 10931,
+          "text": "11-6 (今天)",
+          "visible": true
+        },
+        {
+          "nodeId": 10936,
+          "text": "贴片1（08:00–20:00）",
+          "visible": true
+        },
+        {
+          "nodeId": 10945,
+          "text": "最高血糖",
+          "visible": true
+        },
+        {
+          "nodeId": 10947,
+          "text": "10.4",
+          "visible": true
+        },
+        {
+          "nodeId": 10948,
+          "text": "mmol/L",
+          "visible": true
+        },
+        {
+          "nodeId": 10950,
+          "text": "最低血糖",
+          "visible": true
+        },
+        {
+          "nodeId": 10952,
+          "text": "4.7",
+          "visible": true
+        },
+        {
+          "nodeId": 10953,
+          "text": "mmol/L",
+          "visible": true
+        },
+        {
+          "nodeId": 10955,
+          "text": "平均血糖",
+          "visible": true
+        },
+        {
+          "nodeId": 10957,
+          "text": "7.3",
+          "visible": true
+        },
+        {
+          "nodeId": 10958,
+          "text": "mmol/L",
+          "visible": true
+        },
+        {
+          "nodeId": 10959,
+          "text": "当前贴片统计",
+          "visible": true
+        },
+        {
+          "nodeId": 10961,
+          "text": "达标占比",
+          "visible": true
+        },
+        {
+          "nodeId": 10962,
+          "text": "91.2%",
+          "visible": true
+        },
+        {
+          "nodeId": 10966,
+          "text": "达标时长 3h57m\n统计时长 4h20m",
+          "visible": true
+        },
+        {
+          "nodeId": 10968,
+          "text": "达标 91.23%",
+          "visible": true
+        },
+        {
+          "nodeId": 10970,
+          "text": "偏高 3.72%",
+          "visible": true
+        },
+        {
+          "nodeId": 10972,
+          "text": "偏低 5.05%",
+          "visible": true
+        },
+        {
+          "nodeId": 10975,
+          "text": "贴片使用进度",
+          "visible": true
+        },
+        {
+          "nodeId": 10976,
+          "text": "贴片1 · 使用中",
+          "visible": true
+        },
+        {
+          "nodeId": 10979,
+          "text": "已使用56%",
+          "visible": true
+        },
+        {
+          "nodeId": 10980,
+          "text": "剩余5h17m",
+          "visible": true
+        },
+        {
+          "nodeId": 10982,
+          "text": "设备状态",
+          "visible": true
+        },
+        {
+          "nodeId": 10984,
+          "text": "已连接",
+          "visible": true
+        },
+        {
+          "nodeId": 10985,
+          "text": "HIB592NU5415",
+          "visible": true
+        },
+        {
+          "nodeId": 10986,
+          "text": "信号 --",
+          "visible": true
+        },
+        {
+          "nodeId": 10987,
+          "text": "电量 --",
+          "visible": true
+        },
+        {
+          "nodeId": 10998,
+          "text": "参考范围内",
+          "visible": false
+        }
+      ],
+      "preview": "previews/screens/F10849.png",
+      "openIssueIds": [
+        "P01"
+      ]
+    }
+  ]
+}

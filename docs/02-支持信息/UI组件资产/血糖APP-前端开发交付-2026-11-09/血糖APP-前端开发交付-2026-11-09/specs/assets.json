@@ -1,0 +1,1149 @@
+{
+  "icons": [
+    {
+      "nodeId": 1078,
+      "name": "Icon/Settings/24 / Icon/Settings/24",
+      "svg": "assets/icons/1078.svg"
+    },
+    {
+      "nodeId": 1081,
+      "name": "Icon/Time/24 / Icon/Time/24",
+      "svg": "assets/icons/1081.svg"
+    },
+    {
+      "nodeId": 1084,
+      "name": "Icon/Calendar/24 / Icon/Calendar/24",
+      "svg": "assets/icons/1084.svg"
+    },
+    {
+      "nodeId": 1089,
+      "name": "Icon/ChevronDown/12 / Icon/ChevronDown/12",
+      "svg": "assets/icons/1089.svg"
+    },
+    {
+      "nodeId": 1091,
+      "name": "Icon/ChevronRight/12 / Icon/ChevronRight/12",
+      "svg": "assets/icons/1091.svg"
+    },
+    {
+      "nodeId": 1093,
+      "name": "Icon/Signal/12 / Icon/Signal/12",
+      "svg": "assets/icons/1093.svg"
+    },
+    {
+      "nodeId": 1098,
+      "name": "Icon/Battery/12 / Icon/Battery/12",
+      "svg": "assets/icons/1098.svg"
+    },
+    {
+      "nodeId": 1102,
+      "name": "Icon/Expand/24 / Icon/Expand/24",
+      "svg": "assets/icons/1102.svg"
+    },
+    {
+      "nodeId": 1103,
+      "name": "Icon/PatchPlaceholder/24 / Icon/PatchPlaceholder/24",
+      "svg": "assets/icons/1103.svg"
+    },
+    {
+      "nodeId": 1107,
+      "name": "Icon/GlucoseArrow / State=InRange",
+      "svg": "assets/icons/1107.svg"
+    },
+    {
+      "nodeId": 1109,
+      "name": "Icon/GlucoseArrow / State=High",
+      "svg": "assets/icons/1109.svg"
+    },
+    {
+      "nodeId": 1111,
+      "name": "Icon/GlucoseArrow / State=Low",
+      "svg": "assets/icons/1111.svg"
+    },
+    {
+      "nodeId": 8583,
+      "name": "Preview/GlucoseArrow/24 / Direction=InRange",
+      "svg": "assets/icons/8583.svg"
+    },
+    {
+      "nodeId": 8584,
+      "name": "Preview/GlucoseArrow/24 / Direction=High",
+      "svg": "assets/icons/8584.svg"
+    },
+    {
+      "nodeId": 8585,
+      "name": "Preview/GlucoseArrow/24 / Direction=Low",
+      "svg": "assets/icons/8585.svg"
+    }
+  ],
+  "screens": [
+    {
+      "nodeId": 4049,
+      "name": "H01 未连接设备",
+      "path": "previews/screens/H01.png",
+      "kind": "首页状态"
+    },
+    {
+      "nodeId": 4177,
+      "name": "H20 蓝牙权限未开启",
+      "path": "previews/screens/H20.png",
+      "kind": "首页状态"
+    },
+    {
+      "nodeId": 4304,
+      "name": "H02 已连接 · 待扫描贴片",
+      "path": "previews/screens/H02.png",
+      "kind": "首页状态"
+    },
+    {
+      "nodeId": 4431,
+      "name": "H21 相机权限未开启",
+      "path": "previews/screens/H21.png",
+      "kind": "首页状态"
+    },
+    {
+      "nodeId": 4558,
+      "name": "H03 准备就绪 · 手动开始",
+      "path": "previews/screens/H03.png",
+      "kind": "首页状态"
+    },
+    {
+      "nodeId": 4686,
+      "name": "H06 正在开始检测",
+      "path": "previews/screens/H06.png",
+      "kind": "首页状态"
+    },
+    {
+      "nodeId": 4813,
+      "name": "H12 开始检测失败",
+      "path": "previews/screens/H12.png",
+      "kind": "首页状态"
+    },
+    {
+      "nodeId": 4940,
+      "name": "H04 已开始 · 尚未取数",
+      "path": "previews/screens/H04.png",
+      "kind": "首页状态"
+    },
+    {
+      "nodeId": 5067,
+      "name": "H07 首次手动取数中",
+      "path": "previews/screens/H07.png",
+      "kind": "首页状态"
+    },
+    {
+      "nodeId": 5195,
+      "name": "H13 首次取数失败",
+      "path": "previews/screens/H13.png",
+      "kind": "首页状态"
+    },
+    {
+      "nodeId": 5322,
+      "name": "H16 尚无可获取数据",
+      "path": "previews/screens/H16.png",
+      "kind": "首页状态"
+    },
+    {
+      "nodeId": 5449,
+      "name": "H05 已获取读数 · 常态",
+      "path": "previews/screens/H05.png",
+      "kind": "首页状态"
+    },
+    {
+      "nodeId": 5599,
+      "name": "H08 后续手动更新中",
+      "path": "previews/screens/H08.png",
+      "kind": "首页状态"
+    },
+    {
+      "nodeId": 5750,
+      "name": "H14 后续更新失败",
+      "path": "previews/screens/H14.png",
+      "kind": "首页状态"
+    },
+    {
+      "nodeId": 5900,
+      "name": "H15 没有新的监测节点",
+      "path": "previews/screens/H15.png",
+      "kind": "首页状态"
+    },
+    {
+      "nodeId": 6050,
+      "name": "H11 趋势选点",
+      "path": "previews/screens/H11.png",
+      "kind": "首页状态"
+    },
+    {
+      "nodeId": 6200,
+      "name": "H09 连接中断 · 保留数据",
+      "path": "previews/screens/H09.png",
+      "kind": "首页状态"
+    },
+    {
+      "nodeId": 6351,
+      "name": "H19 蓝牙关闭 · 保留数据",
+      "path": "previews/screens/H19.png",
+      "kind": "首页状态"
+    },
+    {
+      "nodeId": 6507,
+      "name": "H17 贴片临期",
+      "path": "previews/screens/H17.png",
+      "kind": "首页状态"
+    },
+    {
+      "nodeId": 6665,
+      "name": "H10 贴片到期 · 保留历史",
+      "path": "previews/screens/H10.png",
+      "kind": "首页状态"
+    },
+    {
+      "nodeId": 6823,
+      "name": "H18 通知权限未开启",
+      "path": "previews/screens/H18.png",
+      "kind": "首页状态"
+    },
+    {
+      "nodeId": 6980,
+      "name": "H22 日期下拉展开",
+      "path": "previews/screens/H22.png",
+      "kind": "首页状态"
+    },
+    {
+      "nodeId": 7130,
+      "name": "H23 贴片下拉展开",
+      "path": "previews/screens/H23.png",
+      "kind": "首页状态"
+    },
+    {
+      "nodeId": 7280,
+      "name": "H24 所选日期无历史记录",
+      "path": "previews/screens/H24.png",
+      "kind": "首页状态"
+    },
+    {
+      "nodeId": 8648,
+      "name": "01 / 启动",
+      "path": "previews/screens/F8648.png",
+      "kind": "流程与首页承接"
+    },
+    {
+      "nodeId": 8651,
+      "name": "02 / 隐私与条款 · 未确认",
+      "path": "previews/screens/F8651.png",
+      "kind": "流程与首页承接"
+    },
+    {
+      "nodeId": 8687,
+      "name": "03 / 隐私与条款 · 已确认",
+      "path": "previews/screens/F8687.png",
+      "kind": "流程与首页承接"
+    },
+    {
+      "nodeId": 8909,
+      "name": "04 / 隐私政策正文",
+      "path": "previews/screens/F8909.png",
+      "kind": "流程与首页承接"
+    },
+    {
+      "nodeId": 8725,
+      "name": "05 / 产品介绍",
+      "path": "previews/screens/F8725.png",
+      "kind": "流程与首页承接"
+    },
+    {
+      "nodeId": 8740,
+      "name": "06 / 创建账户",
+      "path": "previews/screens/F8740.png",
+      "kind": "流程与首页承接"
+    },
+    {
+      "nodeId": 8776,
+      "name": "07 / 密码登录",
+      "path": "previews/screens/F8776.png",
+      "kind": "流程与首页承接"
+    },
+    {
+      "nodeId": 8868,
+      "name": "08 / 验证码登录",
+      "path": "previews/screens/F8868.png",
+      "kind": "流程与首页承接"
+    },
+    {
+      "nodeId": 8815,
+      "name": "09 / 忘记密码",
+      "path": "previews/screens/F8815.png",
+      "kind": "流程与首页承接"
+    },
+    {
+      "nodeId": 8980,
+      "name": "10 / 设置",
+      "path": "previews/screens/F8980.png",
+      "kind": "流程与首页承接"
+    },
+    {
+      "nodeId": 9058,
+      "name": "11 / 账号与安全",
+      "path": "previews/screens/F9058.png",
+      "kind": "流程与首页承接"
+    },
+    {
+      "nodeId": 9302,
+      "name": "12 / 修改密码",
+      "path": "previews/screens/F9302.png",
+      "kind": "流程与首页承接"
+    },
+    {
+      "nodeId": 9103,
+      "name": "13 / 系统权限管理",
+      "path": "previews/screens/F9103.png",
+      "kind": "流程与首页承接"
+    },
+    {
+      "nodeId": 9143,
+      "name": "14 / 设备搜索",
+      "path": "previews/screens/F9143.png",
+      "kind": "流程与首页承接"
+    },
+    {
+      "nodeId": 11154,
+      "name": "16 / 设备连接中",
+      "path": "previews/screens/F11154.png",
+      "kind": "流程与首页承接"
+    },
+    {
+      "nodeId": 9219,
+      "name": "15 / 设备已连接",
+      "path": "previews/screens/F9219.png",
+      "kind": "流程与首页承接"
+    },
+    {
+      "nodeId": 10273,
+      "name": "首页承接 / 未连接",
+      "path": "previews/screens/F10273.png",
+      "kind": "流程与首页承接"
+    },
+    {
+      "nodeId": 10399,
+      "name": "首页承接 / 当前主题",
+      "path": "previews/screens/F10399.png",
+      "kind": "流程与首页承接"
+    },
+    {
+      "nodeId": 10549,
+      "name": "首页承接 / 橙色示例",
+      "path": "previews/screens/F10549.png",
+      "kind": "流程与首页承接"
+    },
+    {
+      "nodeId": 10699,
+      "name": "首页承接 / 蓝色示例",
+      "path": "previews/screens/F10699.png",
+      "kind": "流程与首页承接"
+    },
+    {
+      "nodeId": 10849,
+      "name": "首页承接 / 8.4旧样例",
+      "path": "previews/screens/F10849.png",
+      "kind": "流程与首页承接"
+    }
+  ],
+  "components": [
+    {
+      "nodeId": 1053,
+      "name": "Button/Action / Emphasis=Primary, State=Default",
+      "path": "previews/components/1053.png",
+      "kind": "组件变体",
+      "family": "Button/Action",
+      "familyNodeId": 1077
+    },
+    {
+      "nodeId": 1056,
+      "name": "Button/Action / Emphasis=Primary, State=Pressed",
+      "path": "previews/components/1056.png",
+      "kind": "组件变体",
+      "family": "Button/Action",
+      "familyNodeId": 1077
+    },
+    {
+      "nodeId": 1059,
+      "name": "Button/Action / Emphasis=Primary, State=Loading",
+      "path": "previews/components/1059.png",
+      "kind": "组件变体",
+      "family": "Button/Action",
+      "familyNodeId": 1077
+    },
+    {
+      "nodeId": 1062,
+      "name": "Button/Action / Emphasis=Primary, State=Disabled",
+      "path": "previews/components/1062.png",
+      "kind": "组件变体",
+      "family": "Button/Action",
+      "familyNodeId": 1077
+    },
+    {
+      "nodeId": 1065,
+      "name": "Button/Action / Emphasis=Secondary, State=Default",
+      "path": "previews/components/1065.png",
+      "kind": "组件变体",
+      "family": "Button/Action",
+      "familyNodeId": 1077
+    },
+    {
+      "nodeId": 1068,
+      "name": "Button/Action / Emphasis=Secondary, State=Pressed",
+      "path": "previews/components/1068.png",
+      "kind": "组件变体",
+      "family": "Button/Action",
+      "familyNodeId": 1077
+    },
+    {
+      "nodeId": 1071,
+      "name": "Button/Action / Emphasis=Secondary, State=Loading",
+      "path": "previews/components/1071.png",
+      "kind": "组件变体",
+      "family": "Button/Action",
+      "familyNodeId": 1077
+    },
+    {
+      "nodeId": 1074,
+      "name": "Button/Action / Emphasis=Secondary, State=Disabled",
+      "path": "previews/components/1074.png",
+      "kind": "组件变体",
+      "family": "Button/Action",
+      "familyNodeId": 1077
+    },
+    {
+      "nodeId": 1078,
+      "name": "Icon/Settings/24 / Icon/Settings/24",
+      "path": "previews/components/1078.png",
+      "kind": "组件变体",
+      "family": "Icon/Settings/24",
+      "familyNodeId": 1078
+    },
+    {
+      "nodeId": 1081,
+      "name": "Icon/Time/24 / Icon/Time/24",
+      "path": "previews/components/1081.png",
+      "kind": "组件变体",
+      "family": "Icon/Time/24",
+      "familyNodeId": 1081
+    },
+    {
+      "nodeId": 1084,
+      "name": "Icon/Calendar/24 / Icon/Calendar/24",
+      "path": "previews/components/1084.png",
+      "kind": "组件变体",
+      "family": "Icon/Calendar/24",
+      "familyNodeId": 1084
+    },
+    {
+      "nodeId": 1089,
+      "name": "Icon/ChevronDown/12 / Icon/ChevronDown/12",
+      "path": "previews/components/1089.png",
+      "kind": "组件变体",
+      "family": "Icon/ChevronDown/12",
+      "familyNodeId": 1089
+    },
+    {
+      "nodeId": 1091,
+      "name": "Icon/ChevronRight/12 / Icon/ChevronRight/12",
+      "path": "previews/components/1091.png",
+      "kind": "组件变体",
+      "family": "Icon/ChevronRight/12",
+      "familyNodeId": 1091
+    },
+    {
+      "nodeId": 1093,
+      "name": "Icon/Signal/12 / Icon/Signal/12",
+      "path": "previews/components/1093.png",
+      "kind": "组件变体",
+      "family": "Icon/Signal/12",
+      "familyNodeId": 1093
+    },
+    {
+      "nodeId": 1098,
+      "name": "Icon/Battery/12 / Icon/Battery/12",
+      "path": "previews/components/1098.png",
+      "kind": "组件变体",
+      "family": "Icon/Battery/12",
+      "familyNodeId": 1098
+    },
+    {
+      "nodeId": 1102,
+      "name": "Icon/Expand/24 / Icon/Expand/24",
+      "path": "previews/components/1102.png",
+      "kind": "组件变体",
+      "family": "Icon/Expand/24",
+      "familyNodeId": 1102
+    },
+    {
+      "nodeId": 1103,
+      "name": "Icon/PatchPlaceholder/24 / Icon/PatchPlaceholder/24",
+      "path": "previews/components/1103.png",
+      "kind": "组件变体",
+      "family": "Icon/PatchPlaceholder/24",
+      "familyNodeId": 1103
+    },
+    {
+      "nodeId": 1107,
+      "name": "Icon/GlucoseArrow / State=InRange",
+      "path": "previews/components/1107.png",
+      "kind": "组件变体",
+      "family": "Icon/GlucoseArrow",
+      "familyNodeId": 1113
+    },
+    {
+      "nodeId": 1109,
+      "name": "Icon/GlucoseArrow / State=High",
+      "path": "previews/components/1109.png",
+      "kind": "组件变体",
+      "family": "Icon/GlucoseArrow",
+      "familyNodeId": 1113
+    },
+    {
+      "nodeId": 1111,
+      "name": "Icon/GlucoseArrow / State=Low",
+      "path": "previews/components/1111.png",
+      "kind": "组件变体",
+      "family": "Icon/GlucoseArrow",
+      "familyNodeId": 1113
+    },
+    {
+      "nodeId": 1115,
+      "name": "Button/Text / Size=Small, State=Default",
+      "path": "previews/components/1115.png",
+      "kind": "组件变体",
+      "family": "Button/Text",
+      "familyNodeId": 1127
+    },
+    {
+      "nodeId": 1117,
+      "name": "Button/Text / Size=Small, State=Pressed",
+      "path": "previews/components/1117.png",
+      "kind": "组件变体",
+      "family": "Button/Text",
+      "familyNodeId": 1127
+    },
+    {
+      "nodeId": 1119,
+      "name": "Button/Text / Size=Small, State=Disabled",
+      "path": "previews/components/1119.png",
+      "kind": "组件变体",
+      "family": "Button/Text",
+      "familyNodeId": 1127
+    },
+    {
+      "nodeId": 1121,
+      "name": "Button/Text / Size=Medium, State=Default",
+      "path": "previews/components/1121.png",
+      "kind": "组件变体",
+      "family": "Button/Text",
+      "familyNodeId": 1127
+    },
+    {
+      "nodeId": 1123,
+      "name": "Button/Text / Size=Medium, State=Pressed",
+      "path": "previews/components/1123.png",
+      "kind": "组件变体",
+      "family": "Button/Text",
+      "familyNodeId": 1127
+    },
+    {
+      "nodeId": 1125,
+      "name": "Button/Text / Size=Medium, State=Disabled",
+      "path": "previews/components/1125.png",
+      "kind": "组件变体",
+      "family": "Button/Text",
+      "familyNodeId": 1127
+    },
+    {
+      "nodeId": 1128,
+      "name": "Button/Soft / State=Default",
+      "path": "previews/components/1128.png",
+      "kind": "组件变体",
+      "family": "Button/Soft",
+      "familyNodeId": 1136
+    },
+    {
+      "nodeId": 1130,
+      "name": "Button/Soft / State=Pressed",
+      "path": "previews/components/1130.png",
+      "kind": "组件变体",
+      "family": "Button/Soft",
+      "familyNodeId": 1136
+    },
+    {
+      "nodeId": 1132,
+      "name": "Button/Soft / State=Loading",
+      "path": "previews/components/1132.png",
+      "kind": "组件变体",
+      "family": "Button/Soft",
+      "familyNodeId": 1136
+    },
+    {
+      "nodeId": 1134,
+      "name": "Button/Soft / State=Disabled",
+      "path": "previews/components/1134.png",
+      "kind": "组件变体",
+      "family": "Button/Soft",
+      "familyNodeId": 1136
+    },
+    {
+      "nodeId": 1137,
+      "name": "Button/Icon / State=Default",
+      "path": "previews/components/1137.png",
+      "kind": "组件变体",
+      "family": "Button/Icon",
+      "familyNodeId": 1149
+    },
+    {
+      "nodeId": 1141,
+      "name": "Button/Icon / State=Pressed",
+      "path": "previews/components/1141.png",
+      "kind": "组件变体",
+      "family": "Button/Icon",
+      "familyNodeId": 1149
+    },
+    {
+      "nodeId": 1145,
+      "name": "Button/Icon / State=Disabled",
+      "path": "previews/components/1145.png",
+      "kind": "组件变体",
+      "family": "Button/Icon",
+      "familyNodeId": 1149
+    },
+    {
+      "nodeId": 1150,
+      "name": "Home/Readout / Home/Readout",
+      "path": "previews/components/1150.png",
+      "kind": "组件变体",
+      "family": "Home/Readout",
+      "familyNodeId": 1150
+    },
+    {
+      "nodeId": 1155,
+      "name": "Home/TimeRow / Home/TimeRow",
+      "path": "previews/components/1155.png",
+      "kind": "组件变体",
+      "family": "Home/TimeRow",
+      "familyNodeId": 1155
+    },
+    {
+      "nodeId": 1392,
+      "name": "Home/StageText / Home/StageText",
+      "path": "previews/components/1392.png",
+      "kind": "组件变体",
+      "family": "Home/StageText",
+      "familyNodeId": 1392
+    },
+    {
+      "nodeId": 1395,
+      "name": "Input/Selector / Kind=Date, State=Default",
+      "path": "previews/components/1395.png",
+      "kind": "组件变体",
+      "family": "Input/Selector",
+      "familyNodeId": 1408
+    },
+    {
+      "nodeId": 1426,
+      "name": "Input/Selector / Kind=Date, State=Disabled",
+      "path": "previews/components/1426.png",
+      "kind": "组件变体",
+      "family": "Input/Selector",
+      "familyNodeId": 1408
+    },
+    {
+      "nodeId": 1404,
+      "name": "Input/Selector / Kind=Patch, State=Default",
+      "path": "previews/components/1404.png",
+      "kind": "组件变体",
+      "family": "Input/Selector",
+      "familyNodeId": 1408
+    },
+    {
+      "nodeId": 1435,
+      "name": "Input/Selector / Kind=Patch, State=Disabled",
+      "path": "previews/components/1435.png",
+      "kind": "组件变体",
+      "family": "Input/Selector",
+      "familyNodeId": 1408
+    },
+    {
+      "nodeId": 3053,
+      "name": "Input/Selector / Kind=Date, State=Open",
+      "path": "previews/components/3053.png",
+      "kind": "组件变体",
+      "family": "Input/Selector",
+      "familyNodeId": 1408
+    },
+    {
+      "nodeId": 3063,
+      "name": "Input/Selector / Kind=Patch, State=Open",
+      "path": "previews/components/3063.png",
+      "kind": "组件变体",
+      "family": "Input/Selector",
+      "familyNodeId": 1408
+    },
+    {
+      "nodeId": 1409,
+      "name": "Legacy/Home/StatisticCard / State=Value",
+      "path": "previews/components/1409.png",
+      "kind": "组件变体",
+      "family": "Legacy/Home/StatisticCard",
+      "familyNodeId": 1419
+    },
+    {
+      "nodeId": 1414,
+      "name": "Legacy/Home/StatisticCard / State=Empty",
+      "path": "previews/components/1414.png",
+      "kind": "组件变体",
+      "family": "Legacy/Home/StatisticCard",
+      "familyNodeId": 1419
+    },
+    {
+      "nodeId": 1425,
+      "name": "Feedback/Scrim / Feedback/Scrim",
+      "path": "previews/components/1425.png",
+      "kind": "组件变体",
+      "family": "Feedback/Scrim",
+      "familyNodeId": 1425
+    },
+    {
+      "nodeId": 1160,
+      "name": "Home/Trend / State=Data",
+      "path": "previews/components/1160.png",
+      "kind": "组件变体",
+      "family": "Home/Trend",
+      "familyNodeId": 1538
+    },
+    {
+      "nodeId": 1199,
+      "name": "Home/Trend / State=Empty",
+      "path": "previews/components/1199.png",
+      "kind": "组件变体",
+      "family": "Home/Trend",
+      "familyNodeId": 1538
+    },
+    {
+      "nodeId": 1240,
+      "name": "Home/Trend / State=Selected",
+      "path": "previews/components/1240.png",
+      "kind": "组件变体",
+      "family": "Home/Trend",
+      "familyNodeId": 1538
+    },
+    {
+      "nodeId": 1283,
+      "name": "Home/PatchProgress / State=Active",
+      "path": "previews/components/1283.png",
+      "kind": "组件变体",
+      "family": "Home/PatchProgress",
+      "familyNodeId": 1539
+    },
+    {
+      "nodeId": 1290,
+      "name": "Home/PatchProgress / State=Unknown",
+      "path": "previews/components/1290.png",
+      "kind": "组件变体",
+      "family": "Home/PatchProgress",
+      "familyNodeId": 1539
+    },
+    {
+      "nodeId": 1297,
+      "name": "Home/PatchProgress / State=NearExpiry",
+      "path": "previews/components/1297.png",
+      "kind": "组件变体",
+      "family": "Home/PatchProgress",
+      "familyNodeId": 1539
+    },
+    {
+      "nodeId": 1304,
+      "name": "Home/PatchProgress / State=Expired",
+      "path": "previews/components/1304.png",
+      "kind": "组件变体",
+      "family": "Home/PatchProgress",
+      "familyNodeId": 1539
+    },
+    {
+      "nodeId": 1311,
+      "name": "Home/DeviceCard / State=Connected",
+      "path": "previews/components/1311.png",
+      "kind": "组件变体",
+      "family": "Home/DeviceCard",
+      "familyNodeId": 1540
+    },
+    {
+      "nodeId": 1328,
+      "name": "Home/DeviceCard / State=Disconnected",
+      "path": "previews/components/1328.png",
+      "kind": "组件变体",
+      "family": "Home/DeviceCard",
+      "familyNodeId": 1540
+    },
+    {
+      "nodeId": 1345,
+      "name": "Home/DeviceCard / State=Unpaired",
+      "path": "previews/components/1345.png",
+      "kind": "组件变体",
+      "family": "Home/DeviceCard",
+      "familyNodeId": 1540
+    },
+    {
+      "nodeId": 1362,
+      "name": "Home/PatchBanner / State=NearExpiry",
+      "path": "previews/components/1362.png",
+      "kind": "组件变体",
+      "family": "Home/PatchBanner",
+      "familyNodeId": 1541
+    },
+    {
+      "nodeId": 1371,
+      "name": "Home/PatchBanner / State=Expired",
+      "path": "previews/components/1371.png",
+      "kind": "组件变体",
+      "family": "Home/PatchBanner",
+      "familyNodeId": 1541
+    },
+    {
+      "nodeId": 1378,
+      "name": "Feedback/Dialog / Actions=Double",
+      "path": "previews/components/1378.png",
+      "kind": "组件变体",
+      "family": "Feedback/Dialog",
+      "familyNodeId": 1542
+    },
+    {
+      "nodeId": 1385,
+      "name": "Feedback/Dialog / Actions=Single",
+      "path": "previews/components/1385.png",
+      "kind": "组件变体",
+      "family": "Feedback/Dialog",
+      "familyNodeId": 1542
+    },
+    {
+      "nodeId": 2612,
+      "name": "Button/Banner / State=Default",
+      "path": "previews/components/2612.png",
+      "kind": "组件变体",
+      "family": "Button/Banner",
+      "familyNodeId": 2621
+    },
+    {
+      "nodeId": 2615,
+      "name": "Button/Banner / State=Pressed",
+      "path": "previews/components/2615.png",
+      "kind": "组件变体",
+      "family": "Button/Banner",
+      "familyNodeId": 2621
+    },
+    {
+      "nodeId": 2618,
+      "name": "Button/Banner / State=Disabled",
+      "path": "previews/components/2618.png",
+      "kind": "组件变体",
+      "family": "Button/Banner",
+      "familyNodeId": 2621
+    },
+    {
+      "nodeId": 1374,
+      "name": "Home/PermissionBanner / Reason=NotificationPermission",
+      "path": "previews/components/1374.png",
+      "kind": "组件变体",
+      "family": "Home/PermissionBanner",
+      "familyNodeId": 2630
+    },
+    {
+      "nodeId": 2631,
+      "name": "Home/PermissionBanner / Reason=BluetoothOff",
+      "path": "previews/components/2631.png",
+      "kind": "组件变体",
+      "family": "Home/PermissionBanner",
+      "familyNodeId": 2630
+    },
+    {
+      "nodeId": 2637,
+      "name": "Home/PermissionBanner / Reason=BluetoothPermission",
+      "path": "previews/components/2637.png",
+      "kind": "组件变体",
+      "family": "Home/PermissionBanner",
+      "familyNodeId": 2630
+    },
+    {
+      "nodeId": 2643,
+      "name": "Home/PermissionBanner / Reason=CameraPermission",
+      "path": "previews/components/2643.png",
+      "kind": "组件变体",
+      "family": "Home/PermissionBanner",
+      "familyNodeId": 2630
+    },
+    {
+      "nodeId": 2649,
+      "name": "Home/ConnectionBanner / Home/ConnectionBanner",
+      "path": "previews/components/2649.png",
+      "kind": "组件变体",
+      "family": "Home/ConnectionBanner",
+      "familyNodeId": 2649
+    },
+    {
+      "nodeId": 3001,
+      "name": "Input/DropdownOption / Kind=Patch, State=Default",
+      "path": "previews/components/3001.png",
+      "kind": "组件变体",
+      "family": "Input/DropdownOption",
+      "familyNodeId": 3010
+    },
+    {
+      "nodeId": 3004,
+      "name": "Input/DropdownOption / Kind=Patch, State=Selected",
+      "path": "previews/components/3004.png",
+      "kind": "组件变体",
+      "family": "Input/DropdownOption",
+      "familyNodeId": 3010
+    },
+    {
+      "nodeId": 3007,
+      "name": "Input/DropdownOption / Kind=Patch, State=Disabled",
+      "path": "previews/components/3007.png",
+      "kind": "组件变体",
+      "family": "Input/DropdownOption",
+      "familyNodeId": 3010
+    },
+    {
+      "nodeId": 3364,
+      "name": "Input/DropdownOption / Kind=Date, State=Default",
+      "path": "previews/components/3364.png",
+      "kind": "组件变体",
+      "family": "Input/DropdownOption",
+      "familyNodeId": 3010
+    },
+    {
+      "nodeId": 3367,
+      "name": "Input/DropdownOption / Kind=Date, State=Selected",
+      "path": "previews/components/3367.png",
+      "kind": "组件变体",
+      "family": "Input/DropdownOption",
+      "familyNodeId": 3010
+    },
+    {
+      "nodeId": 3370,
+      "name": "Input/DropdownOption / Kind=Date, State=Disabled",
+      "path": "previews/components/3370.png",
+      "kind": "组件变体",
+      "family": "Input/DropdownOption",
+      "familyNodeId": 3010
+    },
+    {
+      "nodeId": 3011,
+      "name": "Input/DateDropdownContent / State=TodaySelected",
+      "path": "previews/components/3011.png",
+      "kind": "组件变体",
+      "family": "Input/DateDropdownContent",
+      "familyNodeId": 3049
+    },
+    {
+      "nodeId": 3021,
+      "name": "Input/DateDropdownContent / State=YesterdaySelected",
+      "path": "previews/components/3021.png",
+      "kind": "组件变体",
+      "family": "Input/DateDropdownContent",
+      "familyNodeId": 3049
+    },
+    {
+      "nodeId": 3031,
+      "name": "Input/DateDropdownContent / State=Empty",
+      "path": "previews/components/3031.png",
+      "kind": "组件变体",
+      "family": "Input/DateDropdownContent",
+      "familyNodeId": 3049
+    },
+    {
+      "nodeId": 3224,
+      "name": "Input/DateDropdownContent / State=ThirdSelected",
+      "path": "previews/components/3224.png",
+      "kind": "组件变体",
+      "family": "Input/DateDropdownContent",
+      "familyNodeId": 3049
+    },
+    {
+      "nodeId": 3234,
+      "name": "Input/DateDropdownContent / State=FourthSelected",
+      "path": "previews/components/3234.png",
+      "kind": "组件变体",
+      "family": "Input/DateDropdownContent",
+      "familyNodeId": 3049
+    },
+    {
+      "nodeId": 3036,
+      "name": "Input/PatchDropdownContent / State=Available",
+      "path": "previews/components/3036.png",
+      "kind": "组件变体",
+      "family": "Input/PatchDropdownContent",
+      "familyNodeId": 3050
+    },
+    {
+      "nodeId": 3044,
+      "name": "Input/PatchDropdownContent / State=Empty",
+      "path": "previews/components/3044.png",
+      "kind": "组件变体",
+      "family": "Input/PatchDropdownContent",
+      "familyNodeId": 3050
+    },
+    {
+      "nodeId": 3244,
+      "name": "Input/PatchDropdownContent / State=SecondSelected",
+      "path": "previews/components/3244.png",
+      "kind": "组件变体",
+      "family": "Input/PatchDropdownContent",
+      "familyNodeId": 3050
+    },
+    {
+      "nodeId": 3622,
+      "name": "Home/StatisticsSummary / State=Data",
+      "path": "previews/components/3622.png",
+      "kind": "组件变体",
+      "family": "Home/StatisticsSummary",
+      "familyNodeId": 3668
+    },
+    {
+      "nodeId": 3669,
+      "name": "Home/StatisticsSummary / State=Empty",
+      "path": "previews/components/3669.png",
+      "kind": "组件变体",
+      "family": "Home/StatisticsSummary",
+      "familyNodeId": 3668
+    },
+    {
+      "nodeId": 8037,
+      "name": "Home/TrendExpanded / State=Data",
+      "path": "previews/components/8037.png",
+      "kind": "组件变体",
+      "family": "Home/TrendExpanded",
+      "familyNodeId": 8120
+    },
+    {
+      "nodeId": 8091,
+      "name": "Home/TrendExpanded / State=Empty",
+      "path": "previews/components/8091.png",
+      "kind": "组件变体",
+      "family": "Home/TrendExpanded",
+      "familyNodeId": 8120
+    },
+    {
+      "nodeId": 8064,
+      "name": "Home/TrendExpanded / State=Selected",
+      "path": "previews/components/8064.png",
+      "kind": "组件变体",
+      "family": "Home/TrendExpanded",
+      "familyNodeId": 8120
+    },
+    {
+      "nodeId": 8124,
+      "name": "Home/GlucoseHeader / State=InRange",
+      "path": "previews/components/8124.png",
+      "kind": "组件变体",
+      "family": "Home/GlucoseHeader",
+      "familyNodeId": 8573
+    },
+    {
+      "nodeId": 8273,
+      "name": "Home/GlucoseHeader / State=High",
+      "path": "previews/components/8273.png",
+      "kind": "组件变体",
+      "family": "Home/GlucoseHeader",
+      "familyNodeId": 8573
+    },
+    {
+      "nodeId": 8422,
+      "name": "Home/GlucoseHeader / State=Low",
+      "path": "previews/components/8422.png",
+      "kind": "组件变体",
+      "family": "Home/GlucoseHeader",
+      "familyNodeId": 8573
+    },
+    {
+      "nodeId": 8583,
+      "name": "Preview/GlucoseArrow/24 / Direction=InRange",
+      "path": "previews/components/8583.png",
+      "kind": "组件变体",
+      "family": "Preview/GlucoseArrow/24",
+      "familyNodeId": 8589
+    },
+    {
+      "nodeId": 8584,
+      "name": "Preview/GlucoseArrow/24 / Direction=High",
+      "path": "previews/components/8584.png",
+      "kind": "组件变体",
+      "family": "Preview/GlucoseArrow/24",
+      "familyNodeId": 8589
+    },
+    {
+      "nodeId": 8585,
+      "name": "Preview/GlucoseArrow/24 / Direction=Low",
+      "path": "previews/components/8585.png",
+      "kind": "组件变体",
+      "family": "Preview/GlucoseArrow/24",
+      "familyNodeId": 8589
+    },
+    {
+      "nodeId": 1420,
+      "name": "Home/Background / State=InRange",
+      "path": "previews/components/1420.png",
+      "kind": "组件变体",
+      "family": "Home/Background",
+      "familyNodeId": 8637
+    },
+    {
+      "nodeId": 8638,
+      "name": "Home/Background / State=High",
+      "path": "previews/components/8638.png",
+      "kind": "组件变体",
+      "family": "Home/Background",
+      "familyNodeId": 8637
+    },
+    {
+      "nodeId": 8643,
+      "name": "Home/Background / State=Low",
+      "path": "previews/components/8643.png",
+      "kind": "组件变体",
+      "family": "Home/Background",
+      "familyNodeId": 8637
+    },
+    {
+      "nodeId": 11021,
+      "name": "Flow/ActionButton / State=Default",
+      "path": "previews/components/11021.png",
+      "kind": "组件变体",
+      "family": "Flow/ActionButton",
+      "familyNodeId": 11146
+    },
+    {
+      "nodeId": 11147,
+      "name": "Flow/ActionButton / State=Connecting",
+      "path": "previews/components/11147.png",
+      "kind": "组件变体",
+      "family": "Flow/ActionButton",
+      "familyNodeId": 11146
+    }
+  ],
+  "documentationPages": [
+    {
+      "nodeId": 11246,
+      "name": "00 / 开发交付必读",
+      "path": "previews/guide-11246.png",
+      "kind": "开发说明页"
+    },
+    {
+      "nodeId": 11247,
+      "name": "09 / 组件索引与使用说明",
+      "path": "previews/guide-11247.png",
+      "kind": "开发说明页"
+    },
+    {
+      "nodeId": 11248,
+      "name": "10 / 业务规则与待确认",
+      "path": "previews/guide-11248.png",
+      "kind": "开发说明页"
+    }
+  ]
+}

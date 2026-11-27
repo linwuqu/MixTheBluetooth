@@ -1,0 +1,206 @@
+/* Generated from delivered design variables; includes preserved legacy primitives. */
+:root {
+  --bg-color-ffffff: rgb(255 255 255 / 1); /* VariableID:1 */
+  --bg-color-surface-card: rgb(255 255 255 / 1); /* VariableID:2 */
+  --bg-color-palette-surface-page: rgb(244 251 251 / 1); /* VariableID:3 */
+  --bg-color-palette-surface-brand-base: rgb(244 251 251 / 1); /* VariableID:4 */
+  --bg-color-palette-surface-control: rgb(236 248 248 / 1); /* VariableID:5 */
+  --bg-color-palette-text-brand: rgb(21 94 113 / 1); /* VariableID:6 */
+  --bg-color-palette-text-glucose: rgb(21 94 113 / 1); /* VariableID:7 */
+  --bg-color-palette-text-primary: rgb(36 78 93 / 1); /* VariableID:8 */
+  --bg-color-palette-text-title: rgb(36 78 93 / 1); /* VariableID:9 */
+  --bg-color-palette-text-secondary: rgb(110 141 149 / 1); /* VariableID:10 */
+  --bg-color-palette-text-unit: rgb(36 78 93 / 1); /* VariableID:11 */
+  --bg-color-palette-text-device: rgb(36 78 93 / 1); /* VariableID:12 */
+  --bg-color-palette-text-muted: rgb(147 171 177 / 1); /* VariableID:13 */
+  --bg-color-palette-text-hint: rgb(147 171 177 / 1); /* VariableID:14 */
+  --bg-color-palette-text-status: rgb(36 78 93 / 1); /* VariableID:15 */
+  --bg-color-palette-text-control: rgb(36 78 93 / 1); /* VariableID:16 */
+  --bg-color-palette-text-action: rgb(20 127 140 / 1); /* VariableID:17 */
+  --bg-color-palette-icon-brand: rgb(110 141 149 / 1); /* VariableID:18 */
+  --bg-color-palette-icon-default: rgb(110 141 149 / 1); /* VariableID:19 */
+  --bg-color-palette-icon-subtle: rgb(110 141 149 / 1); /* VariableID:20 */
+  --bg-color-palette-icon-disclosure: rgb(110 141 149 / 1); /* VariableID:21 */
+  --bg-color-palette-icon-patch: rgb(110 141 149 / 1); /* VariableID:22 */
+  --bg-color-palette-icon-signal: rgb(36 78 93 / 1); /* VariableID:23 */
+  --bg-color-palette-chart-normal: rgb(35 181 196 / 1); /* VariableID:24 */
+  --bg-color-e0656c: rgb(224 101 108 / 1); /* VariableID:25 */
+  --bg-color-3f73d1: rgb(63 115 209 / 1); /* VariableID:26 */
+  --bg-color-e4b8a6: rgb(228 184 166 / 1); /* VariableID:27 */
+  --bg-color-a0c9e0: rgb(160 201 224 / 1); /* VariableID:28 */
+  --bg-color-palette-chart-grid: rgb(217 235 237 / 1); /* VariableID:29 */
+  --bg-color-palette-chart-empty: rgb(185 221 224 / 1); /* VariableID:30 */
+  --bg-color-palette-action-primary: rgb(39 196 202 / 1); /* VariableID:31 */
+  --bg-color-palette-action-primary-pressed: rgb(22 173 184 / 1); /* VariableID:32 */
+  --bg-color-palette-action-secondary-pressed: rgb(220 244 242 / 1); /* VariableID:33 */
+  --bg-color-palette-action-border: rgb(185 221 224 / 1); /* VariableID:34 */
+  --bg-color-palette-action-border-pressed: rgb(162 205 208 / 1); /* VariableID:35 */
+  --bg-color-palette-action-soft: rgb(220 244 242 / 1); /* VariableID:36 */
+  --bg-color-palette-patch-track: rgb(229 243 244 / 1); /* VariableID:37 */
+  --bg-color-palette-patch-start: rgb(34 189 209 / 1); /* VariableID:38 */
+  --bg-color-palette-patch-end: rgb(90 219 208 / 1); /* VariableID:39 */
+  --bg-color-palette-status-connected: rgb(98 186 173 / 1); /* VariableID:40 */
+  --bg-color-palette-status-disconnected: rgb(147 171 177 / 1); /* VariableID:41 */
+  --bg-color-palette-background-eef9fe: rgb(240 251 251 / 1); /* VariableID:42 */
+  --bg-color-palette-background-f3fcf9: rgb(243 252 250 / 1); /* VariableID:43 */
+  --bg-color-palette-background-70c5edcc: rgb(139 221 236 / 0.8); /* VariableID:44 */
+  --bg-color-palette-background-99d8f380: rgb(176 233 240 / 0.50196); /* VariableID:45 */
+  --bg-color-palette-background-b9e9f500: rgb(210 245 245 / 0); /* VariableID:46 */
+  --bg-color-palette-background-63e3cab3: rgb(115 224 212 / 0.70196); /* VariableID:47 */
+  --bg-color-palette-background-9cebdc80: rgb(164 235 226 / 0.50196); /* VariableID:48 */
+  --bg-color-palette-background-c5f6e700: rgb(216 248 241 / 0); /* VariableID:49 */
+  --bg-color-ffffffb3: rgb(255 255 255 / 0.70196); /* VariableID:50 */
+  --bg-color-palette-background-e6f9f433: rgb(235 250 247 / 0.2); /* VariableID:51 */
+  --bg-color-ffffff00: rgb(255 255 255 / 0); /* VariableID:52 */
+  --bg-color-palette-source-297f84: rgb(20 127 140 / 1); /* VariableID:53 */
+  --bg-color-palette-background-dff1fb99: rgb(220 244 242 / 0.6); /* VariableID:54 */
+  --bg-color-palette-source-7d969c: rgb(110 141 149 / 1); /* VariableID:55 */
+  --bg-color-palette-source-16333b: rgb(36 78 93 / 1); /* VariableID:56 */
+  --bg-color-palette-source-216c82: rgb(20 127 140 / 1); /* VariableID:57 */
+  --bg-color-palette-source-91b8c5: rgb(185 221 224 / 1); /* VariableID:58 */
+  --bg-color-palette-source-d8e9ee: rgb(217 235 237 / 1); /* VariableID:59 */
+  --bg-color-palette-source-5c7c84: rgb(36 78 93 / 1); /* VariableID:60 */
+  --bg-color-palette-source-9cccd6: rgb(185 221 224 / 1); /* VariableID:61 */
+  --bg-color-surface-page: rgb(244 251 251 / 1); /* VariableID:62 */
+  --bg-color-surface-brand-base: rgb(244 251 251 / 1); /* VariableID:63 */
+  --bg-color-surface-control: rgb(236 248 248 / 1); /* VariableID:64 */
+  --bg-color-text-brand: rgb(21 94 113 / 1); /* VariableID:65 */
+  --bg-color-text-glucose: rgb(21 94 113 / 1); /* VariableID:66 */
+  --bg-color-text-primary: rgb(36 78 93 / 1); /* VariableID:67 */
+  --bg-color-text-title: rgb(36 78 93 / 1); /* VariableID:68 */
+  --bg-color-text-secondary: rgb(36 78 93 / 1); /* VariableID:69 */
+  --bg-color-text-unit: rgb(36 78 93 / 1); /* VariableID:70 */
+  --bg-color-text-device: rgb(36 78 93 / 1); /* VariableID:71 */
+  --bg-color-text-muted: rgb(36 78 93 / 1); /* VariableID:72 */
+  --bg-color-text-hint: rgb(36 78 93 / 1); /* VariableID:73 */
+  --bg-color-text-status: rgb(36 78 93 / 1); /* VariableID:74 */
+  --bg-color-text-control: rgb(36 78 93 / 1); /* VariableID:75 */
+  --bg-color-text-action: rgb(20 127 140 / 1); /* VariableID:76 */
+  --bg-color-icon-brand: rgb(110 141 149 / 1); /* VariableID:77 */
+  --bg-color-icon-default: rgb(110 141 149 / 1); /* VariableID:78 */
+  --bg-color-icon-subtle: rgb(110 141 149 / 1); /* VariableID:79 */
+  --bg-color-icon-disclosure: rgb(110 141 149 / 1); /* VariableID:80 */
+  --bg-color-icon-patch: rgb(110 141 149 / 1); /* VariableID:81 */
+  --bg-color-icon-signal: rgb(36 78 93 / 1); /* VariableID:82 */
+  --bg-color-chart-normal: rgb(39 196 202 / 1); /* VariableID:83 */
+  --bg-color-chart-high: rgb(255 120 1 / 1); /* VariableID:84 */
+  --bg-color-chart-low: rgb(0 157 255 / 1); /* VariableID:85 */
+  --bg-color-chart-boundary-high: rgb(255 120 1 / 0.21961); /* VariableID:86 */
+  --bg-color-chart-boundary-low: rgb(0 157 255 / 0.21961); /* VariableID:87 */
+  --bg-color-chart-grid: rgb(217 235 237 / 1); /* VariableID:88 */
+  --bg-color-chart-empty: rgb(185 221 224 / 1); /* VariableID:89 */
+  --bg-color-action-primary: rgb(39 196 202 / 1); /* VariableID:90 */
+  --bg-color-action-primary-pressed: rgb(22 173 184 / 1); /* VariableID:91 */
+  --bg-color-action-secondary-pressed: rgb(220 244 242 / 1); /* VariableID:92 */
+  --bg-color-action-border: rgb(185 221 224 / 1); /* VariableID:93 */
+  --bg-color-action-border-pressed: rgb(162 205 208 / 1); /* VariableID:94 */
+  --bg-color-action-soft: rgb(220 244 242 / 1); /* VariableID:95 */
+  --bg-color-patch-track: rgb(229 243 244 / 1); /* VariableID:96 */
+  --bg-color-patch-start: rgb(34 189 209 / 1); /* VariableID:97 */
+  --bg-color-patch-end: rgb(90 219 208 / 1); /* VariableID:98 */
+  --bg-color-status-connected: rgb(98 186 173 / 1); /* VariableID:99 */
+  --bg-color-status-disconnected: rgb(147 171 177 / 1); /* VariableID:100 */
+  --bg-color-background-base-start: rgb(240 251 251 / 1); /* VariableID:101 */
+  --bg-color-background-base-middle: rgb(243 252 250 / 1); /* VariableID:102 */
+  --bg-color-background-aqua-core: rgb(139 221 236 / 0.8); /* VariableID:103 */
+  --bg-color-background-aqua-mid: rgb(176 233 240 / 0.50196); /* VariableID:104 */
+  --bg-color-background-aqua-edge: rgb(210 245 245 / 0); /* VariableID:105 */
+  --bg-color-background-mint-core: rgb(115 224 212 / 0.70196); /* VariableID:106 */
+  --bg-color-background-mint-mid: rgb(164 235 226 / 0.50196); /* VariableID:107 */
+  --bg-color-background-mint-edge: rgb(216 248 241 / 0); /* VariableID:108 */
+  --bg-color-background-white-core: rgb(255 255 255 / 0.70196); /* VariableID:109 */
+  --bg-color-background-white-mist: rgb(235 250 247 / 0.2); /* VariableID:110 */
+  --bg-color-background-clear: rgb(255 255 255 / 0); /* VariableID:111 */
+  --bg-color-source-297f84: rgb(20 127 140 / 1); /* VariableID:112 */
+  --bg-color-background-dff1fb99: rgb(220 244 242 / 0.6); /* VariableID:113 */
+  --bg-color-source-7d969c: rgb(110 141 149 / 1); /* VariableID:114 */
+  --bg-color-source-16333b: rgb(36 78 93 / 1); /* VariableID:115 */
+  --bg-color-source-216c82: rgb(20 127 140 / 1); /* VariableID:116 */
+  --bg-color-source-91b8c5: rgb(185 221 224 / 1); /* VariableID:117 */
+  --bg-color-source-d8e9ee: rgb(217 235 237 / 1); /* VariableID:118 */
+  --bg-color-source-5c7c84: rgb(36 78 93 / 1); /* VariableID:119 */
+  --bg-color-source-9cccd6: rgb(185 221 224 / 1); /* VariableID:120 */
+  --bg-space-4: 4px; /* VariableID:121 */
+  --bg-space-8: 8px; /* VariableID:122 */
+  --bg-space-12: 12px; /* VariableID:123 */
+  --bg-space-16: 16px; /* VariableID:124 */
+  --bg-space-20: 20px; /* VariableID:125 */
+  --bg-space-24: 24px; /* VariableID:126 */
+  --bg-space-32: 32px; /* VariableID:127 */
+  --bg-radius-4: 4px; /* VariableID:128 */
+  --bg-radius-10: 10px; /* VariableID:129 */
+  --bg-radius-12: 12px; /* VariableID:130 */
+  --bg-radius-16: 16px; /* VariableID:131 */
+  --bg-radius-20: 20px; /* VariableID:132 */
+  --bg-radius-22: 22px; /* VariableID:133 */
+  --bg-radius-28: 28px; /* VariableID:134 */
+  --bg-radius-30: 30px; /* VariableID:135 */
+  --bg-size-action-width: 128px; /* VariableID:136 */
+  --bg-size-touch-height: 44px; /* VariableID:137 */
+  --bg-size-touch-width: 136px; /* VariableID:138 */
+  --bg-size-card-width: 328px; /* VariableID:139 */
+  --bg-size-viewport-width: 360px; /* VariableID:140 */
+  --bg-size-viewport-height: 1036px; /* VariableID:141 */
+  --bg-opacity-loading: 0.6; /* VariableID:142 */
+  --bg-opacity-disabled: 0.4; /* VariableID:143 */
+  --bg-size-12: 12px; /* VariableID:149 */
+  --bg-size-14: 14px; /* VariableID:151 */
+  --bg-size-16: 16px; /* VariableID:153 */
+  --bg-size-24: 24px; /* VariableID:156 */
+  --bg-size-96: 96px; /* VariableID:157 */
+  --bg-radius-15: 15px; /* VariableID:166 */
+  --bg-radius-18: 18px; /* VariableID:167 */
+  --bg-size-action-visual-height: 40px; /* VariableID:168 */
+  --bg-size-action-visual-height-secondary: 40px; /* VariableID:169 */
+  --bg-color-text-inverse: rgb(255 255 255 / 1); /* VariableID:170 */
+  --bg-color-icon-glucose: rgb(21 94 113 / 1); /* VariableID:171 */
+  --bg-space-0: 0px; /* VariableID:172 */
+  --bg-space-6: 6px; /* VariableID:173 */
+  --bg-space-readout-gap: 7px; /* VariableID:174 */
+  --bg-space-10: 10px; /* VariableID:175 */
+  --bg-effect-153d3f07: rgb(21 61 63 / 0.027451); /* VariableID:176 */
+  --bg-color-effect-card: rgb(21 61 63 / 0.027451); /* VariableID:177 */
+  --bg-color-palette-effect-dialog: rgb(36 78 93 / 0.10196); /* VariableID:178 */
+  --bg-color-effect-dialog: rgb(36 78 93 / 0.10196); /* VariableID:179 */
+  --bg-color-ffffff99: rgb(255 255 255 / 0.6); /* VariableID:184 */
+  --bg-color-surface-reminder: rgb(255 255 255 / 0.6); /* VariableID:185 */
+  --bg-color-ffffff80: rgb(255 255 255 / 0.50196); /* VariableID:186 */
+  --bg-color-action-secondary-surface: rgb(255 255 255 / 0.4); /* VariableID:187 */
+  --bg-color-e4b8a699: rgb(228 184 166 / 0.6); /* VariableID:188 */
+  --bg-color-a0c9e099: rgb(160 201 224 / 0.6); /* VariableID:189 */
+  --bg-color-palette-chart-selection-line: rgb(185 221 224 / 0.33333); /* VariableID:190 */
+  --bg-color-chart-selection-line: rgb(185 221 224 / 0.33333); /* VariableID:191 */
+  --bg-color-palette-overlay-scrim: rgb(21 61 73 / 0.4); /* VariableID:192 */
+  --bg-color-overlay-scrim: rgb(21 61 73 / 0.4); /* VariableID:193 */
+  --bg-color-palette-action-icon-pressed: rgb(220 244 242 / 0.50196); /* VariableID:194 */
+  --bg-color-action-icon-pressed: rgb(220 244 242 / 0.50196); /* VariableID:195 */
+  --bg-color-b9c5c9: rgb(185 197 201 / 1); /* VariableID:198 */
+  --bg-color-banner-indicator: rgb(185 197 201 / 1); /* VariableID:199 */
+  --bg-color-text-banner: rgb(36 78 93 / 1); /* VariableID:200 */
+  --bg-radius-6: 6px; /* VariableID:201 */
+  --bg-color-palette-on-primary: rgb(255 255 255 / 1); /* VariableID:202 */
+  --bg-color-text-on-primary: rgb(255 255 255 / 1); /* VariableID:203 */
+  --bg-color-action-gradient-start: rgb(90 219 208 / 1); /* VariableID:204 */
+  --bg-color-action-gradient-end: rgb(34 189 209 / 1); /* VariableID:205 */
+  --bg-size-20: 20px; /* VariableID:206 */
+  --bg-color-palette-notification-alert: rgb(224 82 94 / 1); /* VariableID:207 */
+  --bg-color-banner-notification-indicator: rgb(224 82 94 / 1); /* VariableID:208 */
+  --bg-size-banner-action-visual-height: 32px; /* VariableID:209 */
+  --bg-color-icon-placeholder: rgb(154 165 171 / 1); /* VariableID:210 */
+  --bg-size-icon-placeholder: 20px; /* VariableID:211 */
+  --bg-size-selector-date-width: 128px; /* VariableID:214 */
+  --bg-size-selector-patch-width: 160px; /* VariableID:215 */
+  --bg-color-text-statistics-secondary: rgb(36 78 93 / 1); /* VariableID:216 */
+  --bg-color-icon-expand: rgb(21 151 165 / 1); /* VariableID:217 */
+  --bg-color-statistics-in-range: rgb(39 196 202 / 1); /* VariableID:218 */
+  --bg-size-statistics-donut: 128px; /* VariableID:219 */
+  --bg-size-statistics-summary-height: 272px; /* VariableID:220 */
+  --bg-color-statistics-empty: rgb(228 238 240 / 1); /* VariableID:221 */
+  --bg-radius-8: 8px; /* VariableID:222 */
+  --bg-color-glucose-status-high: rgb(255 120 1 / 1); /* VariableID:223 */
+  --bg-color-glucose-status-low: rgb(0 157 255 / 1); /* VariableID:224 */
+  --bg-color-glucose-status-on-high: rgb(81 36 0 / 1); /* VariableID:225 */
+  --bg-color-glucose-status-on-low: rgb(6 51 79 / 1); /* VariableID:226 */
+  --bg-opacity-text-secondary: 0.7; /* VariableID:227 */
+  --bg-color-action-connecting-surface: rgb(115 217 221 / 1); /* VariableID:228 */
+}

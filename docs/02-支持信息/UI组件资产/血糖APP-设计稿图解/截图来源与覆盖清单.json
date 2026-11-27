@@ -1,0 +1,4232 @@
+{
+  "sourceHtml": "D:\\Project\\AndroidStudio\\MixTheBluetooth\\.claude\\scratch\\figcraft-gallery\\index.html",
+  "sourceDesign": "D:\\Project\\AndroidStudio\\MixTheBluetooth\\docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\血糖APP-组件与状态-开发交付.figcraft",
+  "images": [
+    {
+      "path": "images\\pages\\00-overview.png",
+      "sources": [
+        ".claude\\scratch\\figcraft-gallery\\assets\\full\\00-overview.png"
+      ],
+      "size": [
+        1512,
+        938
+      ],
+      "sha256": "bf10777e33c83f6178ace2d7ad0ff90986b08b0a6d00bf70757adf587d087e7f",
+      "operation": "unchanged copy"
+    },
+    {
+      "path": "images\\pages\\00-overview-thumb.png",
+      "sources": [
+        ".claude\\scratch\\figcraft-gallery\\assets\\page\\00-overview.png"
+      ],
+      "size": [
+        720,
+        540
+      ],
+      "sha256": "47cd926e8721ef3cc6933b3995715c043ead6c8c1399f3d975f7427a1328c505",
+      "operation": "unchanged copy"
+    },
+    {
+      "path": "images\\pages\\01-tokens.png",
+      "sources": [
+        ".claude\\scratch\\figcraft-gallery\\assets\\full\\01-tokens.png"
+      ],
+      "size": [
+        2640,
+        3876
+      ],
+      "sha256": "3039ce57fb89dd7817a3ca30f9f1c1ec4e6fae34545efa4401be7884f06418d2",
+      "operation": "unchanged copy"
+    },
+    {
+      "path": "images\\pages\\01-tokens-thumb.png",
+      "sources": [
+        ".claude\\scratch\\figcraft-gallery\\assets\\page\\01-tokens.png"
+      ],
+      "size": [
+        720,
+        540
+      ],
+      "sha256": "ad172f4b90764c64e4142e613c7019171501ee2ce4eda4c107f06f18f96ea012",
+      "operation": "unchanged copy"
+    },
+    {
+      "path": "images\\pages\\02-controls.png",
+      "sources": [
+        ".claude\\scratch\\figcraft-gallery\\assets\\full\\02-controls.png"
+      ],
+      "size": [
+        2560,
+        3424
+      ],
+      "sha256": "7ab3e35d42e7cd8a3ae782896e705fb44a20e8e72813492e55c55931cbfb2af1",
+      "operation": "unchanged copy"
+    },
+    {
+      "path": "images\\pages\\02-controls-thumb.png",
+      "sources": [
+        ".claude\\scratch\\figcraft-gallery\\assets\\page\\02-controls.png"
+      ],
+      "size": [
+        720,
+        540
+      ],
+      "sha256": "86f37e67039864cddc1156c66c15baa2b14ef5f094e1bb40b2dac801f0d702ff",
+      "operation": "unchanged copy"
+    },
+    {
+      "path": "images\\pages\\03-home-components.png",
+      "sources": [
+        ".claude\\scratch\\figcraft-gallery\\assets\\full\\03-home-components.png"
+      ],
+      "size": [
+        2832,
+        4140
+      ],
+      "sha256": "a79c663504ad254335e55c541f8572db1a731db33107f4253d6517a250214d9b",
+      "operation": "unchanged copy"
+    },
+    {
+      "path": "images\\pages\\03-home-components-thumb.png",
+      "sources": [
+        ".claude\\scratch\\figcraft-gallery\\assets\\page\\03-home-components.png"
+      ],
+      "size": [
+        720,
+        540
+      ],
+      "sha256": "51f39b2d48b8460f347b640ce2657b653faf8c03343949ab63fb5176fedb6a01",
+      "operation": "unchanged copy"
+    },
+    {
+      "path": "images\\pages\\04-dialogs.png",
+      "sources": [
+        ".claude\\scratch\\figcraft-gallery\\assets\\full\\04-dialogs.png"
+      ],
+      "size": [
+        2096,
+        1642
+      ],
+      "sha256": "7d8edd7b5a0a8c3f72c2f49ab65c101f72dca35faf5c48bcc06b27062c9e1db8",
+      "operation": "unchanged copy"
+    },
+    {
+      "path": "images\\pages\\04-dialogs-thumb.png",
+      "sources": [
+        ".claude\\scratch\\figcraft-gallery\\assets\\page\\04-dialogs.png"
+      ],
+      "size": [
+        720,
+        540
+      ],
+      "sha256": "f7e60c46296612c45e17a1cc6593873f655ab9a76a934d95f082f32270903a77",
+      "operation": "unchanged copy"
+    },
+    {
+      "path": "images\\pages\\05-home-24-states.png",
+      "sources": [
+        ".claude\\scratch\\figcraft-gallery\\assets\\full\\05-home-24-states.png"
+      ],
+      "size": [
+        1760,
+        13840
+      ],
+      "sha256": "6a4744f643b251fcb603799c5bca3b9422996b384c8c2e986f0bad4b9d13c631",
+      "operation": "unchanged copy"
+    },
+    {
+      "path": "images\\pages\\05-home-24-states-thumb.png",
+      "sources": [
+        ".claude\\scratch\\figcraft-gallery\\assets\\page\\05-home-24-states.png"
+      ],
+      "size": [
+        720,
+        540
+      ],
+      "sha256": "5db1d6aef8ccbb3ae6c971e31186ab003f3eebca0d2648d6e649d6feacd46e24",
+      "operation": "unchanged copy"
+    },
+    {
+      "path": "images\\pages\\06-home-three-colors.png",
+      "sources": [
+        ".claude\\scratch\\figcraft-gallery\\assets\\full\\06-home-three-colors.png"
+      ],
+      "size": [
+        1276,
+        1844
+      ],
+      "sha256": "ace179d60a32ba96681ea8490df99f2404212c5990d890e65648d545b851d47d",
+      "operation": "unchanged copy"
+    },
+    {
+      "path": "images\\pages\\06-home-three-colors-thumb.png",
+      "sources": [
+        ".claude\\scratch\\figcraft-gallery\\assets\\page\\06-home-three-colors.png"
+      ],
+      "size": [
+        720,
+        540
+      ],
+      "sha256": "587a8ca48f0e30a51a9b7116f4d41b0bf050150de703b6d818f093c212936218",
+      "operation": "unchanged copy"
+    },
+    {
+      "path": "images\\pages\\07-account-device.png",
+      "sources": [
+        ".claude\\scratch\\figcraft-gallery\\assets\\full\\07-account-device.png"
+      ],
+      "size": [
+        1696,
+        6564
+      ],
+      "sha256": "5c52d92ca48f2a17c9c126064824336cf6bc38845d406deb3c0a2dbc4a6fa687",
+      "operation": "unchanged copy"
+    },
+    {
+      "path": "images\\pages\\07-account-device-thumb.png",
+      "sources": [
+        ".claude\\scratch\\figcraft-gallery\\assets\\page\\07-account-device.png"
+      ],
+      "size": [
+        720,
+        540
+      ],
+      "sha256": "7f6b640e9e13cb8bf8bdc9651f9fa3dc41c354d37aef1c774ef07572dcddb8b3",
+      "operation": "unchanged copy"
+    },
+    {
+      "path": "images\\pages\\08-combinations.png",
+      "sources": [
+        ".claude\\scratch\\figcraft-gallery\\assets\\full\\08-combinations.png"
+      ],
+      "size": [
+        2866,
+        1348
+      ],
+      "sha256": "510100c1bc54d5538078bd9b4e19b7bf45ebe42c6a6df50795ab74bc4cbd4439",
+      "operation": "unchanged copy"
+    },
+    {
+      "path": "images\\pages\\08-combinations-thumb.png",
+      "sources": [
+        ".claude\\scratch\\figcraft-gallery\\assets\\page\\08-combinations.png"
+      ],
+      "size": [
+        720,
+        540
+      ],
+      "sha256": "7dcc1d80f3bb606d332740441d8957598af40cbb8c7bcf759ee5dc1e0c794f94",
+      "operation": "unchanged copy"
+    },
+    {
+      "path": "images\\pages\\09-component-index.png",
+      "sources": [
+        ".claude\\scratch\\figcraft-gallery\\assets\\full\\09-component-index.png"
+      ],
+      "size": [
+        1640,
+        5130
+      ],
+      "sha256": "60daf38ca245130fc4cf5290c350a4e4db32a716bb905a62206d68feaeb09271",
+      "operation": "unchanged copy"
+    },
+    {
+      "path": "images\\pages\\09-component-index-thumb.png",
+      "sources": [
+        ".claude\\scratch\\figcraft-gallery\\assets\\page\\09-component-index.png"
+      ],
+      "size": [
+        720,
+        540
+      ],
+      "sha256": "fdf142d532b4aa0d1f598b1566f398d69a9dbcf5672a6263bbf4a1ba89ce612e",
+      "operation": "unchanged copy"
+    },
+    {
+      "path": "images\\pages\\10-rules.png",
+      "sources": [
+        ".claude\\scratch\\figcraft-gallery\\assets\\full\\10-rules.png"
+      ],
+      "size": [
+        1608,
+        2624
+      ],
+      "sha256": "a86a060c65226a28641a7e069d0ed0329e801c93b7096061c93b27cd9c70a559",
+      "operation": "unchanged copy"
+    },
+    {
+      "path": "images\\pages\\10-rules-thumb.png",
+      "sources": [
+        ".claude\\scratch\\figcraft-gallery\\assets\\page\\10-rules.png"
+      ],
+      "size": [
+        720,
+        540
+      ],
+      "sha256": "419216bdb3c36f7f738ab3893a84205b2ed0349326fcf6ed14e87de19273f80c",
+      "operation": "unchanged copy"
+    },
+    {
+      "path": "images\\pages\\90-history.png",
+      "sources": [
+        ".claude\\scratch\\figcraft-gallery\\assets\\full\\90-history.png"
+      ],
+      "size": [
+        640,
+        500
+      ],
+      "sha256": "d73adfb1fab81c668deada89eda47dcd5f1ad9eada45e6c910c543fa29a7c3c0",
+      "operation": "unchanged copy"
+    },
+    {
+      "path": "images\\pages\\90-history-thumb.png",
+      "sources": [
+        ".claude\\scratch\\figcraft-gallery\\assets\\page\\90-history.png"
+      ],
+      "size": [
+        640,
+        480
+      ],
+      "sha256": "543db32759045edc5576743c313cb0c27921fac05d154fc99bba01b2eb53f993",
+      "operation": "unchanged copy"
+    },
+    {
+      "path": "images\\groups\\12-pages.png",
+      "sources": [
+        ".claude\\scratch\\figcraft-gallery\\assets\\page\\00-overview.png",
+        ".claude\\scratch\\figcraft-gallery\\assets\\page\\01-tokens.png",
+        ".claude\\scratch\\figcraft-gallery\\assets\\page\\02-controls.png",
+        ".claude\\scratch\\figcraft-gallery\\assets\\page\\03-home-components.png",
+        ".claude\\scratch\\figcraft-gallery\\assets\\page\\04-dialogs.png",
+        ".claude\\scratch\\figcraft-gallery\\assets\\page\\05-home-24-states.png",
+        ".claude\\scratch\\figcraft-gallery\\assets\\page\\06-home-three-colors.png",
+        ".claude\\scratch\\figcraft-gallery\\assets\\page\\07-account-device.png",
+        ".claude\\scratch\\figcraft-gallery\\assets\\page\\08-combinations.png",
+        ".claude\\scratch\\figcraft-gallery\\assets\\page\\09-component-index.png",
+        ".claude\\scratch\\figcraft-gallery\\assets\\page\\10-rules.png",
+        ".claude\\scratch\\figcraft-gallery\\assets\\page\\90-history.png"
+      ],
+      "size": [
+        1140,
+        1134
+      ],
+      "operation": "labeled contact sheet, scaled thumbnails"
+    },
+    {
+      "path": "images\\source-crops\\C1077.png",
+      "sources": [
+        ".claude\\scratch\\figcraft-gallery\\assets\\full\\02-controls.png"
+      ],
+      "size": [
+        776,
+        216
+      ],
+      "operation": "exact crop",
+      "crop": [
+        1400,
+        140,
+        2176,
+        356
+      ],
+      "nodeId": 1077
+    },
+    {
+      "path": "images\\variants\\1053.png",
+      "sources": [
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\components\\1053.png"
+      ],
+      "size": [
+        272,
+        88
+      ],
+      "sha256": "69f0e09162b9bade98186ddea465357d4e2523822b941ecf715d6c0fc61b7ffa",
+      "operation": "unchanged copy"
+    },
+    {
+      "path": "images\\variants\\1056.png",
+      "sources": [
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\components\\1056.png"
+      ],
+      "size": [
+        272,
+        88
+      ],
+      "sha256": "acb2a58396ffbb034d9e097bd2046a0e0ae5db5feab80fefb3e4b845d8687b80",
+      "operation": "unchanged copy"
+    },
+    {
+      "path": "images\\variants\\1059.png",
+      "sources": [
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\components\\1059.png"
+      ],
+      "size": [
+        272,
+        88
+      ],
+      "sha256": "260a05decb7b070abdd8f8d28db5a7ffbda5ff70dcd913abcdc59e9ccbec00dc",
+      "operation": "unchanged copy"
+    },
+    {
+      "path": "images\\variants\\1062.png",
+      "sources": [
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\components\\1062.png"
+      ],
+      "size": [
+        272,
+        88
+      ],
+      "sha256": "2b3924e14191cdf83189d254d8525d022fb2c48910b276327ee0841f941e0856",
+      "operation": "unchanged copy"
+    },
+    {
+      "path": "images\\variants\\1065.png",
+      "sources": [
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\components\\1065.png"
+      ],
+      "size": [
+        272,
+        88
+      ],
+      "sha256": "d037a812bc44869ccd41e292652cafdd6feb31cb0ae131325a1dd79c925a72c8",
+      "operation": "unchanged copy"
+    },
+    {
+      "path": "images\\variants\\1068.png",
+      "sources": [
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\components\\1068.png"
+      ],
+      "size": [
+        272,
+        88
+      ],
+      "sha256": "15c313fd8211a06cd14528944aa77bdaa381a1b7f3fc025479d60d10fa80f52b",
+      "operation": "unchanged copy"
+    },
+    {
+      "path": "images\\variants\\1071.png",
+      "sources": [
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\components\\1071.png"
+      ],
+      "size": [
+        272,
+        88
+      ],
+      "sha256": "2b229b6d934fb6bb8ea0016dc58d883579a776562c9232da1854b3b0cf44d567",
+      "operation": "unchanged copy"
+    },
+    {
+      "path": "images\\variants\\1074.png",
+      "sources": [
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\components\\1074.png"
+      ],
+      "size": [
+        272,
+        88
+      ],
+      "sha256": "cd6b027c71bca07743580df97489c6dc467d8993225a53f0c710e51f153199d2",
+      "operation": "unchanged copy"
+    },
+    {
+      "path": "images\\families\\C1077.png",
+      "sources": [
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\components\\1053.png",
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\components\\1056.png",
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\components\\1059.png",
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\components\\1062.png",
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\components\\1065.png",
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\components\\1068.png",
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\components\\1071.png",
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\components\\1074.png"
+      ],
+      "size": [
+        1192,
+        546
+      ],
+      "operation": "labeled contact sheet; original pixels composited on explicitly marked reading background",
+      "nodeId": 1077,
+      "variantNodeIds": [
+        1053,
+        1056,
+        1059,
+        1062,
+        1065,
+        1068,
+        1071,
+        1074
+      ]
+    },
+    {
+      "path": "images\\source-crops\\C1078.png",
+      "sources": [
+        ".claude\\scratch\\figcraft-gallery\\assets\\full\\02-controls.png"
+      ],
+      "size": [
+        24,
+        24
+      ],
+      "operation": "exact crop",
+      "crop": [
+        1400,
+        500,
+        1424,
+        524
+      ],
+      "nodeId": 1078
+    },
+    {
+      "path": "images\\variants\\1078.png",
+      "sources": [
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\components\\1078.png"
+      ],
+      "size": [
+        48,
+        48
+      ],
+      "sha256": "bacb150dab930725d1f372448e5acfe75c5a3781a124c9ff93447fe20141125f",
+      "operation": "unchanged copy"
+    },
+    {
+      "path": "images\\families\\C1078.png",
+      "sources": [
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\components\\1078.png"
+      ],
+      "size": [
+        312,
+        389
+      ],
+      "operation": "labeled contact sheet; original pixels composited on explicitly marked reading background",
+      "nodeId": 1078,
+      "variantNodeIds": [
+        1078
+      ]
+    },
+    {
+      "path": "images\\source-crops\\C1081.png",
+      "sources": [
+        ".claude\\scratch\\figcraft-gallery\\assets\\full\\02-controls.png"
+      ],
+      "size": [
+        24,
+        24
+      ],
+      "operation": "exact crop",
+      "crop": [
+        1500,
+        500,
+        1524,
+        524
+      ],
+      "nodeId": 1081
+    },
+    {
+      "path": "images\\variants\\1081.png",
+      "sources": [
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\components\\1081.png"
+      ],
+      "size": [
+        48,
+        48
+      ],
+      "sha256": "72606ff23e260598caa8836dbe65b896f6b41056fe758022ef595d343adf1f30",
+      "operation": "unchanged copy"
+    },
+    {
+      "path": "images\\families\\C1081.png",
+      "sources": [
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\components\\1081.png"
+      ],
+      "size": [
+        312,
+        389
+      ],
+      "operation": "labeled contact sheet; original pixels composited on explicitly marked reading background",
+      "nodeId": 1081,
+      "variantNodeIds": [
+        1081
+      ]
+    },
+    {
+      "path": "images\\source-crops\\C1084.png",
+      "sources": [
+        ".claude\\scratch\\figcraft-gallery\\assets\\full\\02-controls.png"
+      ],
+      "size": [
+        24,
+        24
+      ],
+      "operation": "exact crop",
+      "crop": [
+        1600,
+        500,
+        1624,
+        524
+      ],
+      "nodeId": 1084
+    },
+    {
+      "path": "images\\variants\\1084.png",
+      "sources": [
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\components\\1084.png"
+      ],
+      "size": [
+        48,
+        48
+      ],
+      "sha256": "c9604e6e290c2d13c797dcd432a6c8e864e8c0c77c4e23aef68b892a10e4ff44",
+      "operation": "unchanged copy"
+    },
+    {
+      "path": "images\\families\\C1084.png",
+      "sources": [
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\components\\1084.png"
+      ],
+      "size": [
+        312,
+        389
+      ],
+      "operation": "labeled contact sheet; original pixels composited on explicitly marked reading background",
+      "nodeId": 1084,
+      "variantNodeIds": [
+        1084
+      ]
+    },
+    {
+      "path": "images\\source-crops\\C1089.png",
+      "sources": [
+        ".claude\\scratch\\figcraft-gallery\\assets\\full\\02-controls.png"
+      ],
+      "size": [
+        12,
+        12
+      ],
+      "operation": "exact crop",
+      "crop": [
+        1700,
+        500,
+        1712,
+        512
+      ],
+      "nodeId": 1089
+    },
+    {
+      "path": "images\\variants\\1089.png",
+      "sources": [
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\components\\1089.png"
+      ],
+      "size": [
+        24,
+        24
+      ],
+      "sha256": "213f440f8ad77405b207d0e7632e54dbcac182c33662235161a5a8b2f84f0573",
+      "operation": "unchanged copy"
+    },
+    {
+      "path": "images\\families\\C1089.png",
+      "sources": [
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\components\\1089.png"
+      ],
+      "size": [
+        312,
+        355
+      ],
+      "operation": "labeled contact sheet; original pixels composited on explicitly marked reading background",
+      "nodeId": 1089,
+      "variantNodeIds": [
+        1089
+      ]
+    },
+    {
+      "path": "images\\source-crops\\C1091.png",
+      "sources": [
+        ".claude\\scratch\\figcraft-gallery\\assets\\full\\02-controls.png"
+      ],
+      "size": [
+        12,
+        12
+      ],
+      "operation": "exact crop",
+      "crop": [
+        1800,
+        500,
+        1812,
+        512
+      ],
+      "nodeId": 1091
+    },
+    {
+      "path": "images\\variants\\1091.png",
+      "sources": [
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\components\\1091.png"
+      ],
+      "size": [
+        28,
+        36
+      ],
+      "sha256": "d054fa1521af8c354904a1bc55b6ebf6c7cde2f653e0a24742f46f3d97127aac",
+      "operation": "unchanged copy"
+    },
+    {
+      "path": "images\\families\\C1091.png",
+      "sources": [
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\components\\1091.png"
+      ],
+      "size": [
+        312,
+        389
+      ],
+      "operation": "labeled contact sheet; original pixels composited on explicitly marked reading background",
+      "nodeId": 1091,
+      "variantNodeIds": [
+        1091
+      ]
+    },
+    {
+      "path": "images\\source-crops\\C1093.png",
+      "sources": [
+        ".claude\\scratch\\figcraft-gallery\\assets\\full\\02-controls.png"
+      ],
+      "size": [
+        12,
+        12
+      ],
+      "operation": "exact crop",
+      "crop": [
+        1400,
+        600,
+        1412,
+        612
+      ],
+      "nodeId": 1093
+    },
+    {
+      "path": "images\\variants\\1093.png",
+      "sources": [
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\components\\1093.png"
+      ],
+      "size": [
+        37,
+        40
+      ],
+      "sha256": "a5a7baa719664ebf8005bc33856474a4a11b02c1a1371b6a41213a38cc421cae",
+      "operation": "unchanged copy"
+    },
+    {
+      "path": "images\\families\\C1093.png",
+      "sources": [
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\components\\1093.png"
+      ],
+      "size": [
+        312,
+        389
+      ],
+      "operation": "labeled contact sheet; original pixels composited on explicitly marked reading background",
+      "nodeId": 1093,
+      "variantNodeIds": [
+        1093
+      ]
+    },
+    {
+      "path": "images\\source-crops\\C1098.png",
+      "sources": [
+        ".claude\\scratch\\figcraft-gallery\\assets\\full\\02-controls.png"
+      ],
+      "size": [
+        12,
+        12
+      ],
+      "operation": "exact crop",
+      "crop": [
+        1500,
+        600,
+        1512,
+        612
+      ],
+      "nodeId": 1098
+    },
+    {
+      "path": "images\\variants\\1098.png",
+      "sources": [
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\components\\1098.png"
+      ],
+      "size": [
+        37,
+        29
+      ],
+      "sha256": "71264e4dbac8f9f1bcb79f5643879ea1ca51cb12fa2ad12806c6b6493fdcff6a",
+      "operation": "unchanged copy"
+    },
+    {
+      "path": "images\\families\\C1098.png",
+      "sources": [
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\components\\1098.png"
+      ],
+      "size": [
+        312,
+        375
+      ],
+      "operation": "labeled contact sheet; original pixels composited on explicitly marked reading background",
+      "nodeId": 1098,
+      "variantNodeIds": [
+        1098
+      ]
+    },
+    {
+      "path": "images\\source-crops\\C1102.png",
+      "sources": [
+        ".claude\\scratch\\figcraft-gallery\\assets\\full\\02-controls.png"
+      ],
+      "size": [
+        24,
+        24
+      ],
+      "operation": "exact crop",
+      "crop": [
+        1600,
+        600,
+        1624,
+        624
+      ],
+      "nodeId": 1102
+    },
+    {
+      "path": "images\\variants\\1102.png",
+      "sources": [
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\components\\1102.png"
+      ],
+      "size": [
+        48,
+        48
+      ],
+      "sha256": "90cbab72015df089cbd970292fa2fa666ce864183e3436169fe08d830677b6d2",
+      "operation": "unchanged copy"
+    },
+    {
+      "path": "images\\families\\C1102.png",
+      "sources": [
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\components\\1102.png"
+      ],
+      "size": [
+        312,
+        389
+      ],
+      "operation": "labeled contact sheet; original pixels composited on explicitly marked reading background",
+      "nodeId": 1102,
+      "variantNodeIds": [
+        1102
+      ]
+    },
+    {
+      "path": "images\\source-crops\\C1103.png",
+      "sources": [
+        ".claude\\scratch\\figcraft-gallery\\assets\\full\\02-controls.png"
+      ],
+      "size": [
+        24,
+        24
+      ],
+      "operation": "exact crop",
+      "crop": [
+        1700,
+        600,
+        1724,
+        624
+      ],
+      "nodeId": 1103
+    },
+    {
+      "path": "images\\variants\\1103.png",
+      "sources": [
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\components\\1103.png"
+      ],
+      "size": [
+        48,
+        48
+      ],
+      "sha256": "14d886dd9b717a8490d5de37beaf37b2ff8827899c9449324736b8c40d6ceb93",
+      "operation": "unchanged copy"
+    },
+    {
+      "path": "images\\families\\C1103.png",
+      "sources": [
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\components\\1103.png"
+      ],
+      "size": [
+        312,
+        389
+      ],
+      "operation": "labeled contact sheet; original pixels composited on explicitly marked reading background",
+      "nodeId": 1103,
+      "variantNodeIds": [
+        1103
+      ]
+    },
+    {
+      "path": "images\\source-crops\\C1113.png",
+      "sources": [
+        ".claude\\scratch\\figcraft-gallery\\assets\\full\\02-controls.png"
+      ],
+      "size": [
+        264,
+        64
+      ],
+      "operation": "exact crop",
+      "crop": [
+        1400,
+        740,
+        1664,
+        804
+      ],
+      "nodeId": 1113
+    },
+    {
+      "path": "images\\variants\\1107.png",
+      "sources": [
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\components\\1107.png"
+      ],
+      "size": [
+        84,
+        68
+      ],
+      "sha256": "61f5691ef8467f46170d69a44b892af2a4c0edf4bf25529be3696f0aad418e7e",
+      "operation": "unchanged copy"
+    },
+    {
+      "path": "images\\variants\\1109.png",
+      "sources": [
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\components\\1109.png"
+      ],
+      "size": [
+        72,
+        72
+      ],
+      "sha256": "bd706752c27a36298567857904f3646a67715d48b110931cefabeace06c51b45",
+      "operation": "unchanged copy"
+    },
+    {
+      "path": "images\\variants\\1111.png",
+      "sources": [
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\components\\1111.png"
+      ],
+      "size": [
+        72,
+        72
+      ],
+      "sha256": "454ec2f36f0d4cbe831667788602171860e7aa87c810d933dabc4144859fcac4",
+      "operation": "unchanged copy"
+    },
+    {
+      "path": "images\\families\\C1113.png",
+      "sources": [
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\components\\1107.png",
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\components\\1109.png",
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\components\\1111.png"
+      ],
+      "size": [
+        872,
+        389
+      ],
+      "operation": "labeled contact sheet; original pixels composited on explicitly marked reading background",
+      "nodeId": 1113,
+      "variantNodeIds": [
+        1107,
+        1109,
+        1111
+      ]
+    },
+    {
+      "path": "images\\source-crops\\C1127.png",
+      "sources": [
+        ".claude\\scratch\\figcraft-gallery\\assets\\full\\02-controls.png"
+      ],
+      "size": [
+        800,
+        220
+      ],
+      "operation": "exact crop",
+      "crop": [
+        1400,
+        940,
+        2200,
+        1160
+      ],
+      "nodeId": 1127
+    },
+    {
+      "path": "images\\variants\\1115.png",
+      "sources": [
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\components\\1115.png"
+      ],
+      "size": [
+        128,
+        88
+      ],
+      "sha256": "369af5a494ef927cf8a10beb1ad515d6c2c0d9dca2cd8ed25360a0c943fd7ff7",
+      "operation": "unchanged copy"
+    },
+    {
+      "path": "images\\variants\\1117.png",
+      "sources": [
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\components\\1117.png"
+      ],
+      "size": [
+        128,
+        88
+      ],
+      "sha256": "369af5a494ef927cf8a10beb1ad515d6c2c0d9dca2cd8ed25360a0c943fd7ff7",
+      "operation": "unchanged copy"
+    },
+    {
+      "path": "images\\variants\\1119.png",
+      "sources": [
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\components\\1119.png"
+      ],
+      "size": [
+        128,
+        88
+      ],
+      "sha256": "aa6063d0bd0ba7c768d92ee1fe6feaa59386f3288bfa139228195d4ef62b9201",
+      "operation": "unchanged copy"
+    },
+    {
+      "path": "images\\variants\\1121.png",
+      "sources": [
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\components\\1121.png"
+      ],
+      "size": [
+        256,
+        88
+      ],
+      "sha256": "28dc7c0bbb83daf14868f1eef9b004e642bb519a4760017573b7b063ddac165a",
+      "operation": "unchanged copy"
+    },
+    {
+      "path": "images\\variants\\1123.png",
+      "sources": [
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\components\\1123.png"
+      ],
+      "size": [
+        256,
+        88
+      ],
+      "sha256": "28dc7c0bbb83daf14868f1eef9b004e642bb519a4760017573b7b063ddac165a",
+      "operation": "unchanged copy"
+    },
+    {
+      "path": "images\\variants\\1125.png",
+      "sources": [
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\components\\1125.png"
+      ],
+      "size": [
+        256,
+        88
+      ],
+      "sha256": "84d3c83725505e344ed42667adba29bfb2c50e5371001de95dd9be7c28cc14cd",
+      "operation": "unchanged copy"
+    },
+    {
+      "path": "images\\families\\C1127.png",
+      "sources": [
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\components\\1115.png",
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\components\\1117.png",
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\components\\1119.png",
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\components\\1121.png",
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\components\\1123.png",
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\components\\1125.png"
+      ],
+      "size": [
+        932,
+        652
+      ],
+      "operation": "labeled contact sheet; original pixels composited on explicitly marked reading background",
+      "nodeId": 1127,
+      "variantNodeIds": [
+        1115,
+        1117,
+        1119,
+        1121,
+        1123,
+        1125
+      ]
+    },
+    {
+      "path": "images\\source-crops\\C1136.png",
+      "sources": [
+        ".claude\\scratch\\figcraft-gallery\\assets\\full\\02-controls.png"
+      ],
+      "size": [
+        1160,
+        120
+      ],
+      "operation": "exact crop",
+      "crop": [
+        1400,
+        1220,
+        2560,
+        1340
+      ],
+      "nodeId": 1136
+    },
+    {
+      "path": "images\\variants\\1128.png",
+      "sources": [
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\components\\1128.png"
+      ],
+      "size": [
+        528,
+        88
+      ],
+      "sha256": "0a8b9aead5fa71592b5efb487ce06ac668303529ff26ee252bd832d40b369249",
+      "operation": "unchanged copy"
+    },
+    {
+      "path": "images\\variants\\1130.png",
+      "sources": [
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\components\\1130.png"
+      ],
+      "size": [
+        528,
+        88
+      ],
+      "sha256": "0a8b9aead5fa71592b5efb487ce06ac668303529ff26ee252bd832d40b369249",
+      "operation": "unchanged copy"
+    },
+    {
+      "path": "images\\variants\\1132.png",
+      "sources": [
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\components\\1132.png"
+      ],
+      "size": [
+        528,
+        88
+      ],
+      "sha256": "4531d960ba64a74a3d74efde0c964cad1d7ba4f45cde1972dec2fec2874c36e3",
+      "operation": "unchanged copy"
+    },
+    {
+      "path": "images\\variants\\1134.png",
+      "sources": [
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\components\\1134.png"
+      ],
+      "size": [
+        528,
+        88
+      ],
+      "sha256": "c6d1d51db3b615986ae804315ef5dc361ebd9e4d7b3914572b8e6ceef9a357bd",
+      "operation": "unchanged copy"
+    },
+    {
+      "path": "images\\families\\C1136.png",
+      "sources": [
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\components\\1128.png",
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\components\\1130.png",
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\components\\1132.png",
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\components\\1134.png"
+      ],
+      "size": [
+        872,
+        500
+      ],
+      "operation": "labeled contact sheet; original pixels composited on explicitly marked reading background",
+      "nodeId": 1136,
+      "variantNodeIds": [
+        1128,
+        1130,
+        1132,
+        1134
+      ]
+    },
+    {
+      "path": "images\\source-crops\\C1149.png",
+      "sources": [
+        ".claude\\scratch\\figcraft-gallery\\assets\\full\\02-controls.png"
+      ],
+      "size": [
+        800,
+        120
+      ],
+      "operation": "exact crop",
+      "crop": [
+        1400,
+        1460,
+        2200,
+        1580
+      ],
+      "nodeId": 1149
+    },
+    {
+      "path": "images\\variants\\1137.png",
+      "sources": [
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\components\\1137.png"
+      ],
+      "size": [
+        88,
+        88
+      ],
+      "sha256": "e19adb03dea38e774b000c05a4555c4f72db0369e011313de47e1a80cb54bfa8",
+      "operation": "unchanged copy"
+    },
+    {
+      "path": "images\\variants\\1141.png",
+      "sources": [
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\components\\1141.png"
+      ],
+      "size": [
+        88,
+        88
+      ],
+      "sha256": "a9b67ed560a9f512c2383259c8793e151d70f2b9864d684f708614a01e830404",
+      "operation": "unchanged copy"
+    },
+    {
+      "path": "images\\variants\\1145.png",
+      "sources": [
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\components\\1145.png"
+      ],
+      "size": [
+        88,
+        88
+      ],
+      "sha256": "25e777e6a0ac1b48ab14bdaa9869f27c8da068ded7296af7f2e39e8d3800a03b",
+      "operation": "unchanged copy"
+    },
+    {
+      "path": "images\\families\\C1149.png",
+      "sources": [
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\components\\1137.png",
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\components\\1141.png",
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\components\\1145.png"
+      ],
+      "size": [
+        872,
+        634
+      ],
+      "operation": "labeled contact sheet; original pixels composited on explicitly marked reading background",
+      "nodeId": 1149,
+      "variantNodeIds": [
+        1137,
+        1141,
+        1145
+      ]
+    },
+    {
+      "path": "images\\source-crops\\C1150.png",
+      "sources": [
+        ".claude\\scratch\\figcraft-gallery\\assets\\full\\03-home-components.png"
+      ],
+      "size": [
+        296,
+        108
+      ],
+      "operation": "exact crop",
+      "crop": [
+        1400,
+        140,
+        1696,
+        248
+      ],
+      "nodeId": 1150
+    },
+    {
+      "path": "images\\variants\\1150.png",
+      "sources": [
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\components\\1150.png"
+      ],
+      "size": [
+        592,
+        216
+      ],
+      "sha256": "30983cf147fed3f64140a3e01ff57223f7341c554cc6ee311d9ca384e165a471",
+      "operation": "unchanged copy"
+    },
+    {
+      "path": "images\\families\\C1150.png",
+      "sources": [
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\components\\1150.png"
+      ],
+      "size": [
+        452,
+        401
+      ],
+      "operation": "labeled contact sheet; original pixels composited on explicitly marked reading background",
+      "nodeId": 1150,
+      "variantNodeIds": [
+        1150
+      ]
+    },
+    {
+      "path": "images\\source-crops\\C1155.png",
+      "sources": [
+        ".claude\\scratch\\figcraft-gallery\\assets\\full\\03-home-components.png"
+      ],
+      "size": [
+        152,
+        24
+      ],
+      "operation": "exact crop",
+      "crop": [
+        1400,
+        340,
+        1552,
+        364
+      ],
+      "nodeId": 1155
+    },
+    {
+      "path": "images\\variants\\1155.png",
+      "sources": [
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\components\\1155.png"
+      ],
+      "size": [
+        304,
+        48
+      ],
+      "sha256": "38dc24448294f511fb902dbc71834c282f1e1eac35515dac7afaa6341a99fe90",
+      "operation": "unchanged copy"
+    },
+    {
+      "path": "images\\families\\C1155.png",
+      "sources": [
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\components\\1155.png"
+      ],
+      "size": [
+        452,
+        321
+      ],
+      "operation": "labeled contact sheet; original pixels composited on explicitly marked reading background",
+      "nodeId": 1155,
+      "variantNodeIds": [
+        1155
+      ]
+    },
+    {
+      "path": "images\\source-crops\\C1392.png",
+      "sources": [
+        ".claude\\scratch\\figcraft-gallery\\assets\\full\\03-home-components.png"
+      ],
+      "size": [
+        296,
+        54
+      ],
+      "operation": "exact crop",
+      "crop": [
+        1400,
+        480,
+        1696,
+        534
+      ],
+      "nodeId": 1392
+    },
+    {
+      "path": "images\\variants\\1392.png",
+      "sources": [
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\components\\1392.png"
+      ],
+      "size": [
+        592,
+        108
+      ],
+      "sha256": "4dd1f55097145b963302a5244fecd61f346ea79361cda7da709f05447a3b1a52",
+      "operation": "unchanged copy"
+    },
+    {
+      "path": "images\\families\\C1392.png",
+      "sources": [
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\components\\1392.png"
+      ],
+      "size": [
+        452,
+        330
+      ],
+      "operation": "labeled contact sheet; original pixels composited on explicitly marked reading background",
+      "nodeId": 1392,
+      "variantNodeIds": [
+        1392
+      ]
+    },
+    {
+      "path": "images\\source-crops\\C1408.png",
+      "sources": [
+        ".claude\\scratch\\figcraft-gallery\\assets\\full\\02-controls.png"
+      ],
+      "size": [
+        344,
+        196
+      ],
+      "operation": "exact crop",
+      "crop": [
+        1400,
+        1660,
+        1744,
+        1856
+      ],
+      "nodeId": 1408
+    },
+    {
+      "path": "images\\variants\\1395.png",
+      "sources": [
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\components\\1395.png"
+      ],
+      "size": [
+        256,
+        88
+      ],
+      "sha256": "99ebe0d165b8f8a89adf59ac95d2a8c9b112b8098116587d8628c6fa38d50541",
+      "operation": "unchanged copy"
+    },
+    {
+      "path": "images\\variants\\1426.png",
+      "sources": [
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\components\\1426.png"
+      ],
+      "size": [
+        256,
+        88
+      ],
+      "sha256": "34198a662fa7775b4d5ae1c70df794d40bdb56ec204a229edea4588f65dbd14f",
+      "operation": "unchanged copy"
+    },
+    {
+      "path": "images\\variants\\1404.png",
+      "sources": [
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\components\\1404.png"
+      ],
+      "size": [
+        320,
+        88
+      ],
+      "sha256": "fe5dcdd12f84403b70733b97878eaa79d8d79285326e5bf41cb82386e8aeb26e",
+      "operation": "unchanged copy"
+    },
+    {
+      "path": "images\\variants\\1435.png",
+      "sources": [
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\components\\1435.png"
+      ],
+      "size": [
+        320,
+        88
+      ],
+      "sha256": "00b1fe09a3d3dccf428eeb64030fae7befb555358b65e6f3a690205367fd5001",
+      "operation": "unchanged copy"
+    },
+    {
+      "path": "images\\variants\\3053.png",
+      "sources": [
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\components\\3053.png"
+      ],
+      "size": [
+        256,
+        88
+      ],
+      "sha256": "eef6801f9e73ef5681c744fcb1842b6062041d002ba7c9876f471001305cc364",
+      "operation": "unchanged copy"
+    },
+    {
+      "path": "images\\variants\\3063.png",
+      "sources": [
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\components\\3063.png"
+      ],
+      "size": [
+        320,
+        88
+      ],
+      "sha256": "b0e2790cb3d60d8a2a5d7c6e4b31c9e2f258cfb0ce4e228fc3fe13b49b7251b3",
+      "operation": "unchanged copy"
+    },
+    {
+      "path": "images\\families\\C1408.png",
+      "sources": [
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\components\\1395.png",
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\components\\3053.png",
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\components\\1426.png",
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\components\\1404.png",
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\components\\3063.png",
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\components\\1435.png"
+      ],
+      "size": [
+        932,
+        548
+      ],
+      "operation": "labeled contact sheet; original pixels composited on explicitly marked reading background",
+      "nodeId": 1408,
+      "variantNodeIds": [
+        1395,
+        3053,
+        1426,
+        1404,
+        3063,
+        1435
+      ]
+    },
+    {
+      "path": "images\\source-crops\\C1419.png",
+      "sources": [
+        ".claude\\scratch\\figcraft-gallery\\assets\\full\\03-home-components.png"
+      ],
+      "size": [
+        380,
+        116
+      ],
+      "operation": "exact crop",
+      "crop": [
+        1400,
+        1060,
+        1780,
+        1176
+      ],
+      "nodeId": 1419
+    },
+    {
+      "path": "images\\variants\\1409.png",
+      "sources": [
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\components\\1409.png"
+      ],
+      "size": [
+        316,
+        160
+      ],
+      "sha256": "73b454a65717c5456473e0c28626adcd2cf5074d42d7a1a9f027fc1517ae4fe2",
+      "operation": "unchanged copy"
+    },
+    {
+      "path": "images\\variants\\1414.png",
+      "sources": [
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\components\\1414.png"
+      ],
+      "size": [
+        316,
+        160
+      ],
+      "sha256": "5f71ee43db47c5b2fe6e65941579c16095cd84d5c03fe1b4da5170b8a0e1882a",
+      "operation": "unchanged copy"
+    },
+    {
+      "path": "images\\families\\C1419.png",
+      "sources": [
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\components\\1409.png",
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\components\\1414.png"
+      ],
+      "size": [
+        872,
+        456
+      ],
+      "operation": "labeled contact sheet; original pixels composited on explicitly marked reading background",
+      "nodeId": 1419,
+      "variantNodeIds": [
+        1409,
+        1414
+      ]
+    },
+    {
+      "path": "images\\source-crops\\C1425.png",
+      "sources": [
+        ".claude\\scratch\\figcraft-gallery\\assets\\full\\04-dialogs.png"
+      ],
+      "size": [
+        360,
+        1036
+      ],
+      "operation": "exact crop",
+      "crop": [
+        1280,
+        606,
+        1640,
+        1642
+      ],
+      "nodeId": 1425
+    },
+    {
+      "path": "images\\variants\\1425.png",
+      "sources": [
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\components\\1425.png"
+      ],
+      "size": [
+        720,
+        2072
+      ],
+      "sha256": "9ce88f5c45b773284c8f7dcb9b3b5030a4db9e1280293b8389132811a9edb693",
+      "operation": "unchanged copy"
+    },
+    {
+      "path": "images\\families\\C1425.png",
+      "sources": [
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\components\\1425.png"
+      ],
+      "size": [
+        472,
+        689
+      ],
+      "operation": "labeled contact sheet; original pixels composited on explicitly marked reading background",
+      "nodeId": 1425,
+      "variantNodeIds": [
+        1425
+      ]
+    },
+    {
+      "path": "images\\source-crops\\C1538.png",
+      "sources": [
+        ".claude\\scratch\\figcraft-gallery\\assets\\full\\03-home-components.png"
+      ],
+      "size": [
+        1080,
+        372
+      ],
+      "operation": "exact crop",
+      "crop": [
+        1400,
+        650,
+        2480,
+        1022
+      ],
+      "nodeId": 1538
+    },
+    {
+      "path": "images\\variants\\1160.png",
+      "sources": [
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\components\\1160.png"
+      ],
+      "size": [
+        728,
+        720
+      ],
+      "sha256": "3f6fcba77914856a706fad65ecc4cd08c39eaf69b65f8366c3245411d982cdb6",
+      "operation": "unchanged copy"
+    },
+    {
+      "path": "images\\variants\\1199.png",
+      "sources": [
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\components\\1199.png"
+      ],
+      "size": [
+        728,
+        720
+      ],
+      "sha256": "900484367f8d2247e34cdaa41d666c0e3a30303a74a3a6629ccf9abee6bf1268",
+      "operation": "unchanged copy"
+    },
+    {
+      "path": "images\\variants\\1240.png",
+      "sources": [
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\components\\1240.png"
+      ],
+      "size": [
+        728,
+        720
+      ],
+      "sha256": "29cd827f92e56bc31fc75bb35ca78f79a1cc5f72f240d6d6875592b66583b9a0",
+      "operation": "unchanged copy"
+    },
+    {
+      "path": "images\\families\\C1538.png",
+      "sources": [
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\components\\1160.png",
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\components\\1199.png",
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\components\\1240.png"
+      ],
+      "size": [
+        1142,
+        595
+      ],
+      "operation": "labeled contact sheet; original pixels composited on explicitly marked reading background",
+      "nodeId": 1538,
+      "variantNodeIds": [
+        1160,
+        1199,
+        1240
+      ]
+    },
+    {
+      "path": "images\\source-crops\\C1539.png",
+      "sources": [
+        ".claude\\scratch\\figcraft-gallery\\assets\\full\\03-home-components.png"
+      ],
+      "size": [
+        1432,
+        152
+      ],
+      "operation": "exact crop",
+      "crop": [
+        1400,
+        1180,
+        2832,
+        1332
+      ],
+      "nodeId": 1539
+    },
+    {
+      "path": "images\\variants\\1283.png",
+      "sources": [
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\components\\1283.png"
+      ],
+      "size": [
+        656,
+        208
+      ],
+      "sha256": "c3ee55af5cdb5e9cb9befaf5ed25b105a7202e0b28572aaa9293cb6b561f26d1",
+      "operation": "unchanged copy"
+    },
+    {
+      "path": "images\\variants\\1290.png",
+      "sources": [
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\components\\1290.png"
+      ],
+      "size": [
+        656,
+        208
+      ],
+      "sha256": "650e4f2601e62e04a4742cd418a60c40368777ffef08673b9db35bd5752f0135",
+      "operation": "unchanged copy"
+    },
+    {
+      "path": "images\\variants\\1297.png",
+      "sources": [
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\components\\1297.png"
+      ],
+      "size": [
+        656,
+        208
+      ],
+      "sha256": "a3a9d4d3846d00807e09f75e8d948896aa1543b184dfa171494d2a286db3b7bb",
+      "operation": "unchanged copy"
+    },
+    {
+      "path": "images\\variants\\1304.png",
+      "sources": [
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\components\\1304.png"
+      ],
+      "size": [
+        656,
+        208
+      ],
+      "sha256": "3f6b699c2fac4be6a8847ead08153cf9fbc6b82e368a7442f725ed652226f67b",
+      "operation": "unchanged copy"
+    },
+    {
+      "path": "images\\families\\C1539.png",
+      "sources": [
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\components\\1283.png",
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\components\\1290.png",
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\components\\1297.png",
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\components\\1304.png"
+      ],
+      "size": [
+        872,
+        618
+      ],
+      "operation": "labeled contact sheet; original pixels composited on explicitly marked reading background",
+      "nodeId": 1539,
+      "variantNodeIds": [
+        1283,
+        1290,
+        1297,
+        1304
+      ]
+    },
+    {
+      "path": "images\\source-crops\\C1540.png",
+      "sources": [
+        ".claude\\scratch\\figcraft-gallery\\assets\\full\\03-home-components.png"
+      ],
+      "size": [
+        1080,
+        164
+      ],
+      "operation": "exact crop",
+      "crop": [
+        1400,
+        1460,
+        2480,
+        1624
+      ],
+      "nodeId": 1540
+    },
+    {
+      "path": "images\\variants\\1311.png",
+      "sources": [
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\components\\1311.png"
+      ],
+      "size": [
+        656,
+        232
+      ],
+      "sha256": "38ef740c479e54e0ed99e5b1e3aae47577886cbaec723dc36dcdf921b09b1d17",
+      "operation": "unchanged copy"
+    },
+    {
+      "path": "images\\variants\\1328.png",
+      "sources": [
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\components\\1328.png"
+      ],
+      "size": [
+        656,
+        232
+      ],
+      "sha256": "9eefc52ffda42ea0ac63723c5563265a9cbd3ef632743bcdd1e3ec19661dc86b",
+      "operation": "unchanged copy"
+    },
+    {
+      "path": "images\\variants\\1345.png",
+      "sources": [
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\components\\1345.png"
+      ],
+      "size": [
+        656,
+        232
+      ],
+      "sha256": "330311e51a1782a83114848c48d39441f71ad65e90b425e9812e9d47394c9c28",
+      "operation": "unchanged copy"
+    },
+    {
+      "path": "images\\families\\C1540.png",
+      "sources": [
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\components\\1311.png",
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\components\\1328.png",
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\components\\1345.png"
+      ],
+      "size": [
+        1142,
+        379
+      ],
+      "operation": "labeled contact sheet; original pixels composited on explicitly marked reading background",
+      "nodeId": 1540,
+      "variantNodeIds": [
+        1311,
+        1328,
+        1345
+      ]
+    },
+    {
+      "path": "images\\source-crops\\C1541.png",
+      "sources": [
+        ".claude\\scratch\\figcraft-gallery\\assets\\full\\03-home-components.png"
+      ],
+      "size": [
+        728,
+        92
+      ],
+      "operation": "exact crop",
+      "crop": [
+        1400,
+        1740,
+        2128,
+        1832
+      ],
+      "nodeId": 1541
+    },
+    {
+      "path": "images\\variants\\1362.png",
+      "sources": [
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\components\\1362.png"
+      ],
+      "size": [
+        656,
+        88
+      ],
+      "sha256": "444a6be7b78253e54efa49f6c9044f0392b149d13ae596bd9a9343ebbd973900",
+      "operation": "unchanged copy"
+    },
+    {
+      "path": "images\\variants\\1371.png",
+      "sources": [
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\components\\1371.png"
+      ],
+      "size": [
+        656,
+        88
+      ],
+      "sha256": "7a6208d4fb9a1b95fde9436a55400236f653c4220f80fed6b3be4a4df3f95970",
+      "operation": "unchanged copy"
+    },
+    {
+      "path": "images\\families\\C1541.png",
+      "sources": [
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\components\\1362.png",
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\components\\1371.png"
+      ],
+      "size": [
+        872,
+        311
+      ],
+      "operation": "labeled contact sheet; original pixels composited on explicitly marked reading background",
+      "nodeId": 1541,
+      "variantNodeIds": [
+        1362,
+        1371
+      ]
+    },
+    {
+      "path": "images\\source-crops\\C1542.png",
+      "sources": [
+        ".claude\\scratch\\figcraft-gallery\\assets\\full\\04-dialogs.png"
+      ],
+      "size": [
+        696,
+        306
+      ],
+      "operation": "exact crop",
+      "crop": [
+        1400,
+        140,
+        2096,
+        446
+      ],
+      "nodeId": 1542
+    },
+    {
+      "path": "images\\variants\\1378.png",
+      "sources": [
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\components\\1378.png"
+      ],
+      "size": [
+        804,
+        696
+      ],
+      "sha256": "04fc7e422c2db48e87a8ae05a75b239516a7e06057b35be629629fa1b2f0ffb7",
+      "operation": "unchanged copy"
+    },
+    {
+      "path": "images\\variants\\1385.png",
+      "sources": [
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\components\\1385.png"
+      ],
+      "size": [
+        804,
+        612
+      ],
+      "sha256": "402fc87b892ed8061f7ecb30abdee6e8f5d31d2cb15c67e78630e36b418cc872",
+      "operation": "unchanged copy"
+    },
+    {
+      "path": "images\\families\\C1542.png",
+      "sources": [
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\components\\1378.png",
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\components\\1385.png"
+      ],
+      "size": [
+        872,
+        589
+      ],
+      "operation": "labeled contact sheet; original pixels composited on explicitly marked reading background",
+      "nodeId": 1542,
+      "variantNodeIds": [
+        1378,
+        1385
+      ]
+    },
+    {
+      "path": "images\\source-crops\\C2621.png",
+      "sources": [
+        ".claude\\scratch\\figcraft-gallery\\assets\\full\\02-controls.png"
+      ],
+      "size": [
+        290,
+        84
+      ],
+      "operation": "exact crop",
+      "crop": [
+        1400,
+        1880,
+        1690,
+        1964
+      ],
+      "nodeId": 2621
+    },
+    {
+      "path": "images\\variants\\2612.png",
+      "sources": [
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\components\\2612.png"
+      ],
+      "size": [
+        128,
+        88
+      ],
+      "sha256": "85bfafcf6705df923dd3c272e72f08a0234f4ace971d2d6422961ebad097013c",
+      "operation": "unchanged copy"
+    },
+    {
+      "path": "images\\variants\\2615.png",
+      "sources": [
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\components\\2615.png"
+      ],
+      "size": [
+        128,
+        88
+      ],
+      "sha256": "75b4df01ce5c4e82065ce9c71ccaf7c680bdb0931bd6758b7e40733586f6c483",
+      "operation": "unchanged copy"
+    },
+    {
+      "path": "images\\variants\\2618.png",
+      "sources": [
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\components\\2618.png"
+      ],
+      "size": [
+        128,
+        88
+      ],
+      "sha256": "e658a44b3dcb968d96b0aeb68aa3bf542a0ad041fc5b619b9f73847569e1a722",
+      "operation": "unchanged copy"
+    },
+    {
+      "path": "images\\families\\C2621.png",
+      "sources": [
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\components\\2612.png",
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\components\\2615.png",
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\components\\2618.png"
+      ],
+      "size": [
+        872,
+        634
+      ],
+      "operation": "labeled contact sheet; original pixels composited on explicitly marked reading background",
+      "nodeId": 2621,
+      "variantNodeIds": [
+        2612,
+        2615,
+        2618
+      ]
+    },
+    {
+      "path": "images\\source-crops\\C2630.png",
+      "sources": [
+        ".claude\\scratch\\figcraft-gallery\\assets\\full\\03-home-components.png"
+      ],
+      "size": [
+        1432,
+        100
+      ],
+      "operation": "exact crop",
+      "crop": [
+        1400,
+        2020,
+        2832,
+        2120
+      ],
+      "nodeId": 2630
+    },
+    {
+      "path": "images\\variants\\1374.png",
+      "sources": [
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\components\\1374.png"
+      ],
+      "size": [
+        656,
+        112
+      ],
+      "sha256": "921ee5dee5c749ae486ad11bdbf000275fe4b5325f5014ee505f96025b8ea832",
+      "operation": "unchanged copy"
+    },
+    {
+      "path": "images\\variants\\2631.png",
+      "sources": [
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\components\\2631.png"
+      ],
+      "size": [
+        656,
+        112
+      ],
+      "sha256": "921ee5dee5c749ae486ad11bdbf000275fe4b5325f5014ee505f96025b8ea832",
+      "operation": "unchanged copy"
+    },
+    {
+      "path": "images\\variants\\2637.png",
+      "sources": [
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\components\\2637.png"
+      ],
+      "size": [
+        656,
+        112
+      ],
+      "sha256": "921ee5dee5c749ae486ad11bdbf000275fe4b5325f5014ee505f96025b8ea832",
+      "operation": "unchanged copy"
+    },
+    {
+      "path": "images\\variants\\2643.png",
+      "sources": [
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\components\\2643.png"
+      ],
+      "size": [
+        656,
+        112
+      ],
+      "sha256": "921ee5dee5c749ae486ad11bdbf000275fe4b5325f5014ee505f96025b8ea832",
+      "operation": "unchanged copy"
+    },
+    {
+      "path": "images\\families\\C2630.png",
+      "sources": [
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\components\\1374.png",
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\components\\2631.png",
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\components\\2637.png",
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\components\\2643.png"
+      ],
+      "size": [
+        872,
+        504
+      ],
+      "operation": "labeled contact sheet; original pixels composited on explicitly marked reading background",
+      "nodeId": 2630,
+      "variantNodeIds": [
+        1374,
+        2631,
+        2637,
+        2643
+      ]
+    },
+    {
+      "path": "images\\source-crops\\C2649.png",
+      "sources": [
+        ".claude\\scratch\\figcraft-gallery\\assets\\full\\03-home-components.png"
+      ],
+      "size": [
+        328,
+        56
+      ],
+      "operation": "exact crop",
+      "crop": [
+        1400,
+        2160,
+        1728,
+        2216
+      ],
+      "nodeId": 2649
+    },
+    {
+      "path": "images\\variants\\2649.png",
+      "sources": [
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\components\\2649.png"
+      ],
+      "size": [
+        656,
+        112
+      ],
+      "sha256": "534736d0882f0e302886861eb88f8a62421a390b05fc53fd63db65b80509fd67",
+      "operation": "unchanged copy"
+    },
+    {
+      "path": "images\\families\\C2649.png",
+      "sources": [
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\components\\2649.png"
+      ],
+      "size": [
+        452,
+        326
+      ],
+      "operation": "labeled contact sheet; original pixels composited on explicitly marked reading background",
+      "nodeId": 2649,
+      "variantNodeIds": [
+        2649
+      ]
+    },
+    {
+      "path": "images\\source-crops\\C3010.png",
+      "sources": [
+        ".claude\\scratch\\figcraft-gallery\\assets\\full\\02-controls.png"
+      ],
+      "size": [
+        968,
+        276
+      ],
+      "operation": "exact crop",
+      "crop": [
+        1380,
+        2180,
+        2348,
+        2456
+      ],
+      "nodeId": 3010
+    },
+    {
+      "path": "images\\variants\\3001.png",
+      "sources": [
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\components\\3001.png"
+      ],
+      "size": [
+        304,
+        88
+      ],
+      "sha256": "9d219d6f63022841be4e806e544ca756f77fe9c24a48de159b7b675891cb6e4d",
+      "operation": "unchanged copy"
+    },
+    {
+      "path": "images\\variants\\3004.png",
+      "sources": [
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\components\\3004.png"
+      ],
+      "size": [
+        304,
+        88
+      ],
+      "sha256": "712129cc777c72a3be9e98feafa57b56c12bddaf22a29e0a5d7b39002ccea0b8",
+      "operation": "unchanged copy"
+    },
+    {
+      "path": "images\\variants\\3007.png",
+      "sources": [
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\components\\3007.png"
+      ],
+      "size": [
+        304,
+        88
+      ],
+      "sha256": "7dd1163326f0b3735ccbe2b2570451e4c03bf43369a1f7a0cb812f978a7e5ef1",
+      "operation": "unchanged copy"
+    },
+    {
+      "path": "images\\variants\\3364.png",
+      "sources": [
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\components\\3364.png"
+      ],
+      "size": [
+        240,
+        88
+      ],
+      "sha256": "27eb9e0bbe3f16c395843eff732057f4197e6bf8bc0cfb9126cabb3f245d900c",
+      "operation": "unchanged copy"
+    },
+    {
+      "path": "images\\variants\\3367.png",
+      "sources": [
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\components\\3367.png"
+      ],
+      "size": [
+        240,
+        88
+      ],
+      "sha256": "a6cbaa489b5e3b4eef305205fa58f12c2c06e4ceb782f1c06b476e821372e170",
+      "operation": "unchanged copy"
+    },
+    {
+      "path": "images\\variants\\3370.png",
+      "sources": [
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\components\\3370.png"
+      ],
+      "size": [
+        240,
+        88
+      ],
+      "sha256": "25f921041746db9c0306b5e4798bc5f55483d7cd6af00b7045b0e74d87f12fa9",
+      "operation": "unchanged copy"
+    },
+    {
+      "path": "images\\families\\C3010.png",
+      "sources": [
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\components\\3001.png",
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\components\\3004.png",
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\components\\3007.png",
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\components\\3364.png",
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\components\\3367.png",
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\components\\3370.png"
+      ],
+      "size": [
+        932,
+        560
+      ],
+      "operation": "labeled contact sheet; original pixels composited on explicitly marked reading background",
+      "nodeId": 3010,
+      "variantNodeIds": [
+        3001,
+        3004,
+        3007,
+        3364,
+        3367,
+        3370
+      ]
+    },
+    {
+      "path": "images\\source-crops\\C3049.png",
+      "sources": [
+        ".claude\\scratch\\figcraft-gallery\\assets\\full\\02-controls.png"
+      ],
+      "size": [
+        760,
+        224
+      ],
+      "operation": "exact crop",
+      "crop": [
+        1380,
+        2460,
+        2140,
+        2684
+      ],
+      "nodeId": 3049
+    },
+    {
+      "path": "images\\variants\\3011.png",
+      "sources": [
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\components\\3011.png"
+      ],
+      "size": [
+        328,
+        440
+      ],
+      "sha256": "4868dec4ff7d6a6779bd786c47075737f0ee9785baa018e2800682428ff0b9f5",
+      "operation": "unchanged copy"
+    },
+    {
+      "path": "images\\variants\\3021.png",
+      "sources": [
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\components\\3021.png"
+      ],
+      "size": [
+        328,
+        440
+      ],
+      "sha256": "dc6ce607e0d4586157c646c67ede37eab935935d70661ffe09f0d2f0f9ab3037",
+      "operation": "unchanged copy"
+    },
+    {
+      "path": "images\\variants\\3031.png",
+      "sources": [
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\components\\3031.png"
+      ],
+      "size": [
+        328,
+        184
+      ],
+      "sha256": "e306a452e76d03a23ae834551caa730ab6e73020a9e49c8cb43af555ebb93331",
+      "operation": "unchanged copy"
+    },
+    {
+      "path": "images\\variants\\3224.png",
+      "sources": [
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\components\\3224.png"
+      ],
+      "size": [
+        328,
+        440
+      ],
+      "sha256": "17a1136ba1f4c9e52cf5515e23ffb121e4ae010e5f484a812d6e89d35484f9a9",
+      "operation": "unchanged copy"
+    },
+    {
+      "path": "images\\variants\\3234.png",
+      "sources": [
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\components\\3234.png"
+      ],
+      "size": [
+        328,
+        440
+      ],
+      "sha256": "e265da3f9bd7e725ad9c3b791879342e80a03e01d7bbcea7b8bebef30187cfcc",
+      "operation": "unchanged copy"
+    },
+    {
+      "path": "images\\families\\C3049.png",
+      "sources": [
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\components\\3011.png",
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\components\\3021.png",
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\components\\3031.png",
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\components\\3224.png",
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\components\\3234.png"
+      ],
+      "size": [
+        932,
+        990
+      ],
+      "operation": "labeled contact sheet; original pixels composited on explicitly marked reading background",
+      "nodeId": 3049,
+      "variantNodeIds": [
+        3011,
+        3021,
+        3031,
+        3224,
+        3234
+      ]
+    },
+    {
+      "path": "images\\source-crops\\C3050.png",
+      "sources": [
+        ".claude\\scratch\\figcraft-gallery\\assets\\full\\02-controls.png"
+      ],
+      "size": [
+        560,
+        136
+      ],
+      "operation": "exact crop",
+      "crop": [
+        1380,
+        2860,
+        1940,
+        2996
+      ],
+      "nodeId": 3050
+    },
+    {
+      "path": "images\\variants\\3036.png",
+      "sources": [
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\components\\3036.png"
+      ],
+      "size": [
+        392,
+        264
+      ],
+      "sha256": "ea81e2b4dd31db3c7f70dab25b9ff68c941af2f40ee3b923478b54497f5ef265",
+      "operation": "unchanged copy"
+    },
+    {
+      "path": "images\\variants\\3044.png",
+      "sources": [
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\components\\3044.png"
+      ],
+      "size": [
+        392,
+        184
+      ],
+      "sha256": "042444e517408e24e388f334280ebf13a717faef7da20ebbe4916205a370f4dd",
+      "operation": "unchanged copy"
+    },
+    {
+      "path": "images\\variants\\3244.png",
+      "sources": [
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\components\\3244.png"
+      ],
+      "size": [
+        392,
+        264
+      ],
+      "sha256": "9541ebd01b469e63ccb34ca2561dd581e12381a576cd98a4a2da9e32dd7d6e6b",
+      "operation": "unchanged copy"
+    },
+    {
+      "path": "images\\families\\C3050.png",
+      "sources": [
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\components\\3036.png",
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\components\\3044.png",
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\components\\3244.png"
+      ],
+      "size": [
+        932,
+        434
+      ],
+      "operation": "labeled contact sheet; original pixels composited on explicitly marked reading background",
+      "nodeId": 3050,
+      "variantNodeIds": [
+        3036,
+        3044,
+        3244
+      ]
+    },
+    {
+      "path": "images\\source-crops\\C3668.png",
+      "sources": [
+        ".claude\\scratch\\figcraft-gallery\\assets\\full\\03-home-components.png"
+      ],
+      "size": [
+        368,
+        604
+      ],
+      "operation": "exact crop",
+      "crop": [
+        1380,
+        3420,
+        1748,
+        4024
+      ],
+      "nodeId": 3668
+    },
+    {
+      "path": "images\\variants\\3622.png",
+      "sources": [
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\components\\3622.png"
+      ],
+      "size": [
+        656,
+        544
+      ],
+      "sha256": "8210f6534a2eef8b70cd8c16e66829ae1611c68e396895e45ea7ae2579fed7ac",
+      "operation": "unchanged copy"
+    },
+    {
+      "path": "images\\variants\\3669.png",
+      "sources": [
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\components\\3669.png"
+      ],
+      "size": [
+        656,
+        544
+      ],
+      "sha256": "a149ac8d843498bd9426294f4c36d58fe8392274f7bfd87841daa40fdd320e74",
+      "operation": "unchanged copy"
+    },
+    {
+      "path": "images\\families\\C3668.png",
+      "sources": [
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\components\\3622.png",
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\components\\3669.png"
+      ],
+      "size": [
+        872,
+        582
+      ],
+      "operation": "labeled contact sheet; original pixels composited on explicitly marked reading background",
+      "nodeId": 3668,
+      "variantNodeIds": [
+        3622,
+        3669
+      ]
+    },
+    {
+      "path": "images\\source-crops\\C8120.png",
+      "sources": [
+        ".claude\\scratch\\figcraft-gallery\\assets\\full\\05-home-24-states.png"
+      ],
+      "size": [
+        1736,
+        900
+      ],
+      "operation": "exact crop",
+      "crop": [
+        0,
+        12940,
+        1736,
+        13840
+      ],
+      "nodeId": 8120
+    },
+    {
+      "path": "images\\variants\\8037.png",
+      "sources": [
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\components\\8037.png"
+      ],
+      "size": [
+        1600,
+        720
+      ],
+      "sha256": "a00ae0b6c5d40d7ea03517e1115a8c0e1b1af3570a251c07830cff643de9f0ab",
+      "operation": "unchanged copy"
+    },
+    {
+      "path": "images\\variants\\8091.png",
+      "sources": [
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\components\\8091.png"
+      ],
+      "size": [
+        1600,
+        720
+      ],
+      "sha256": "1a6c059fe987d0129bbb9618c94ac040dd6e46527a0e1537a18c700064f74d19",
+      "operation": "unchanged copy"
+    },
+    {
+      "path": "images\\variants\\8064.png",
+      "sources": [
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\components\\8064.png"
+      ],
+      "size": [
+        1600,
+        720
+      ],
+      "sha256": "e594d7710e2d7275b0c1ee77921ee2e69b59fce7a4a6f5fcc3230cffd9cecb32",
+      "operation": "unchanged copy"
+    },
+    {
+      "path": "images\\families\\C8120.png",
+      "sources": [
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\components\\8037.png",
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\components\\8091.png",
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\components\\8064.png"
+      ],
+      "size": [
+        912,
+        1588
+      ],
+      "operation": "labeled contact sheet; original pixels composited on explicitly marked reading background",
+      "nodeId": 8120,
+      "variantNodeIds": [
+        8037,
+        8091,
+        8064
+      ]
+    },
+    {
+      "path": "images\\source-crops\\C8573.png",
+      "sources": [
+        ".claude\\scratch\\figcraft-gallery\\assets\\full\\06-home-three-colors.png"
+      ],
+      "size": [
+        1264,
+        1188
+      ],
+      "operation": "exact crop",
+      "crop": [
+        12,
+        204,
+        1276,
+        1392
+      ],
+      "nodeId": 8573
+    },
+    {
+      "path": "images\\variants\\8124.png",
+      "sources": [
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\components\\8124.png"
+      ],
+      "size": [
+        720,
+        2296
+      ],
+      "sha256": "c81b89f3c850ebdd17fe45af9565266cf83f8b6114bbe0e1b764d13b616068ea",
+      "operation": "unchanged copy"
+    },
+    {
+      "path": "images\\variants\\8273.png",
+      "sources": [
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\components\\8273.png"
+      ],
+      "size": [
+        720,
+        2296
+      ],
+      "sha256": "9ca849bab936c7b1b865ba0648d2cb82a591aaee0da196da36884ff64e0afe50",
+      "operation": "unchanged copy"
+    },
+    {
+      "path": "images\\variants\\8422.png",
+      "sources": [
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\components\\8422.png"
+      ],
+      "size": [
+        720,
+        2296
+      ],
+      "sha256": "363b7abd8a7a993d4d5f46b4e516b18f54c38322316fa3274ac3220abb56d0c8",
+      "operation": "unchanged copy"
+    },
+    {
+      "path": "images\\families\\C8573.png",
+      "sources": [
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\components\\8124.png",
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\components\\8273.png",
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\components\\8422.png"
+      ],
+      "size": [
+        872,
+        1056
+      ],
+      "operation": "labeled contact sheet; original pixels composited on explicitly marked reading background",
+      "nodeId": 8573,
+      "variantNodeIds": [
+        8124,
+        8273,
+        8422
+      ]
+    },
+    {
+      "path": "images\\source-crops\\C8589.png",
+      "sources": [
+        ".claude\\scratch\\figcraft-gallery\\assets\\full\\06-home-three-colors.png"
+      ],
+      "size": [
+        192,
+        64
+      ],
+      "operation": "exact crop",
+      "crop": [
+        12,
+        1780,
+        204,
+        1844
+      ],
+      "nodeId": 8589
+    },
+    {
+      "path": "images\\variants\\8583.png",
+      "sources": [
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\components\\8583.png"
+      ],
+      "size": [
+        48,
+        48
+      ],
+      "sha256": "07f864d3d5f4807470d324468290a2ab527216871b0885e2135667b8b088647e",
+      "operation": "unchanged copy"
+    },
+    {
+      "path": "images\\variants\\8584.png",
+      "sources": [
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\components\\8584.png"
+      ],
+      "size": [
+        48,
+        48
+      ],
+      "sha256": "343092415f6b563854080f3175b733079569eb3da22228bbd1eab199b6244838",
+      "operation": "unchanged copy"
+    },
+    {
+      "path": "images\\variants\\8585.png",
+      "sources": [
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\components\\8585.png"
+      ],
+      "size": [
+        48,
+        48
+      ],
+      "sha256": "6eddcc04b8c4ddb527aedf60b8660a0ad5b5e6f3304478c1f6a0ce3ab983f35e",
+      "operation": "unchanged copy"
+    },
+    {
+      "path": "images\\families\\C8589.png",
+      "sources": [
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\components\\8583.png",
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\components\\8584.png",
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\components\\8585.png"
+      ],
+      "size": [
+        872,
+        389
+      ],
+      "operation": "labeled contact sheet; original pixels composited on explicitly marked reading background",
+      "nodeId": 8589,
+      "variantNodeIds": [
+        8583,
+        8584,
+        8585
+      ]
+    },
+    {
+      "path": "images\\source-crops\\C8637.png",
+      "sources": [
+        ".claude\\scratch\\figcraft-gallery\\assets\\full\\03-home-components.png"
+      ],
+      "size": [
+        1200,
+        1188
+      ],
+      "operation": "exact crop",
+      "crop": [
+        1380,
+        2220,
+        2580,
+        3408
+      ],
+      "nodeId": 8637
+    },
+    {
+      "path": "images\\variants\\1420.png",
+      "sources": [
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\components\\1420.png"
+      ],
+      "size": [
+        720,
+        2296
+      ],
+      "sha256": "b68fe79602e746bb327bf30b16794303ae521b4f787bd4ef09445332fd32c5fd",
+      "operation": "unchanged copy"
+    },
+    {
+      "path": "images\\variants\\8638.png",
+      "sources": [
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\components\\8638.png"
+      ],
+      "size": [
+        720,
+        2296
+      ],
+      "sha256": "89d3f832e541307830b1f770fc8b741088f10ce85ea1abccd1eeb933b786e75c",
+      "operation": "unchanged copy"
+    },
+    {
+      "path": "images\\variants\\8643.png",
+      "sources": [
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\components\\8643.png"
+      ],
+      "size": [
+        720,
+        2296
+      ],
+      "sha256": "31e4d59951260caf33488df79061999b1ce75831d3256adae4e5f7943eba5714",
+      "operation": "unchanged copy"
+    },
+    {
+      "path": "images\\families\\C8637.png",
+      "sources": [
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\components\\1420.png",
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\components\\8638.png",
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\components\\8643.png"
+      ],
+      "size": [
+        872,
+        1056
+      ],
+      "operation": "labeled contact sheet; original pixels composited on explicitly marked reading background",
+      "nodeId": 8637,
+      "variantNodeIds": [
+        1420,
+        8638,
+        8643
+      ]
+    },
+    {
+      "path": "images\\source-crops\\C11146.png",
+      "sources": [
+        ".claude\\scratch\\figcraft-gallery\\assets\\full\\02-controls.png"
+      ],
+      "size": [
+        368,
+        152
+      ],
+      "operation": "exact crop",
+      "crop": [
+        40,
+        3180,
+        408,
+        3332
+      ],
+      "nodeId": 11146
+    },
+    {
+      "path": "images\\variants\\11021.png",
+      "sources": [
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\components\\11021.png"
+      ],
+      "size": [
+        656,
+        88
+      ],
+      "sha256": "ef90c252fd28a71a953c72e875ac3ea5f93492e033b5ee0251460f0227326fc4",
+      "operation": "unchanged copy"
+    },
+    {
+      "path": "images\\variants\\11147.png",
+      "sources": [
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\components\\11147.png"
+      ],
+      "size": [
+        656,
+        88
+      ],
+      "sha256": "4b4eb81015539bdeddec8b22f199efa74c016eb4a6705f1a8dff08772af90598",
+      "operation": "unchanged copy"
+    },
+    {
+      "path": "images\\families\\C11146.png",
+      "sources": [
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\components\\11021.png",
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\components\\11147.png"
+      ],
+      "size": [
+        872,
+        311
+      ],
+      "operation": "labeled contact sheet; original pixels composited on explicitly marked reading background",
+      "nodeId": 11146,
+      "variantNodeIds": [
+        11021,
+        11147
+      ]
+    },
+    {
+      "path": "images\\explain\\action-hit-area.png",
+      "sources": [
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\components\\1053.png"
+      ],
+      "size": [
+        1000,
+        530
+      ],
+      "operation": "dimension explanation using original component render; added guides are explicitly labeled",
+      "nodeId": 1053
+    },
+    {
+      "path": "images\\explain\\banner-hit-area.png",
+      "sources": [
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\components\\2612.png"
+      ],
+      "size": [
+        1000,
+        530
+      ],
+      "operation": "dimension explanation using original component render; added guides are explicitly labeled",
+      "nodeId": 2612
+    },
+    {
+      "path": "images\\explain\\icon-hit-area.png",
+      "sources": [
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\components\\1078.png"
+      ],
+      "size": [
+        960,
+        470
+      ],
+      "operation": "nested bounds explanation with original icon pixels"
+    },
+    {
+      "path": "images\\explain\\controls-examples.png",
+      "sources": [
+        ".claude\\scratch\\figcraft-gallery\\assets\\full\\02-controls.png"
+      ],
+      "size": [
+        1280,
+        990
+      ],
+      "operation": "source page excerpt",
+      "crop": [
+        0,
+        190,
+        1280,
+        1180
+      ]
+    },
+    {
+      "path": "images\\explain\\dropdown-in-context.png",
+      "sources": [
+        ".claude\\scratch\\figcraft-gallery\\assets\\full\\02-controls.png"
+      ],
+      "size": [
+        1120,
+        500
+      ],
+      "operation": "source page excerpt",
+      "crop": [
+        0,
+        2100,
+        1120,
+        2600
+      ]
+    },
+    {
+      "path": "images\\explain\\icons-original.png",
+      "sources": [
+        ".claude\\scratch\\figcraft-gallery\\assets\\full\\02-controls.png"
+      ],
+      "size": [
+        1280,
+        450
+      ],
+      "operation": "source page excerpt",
+      "crop": [
+        0,
+        1260,
+        1280,
+        1710
+      ]
+    },
+    {
+      "path": "images\\explain\\home-components-original.png",
+      "sources": [
+        ".claude\\scratch\\figcraft-gallery\\assets\\full\\03-home-components.png"
+      ],
+      "size": [
+        1280,
+        2520
+      ],
+      "operation": "source page excerpt",
+      "crop": [
+        0,
+        140,
+        1280,
+        2660
+      ]
+    },
+    {
+      "path": "images\\explain\\tokens-original.png",
+      "sources": [
+        ".claude\\scratch\\figcraft-gallery\\assets\\full\\01-tokens.png"
+      ],
+      "size": [
+        1500,
+        1100
+      ],
+      "operation": "source page excerpt",
+      "crop": [
+        0,
+        0,
+        1500,
+        1100
+      ]
+    },
+    {
+      "path": "images\\explain\\tokens-typography.png",
+      "sources": [
+        ".claude\\scratch\\figcraft-gallery\\assets\\full\\01-tokens.png"
+      ],
+      "size": [
+        1280,
+        980
+      ],
+      "operation": "source page excerpt",
+      "crop": [
+        0,
+        140,
+        1280,
+        1120
+      ]
+    },
+    {
+      "path": "images\\explain\\tokens-spacing.png",
+      "sources": [
+        ".claude\\scratch\\figcraft-gallery\\assets\\full\\01-tokens.png"
+      ],
+      "size": [
+        1280,
+        1510
+      ],
+      "operation": "source page excerpt",
+      "crop": [
+        0,
+        1918,
+        1280,
+        3428
+      ]
+    },
+    {
+      "path": "images\\explain\\tokens-colors-1.png",
+      "sources": [
+        ".claude\\scratch\\figcraft-gallery\\assets\\full\\01-tokens.png"
+      ],
+      "size": [
+        1280,
+        1360
+      ],
+      "operation": "source page excerpt",
+      "crop": [
+        1360,
+        140,
+        2640,
+        1500
+      ]
+    },
+    {
+      "path": "images\\explain\\tokens-colors-2.png",
+      "sources": [
+        ".claude\\scratch\\figcraft-gallery\\assets\\full\\01-tokens.png"
+      ],
+      "size": [
+        1280,
+        1200
+      ],
+      "operation": "source page excerpt",
+      "crop": [
+        1360,
+        1500,
+        2640,
+        2700
+      ]
+    },
+    {
+      "path": "images\\explain\\tokens-colors-3.png",
+      "sources": [
+        ".claude\\scratch\\figcraft-gallery\\assets\\full\\01-tokens.png"
+      ],
+      "size": [
+        1280,
+        1176
+      ],
+      "operation": "source page excerpt",
+      "crop": [
+        1360,
+        2700,
+        2640,
+        3876
+      ]
+    },
+    {
+      "path": "images\\explain\\dialogs-original.png",
+      "sources": [
+        ".claude\\scratch\\figcraft-gallery\\assets\\full\\04-dialogs.png"
+      ],
+      "size": [
+        1280,
+        900
+      ],
+      "operation": "source page excerpt",
+      "crop": [
+        0,
+        0,
+        1280,
+        900
+      ]
+    },
+    {
+      "path": "images\\states\\H01.png",
+      "sources": [
+        ".claude\\scratch\\figcraft-gallery\\assets\\full\\05-home-24-states.png"
+      ],
+      "size": [
+        360,
+        1148
+      ],
+      "operation": "exact full-resolution state-root crop from HTML source page",
+      "crop": [
+        52,
+        1040,
+        412,
+        2188
+      ],
+      "nodeId": 4049
+    },
+    {
+      "path": "images\\states\\H01-source-card.png",
+      "sources": [
+        ".claude\\scratch\\figcraft-gallery\\assets\\state\\full\\h01.png"
+      ],
+      "size": [
+        400,
+        1480
+      ],
+      "sha256": "cf598322e64f995528cc622ec10cd8cb079f92a17ea4c0875d3a8f597d2ee27a",
+      "operation": "unchanged copy"
+    },
+    {
+      "path": "images\\states\\H20.png",
+      "sources": [
+        ".claude\\scratch\\figcraft-gallery\\assets\\full\\05-home-24-states.png"
+      ],
+      "size": [
+        360,
+        1204
+      ],
+      "operation": "exact full-resolution state-root crop from HTML source page",
+      "crop": [
+        484,
+        1040,
+        844,
+        2244
+      ],
+      "nodeId": 4177
+    },
+    {
+      "path": "images\\states\\H20-source-card.png",
+      "sources": [
+        ".claude\\scratch\\figcraft-gallery\\assets\\state\\full\\h20.png"
+      ],
+      "size": [
+        400,
+        1480
+      ],
+      "sha256": "0ab47ec4cdb54367567d9c288d37de7eb3456b73359b47c29ac6b82239b3e314",
+      "operation": "unchanged copy"
+    },
+    {
+      "path": "images\\states\\H02.png",
+      "sources": [
+        ".claude\\scratch\\figcraft-gallery\\assets\\full\\05-home-24-states.png"
+      ],
+      "size": [
+        360,
+        1148
+      ],
+      "operation": "exact full-resolution state-root crop from HTML source page",
+      "crop": [
+        916,
+        1040,
+        1276,
+        2188
+      ],
+      "nodeId": 4304
+    },
+    {
+      "path": "images\\states\\H02-source-card.png",
+      "sources": [
+        ".claude\\scratch\\figcraft-gallery\\assets\\state\\full\\h02.png"
+      ],
+      "size": [
+        400,
+        1480
+      ],
+      "sha256": "139b210e9ac04ebf7323486d48ec229c033ff30b3b80d0dbbd0705e4485fa9be",
+      "operation": "unchanged copy"
+    },
+    {
+      "path": "images\\states\\H21.png",
+      "sources": [
+        ".claude\\scratch\\figcraft-gallery\\assets\\full\\05-home-24-states.png"
+      ],
+      "size": [
+        360,
+        1204
+      ],
+      "operation": "exact full-resolution state-root crop from HTML source page",
+      "crop": [
+        1348,
+        1040,
+        1708,
+        2244
+      ],
+      "nodeId": 4431
+    },
+    {
+      "path": "images\\states\\H21-source-card.png",
+      "sources": [
+        ".claude\\scratch\\figcraft-gallery\\assets\\state\\full\\h21.png"
+      ],
+      "size": [
+        400,
+        1480
+      ],
+      "sha256": "c0a5d445f4b07997172dfd0314436d0d9976ea5c344fed41dd57a55a246b22c9",
+      "operation": "unchanged copy"
+    },
+    {
+      "path": "images\\states\\H03.png",
+      "sources": [
+        ".claude\\scratch\\figcraft-gallery\\assets\\full\\05-home-24-states.png"
+      ],
+      "size": [
+        360,
+        1148
+      ],
+      "operation": "exact full-resolution state-root crop from HTML source page",
+      "crop": [
+        52,
+        2640,
+        412,
+        3788
+      ],
+      "nodeId": 4558
+    },
+    {
+      "path": "images\\states\\H03-source-card.png",
+      "sources": [
+        ".claude\\scratch\\figcraft-gallery\\assets\\state\\full\\h03.png"
+      ],
+      "size": [
+        400,
+        1480
+      ],
+      "sha256": "5bc4ce4004c09ced03a62c04b21a0ff45c62d71303b822294bb80a01c6a7c53a",
+      "operation": "unchanged copy"
+    },
+    {
+      "path": "images\\states\\H06.png",
+      "sources": [
+        ".claude\\scratch\\figcraft-gallery\\assets\\full\\05-home-24-states.png"
+      ],
+      "size": [
+        360,
+        1148
+      ],
+      "operation": "exact full-resolution state-root crop from HTML source page",
+      "crop": [
+        484,
+        2640,
+        844,
+        3788
+      ],
+      "nodeId": 4686
+    },
+    {
+      "path": "images\\states\\H06-source-card.png",
+      "sources": [
+        ".claude\\scratch\\figcraft-gallery\\assets\\state\\full\\h06.png"
+      ],
+      "size": [
+        400,
+        1480
+      ],
+      "sha256": "1d0bf8462b61985307b8a86bbcbdf5f31232d5b0c20e3ff4ceaefb57ca0b04d2",
+      "operation": "unchanged copy"
+    },
+    {
+      "path": "images\\states\\H12.png",
+      "sources": [
+        ".claude\\scratch\\figcraft-gallery\\assets\\full\\05-home-24-states.png"
+      ],
+      "size": [
+        360,
+        1148
+      ],
+      "operation": "exact full-resolution state-root crop from HTML source page",
+      "crop": [
+        916,
+        2640,
+        1276,
+        3788
+      ],
+      "nodeId": 4813
+    },
+    {
+      "path": "images\\states\\H12-source-card.png",
+      "sources": [
+        ".claude\\scratch\\figcraft-gallery\\assets\\state\\full\\h12.png"
+      ],
+      "size": [
+        400,
+        1480
+      ],
+      "sha256": "08900fab4a225e848e2cb1bc8ad1cffb0b161a5e77bf2916aed702d65180f3a4",
+      "operation": "unchanged copy"
+    },
+    {
+      "path": "images\\states\\H04.png",
+      "sources": [
+        ".claude\\scratch\\figcraft-gallery\\assets\\full\\05-home-24-states.png"
+      ],
+      "size": [
+        360,
+        1148
+      ],
+      "operation": "exact full-resolution state-root crop from HTML source page",
+      "crop": [
+        1348,
+        2640,
+        1708,
+        3788
+      ],
+      "nodeId": 4940
+    },
+    {
+      "path": "images\\states\\H04-source-card.png",
+      "sources": [
+        ".claude\\scratch\\figcraft-gallery\\assets\\state\\full\\h04.png"
+      ],
+      "size": [
+        400,
+        1480
+      ],
+      "sha256": "ac8cd4f51d866fef380ee1b8c0f5276f4e67cfce2e3acf5d549e92e7ac4cca50",
+      "operation": "unchanged copy"
+    },
+    {
+      "path": "images\\states\\H07.png",
+      "sources": [
+        ".claude\\scratch\\figcraft-gallery\\assets\\full\\05-home-24-states.png"
+      ],
+      "size": [
+        360,
+        1148
+      ],
+      "operation": "exact full-resolution state-root crop from HTML source page",
+      "crop": [
+        52,
+        4240,
+        412,
+        5388
+      ],
+      "nodeId": 5067
+    },
+    {
+      "path": "images\\states\\H07-source-card.png",
+      "sources": [
+        ".claude\\scratch\\figcraft-gallery\\assets\\state\\full\\h07.png"
+      ],
+      "size": [
+        400,
+        1480
+      ],
+      "sha256": "ea3634bce3ea317b862f434b136ad1b831174a753109c513dc5803a71e1a9149",
+      "operation": "unchanged copy"
+    },
+    {
+      "path": "images\\states\\H13.png",
+      "sources": [
+        ".claude\\scratch\\figcraft-gallery\\assets\\full\\05-home-24-states.png"
+      ],
+      "size": [
+        360,
+        1148
+      ],
+      "operation": "exact full-resolution state-root crop from HTML source page",
+      "crop": [
+        484,
+        4240,
+        844,
+        5388
+      ],
+      "nodeId": 5195
+    },
+    {
+      "path": "images\\states\\H13-source-card.png",
+      "sources": [
+        ".claude\\scratch\\figcraft-gallery\\assets\\state\\full\\h13.png"
+      ],
+      "size": [
+        400,
+        1480
+      ],
+      "sha256": "ed530e899bd1eaa87f4023673ba6b364f580748b86c1c5c0ce86e029a04e7763",
+      "operation": "unchanged copy"
+    },
+    {
+      "path": "images\\states\\H16.png",
+      "sources": [
+        ".claude\\scratch\\figcraft-gallery\\assets\\full\\05-home-24-states.png"
+      ],
+      "size": [
+        360,
+        1148
+      ],
+      "operation": "exact full-resolution state-root crop from HTML source page",
+      "crop": [
+        916,
+        4240,
+        1276,
+        5388
+      ],
+      "nodeId": 5322
+    },
+    {
+      "path": "images\\states\\H16-source-card.png",
+      "sources": [
+        ".claude\\scratch\\figcraft-gallery\\assets\\state\\full\\h16.png"
+      ],
+      "size": [
+        400,
+        1480
+      ],
+      "sha256": "66ad213fc6261ee27942cdcf703e078b2a32534a43811425d20e71f911088776",
+      "operation": "unchanged copy"
+    },
+    {
+      "path": "images\\states\\H05.png",
+      "sources": [
+        ".claude\\scratch\\figcraft-gallery\\assets\\full\\05-home-24-states.png"
+      ],
+      "size": [
+        360,
+        1148
+      ],
+      "operation": "exact full-resolution state-root crop from HTML source page",
+      "crop": [
+        1348,
+        4240,
+        1708,
+        5388
+      ],
+      "nodeId": 5449
+    },
+    {
+      "path": "images\\states\\H05-source-card.png",
+      "sources": [
+        ".claude\\scratch\\figcraft-gallery\\assets\\state\\full\\h05.png"
+      ],
+      "size": [
+        400,
+        1480
+      ],
+      "sha256": "d9ea7805ee0b2719191f2c9b9c08cabd8cc63b21b89fd3a6cde41eecc964fe3f",
+      "operation": "unchanged copy"
+    },
+    {
+      "path": "images\\states\\H08.png",
+      "sources": [
+        ".claude\\scratch\\figcraft-gallery\\assets\\full\\05-home-24-states.png"
+      ],
+      "size": [
+        360,
+        1148
+      ],
+      "operation": "exact full-resolution state-root crop from HTML source page",
+      "crop": [
+        52,
+        5840,
+        412,
+        6988
+      ],
+      "nodeId": 5599
+    },
+    {
+      "path": "images\\states\\H08-source-card.png",
+      "sources": [
+        ".claude\\scratch\\figcraft-gallery\\assets\\state\\full\\h08.png"
+      ],
+      "size": [
+        400,
+        1480
+      ],
+      "sha256": "2e4651fb7f4035f494a3071b281c32a5ec261ce7203499f02880c1e75f555b51",
+      "operation": "unchanged copy"
+    },
+    {
+      "path": "images\\states\\H14.png",
+      "sources": [
+        ".claude\\scratch\\figcraft-gallery\\assets\\full\\05-home-24-states.png"
+      ],
+      "size": [
+        360,
+        1148
+      ],
+      "operation": "exact full-resolution state-root crop from HTML source page",
+      "crop": [
+        484,
+        5840,
+        844,
+        6988
+      ],
+      "nodeId": 5750
+    },
+    {
+      "path": "images\\states\\H14-source-card.png",
+      "sources": [
+        ".claude\\scratch\\figcraft-gallery\\assets\\state\\full\\h14.png"
+      ],
+      "size": [
+        400,
+        1480
+      ],
+      "sha256": "18f6d1643ce6983b14ff794de5538b21c7704e6c95775f4ae5220dde3f2249ae",
+      "operation": "unchanged copy"
+    },
+    {
+      "path": "images\\states\\H15.png",
+      "sources": [
+        ".claude\\scratch\\figcraft-gallery\\assets\\full\\05-home-24-states.png"
+      ],
+      "size": [
+        360,
+        1148
+      ],
+      "operation": "exact full-resolution state-root crop from HTML source page",
+      "crop": [
+        916,
+        5840,
+        1276,
+        6988
+      ],
+      "nodeId": 5900
+    },
+    {
+      "path": "images\\states\\H15-source-card.png",
+      "sources": [
+        ".claude\\scratch\\figcraft-gallery\\assets\\state\\full\\h15.png"
+      ],
+      "size": [
+        400,
+        1480
+      ],
+      "sha256": "620b5fc47831cf929fb5e15dac17f832ab359721217a10811e90f313c0fdd452",
+      "operation": "unchanged copy"
+    },
+    {
+      "path": "images\\states\\H11.png",
+      "sources": [
+        ".claude\\scratch\\figcraft-gallery\\assets\\full\\05-home-24-states.png"
+      ],
+      "size": [
+        360,
+        1148
+      ],
+      "operation": "exact full-resolution state-root crop from HTML source page",
+      "crop": [
+        1348,
+        5840,
+        1708,
+        6988
+      ],
+      "nodeId": 6050
+    },
+    {
+      "path": "images\\states\\H11-source-card.png",
+      "sources": [
+        ".claude\\scratch\\figcraft-gallery\\assets\\state\\full\\h11.png"
+      ],
+      "size": [
+        400,
+        1480
+      ],
+      "sha256": "b0a2fc11d70021866bd6fa05fcb051dd0230bedbc09e539b09d01ff5113c717f",
+      "operation": "unchanged copy"
+    },
+    {
+      "path": "images\\states\\H09.png",
+      "sources": [
+        ".claude\\scratch\\figcraft-gallery\\assets\\full\\05-home-24-states.png"
+      ],
+      "size": [
+        360,
+        1204
+      ],
+      "operation": "exact full-resolution state-root crop from HTML source page",
+      "crop": [
+        52,
+        7440,
+        412,
+        8644
+      ],
+      "nodeId": 6200
+    },
+    {
+      "path": "images\\states\\H09-source-card.png",
+      "sources": [
+        ".claude\\scratch\\figcraft-gallery\\assets\\state\\full\\h09.png"
+      ],
+      "size": [
+        400,
+        1480
+      ],
+      "sha256": "eb751eb15fa2b6e80965441466e953c6a14b46b8011a41daa206002c8270f715",
+      "operation": "unchanged copy"
+    },
+    {
+      "path": "images\\states\\H19.png",
+      "sources": [
+        ".claude\\scratch\\figcraft-gallery\\assets\\full\\05-home-24-states.png"
+      ],
+      "size": [
+        360,
+        1204
+      ],
+      "operation": "exact full-resolution state-root crop from HTML source page",
+      "crop": [
+        484,
+        7440,
+        844,
+        8644
+      ],
+      "nodeId": 6351
+    },
+    {
+      "path": "images\\states\\H19-source-card.png",
+      "sources": [
+        ".claude\\scratch\\figcraft-gallery\\assets\\state\\full\\h19.png"
+      ],
+      "size": [
+        400,
+        1480
+      ],
+      "sha256": "60429a9c8ba538a6b94b90da62bc6c0886d0948feca6895caff06f228d482ea4",
+      "operation": "unchanged copy"
+    },
+    {
+      "path": "images\\states\\H17.png",
+      "sources": [
+        ".claude\\scratch\\figcraft-gallery\\assets\\full\\05-home-24-states.png"
+      ],
+      "size": [
+        360,
+        1208
+      ],
+      "operation": "exact full-resolution state-root crop from HTML source page",
+      "crop": [
+        916,
+        7440,
+        1276,
+        8648
+      ],
+      "nodeId": 6507
+    },
+    {
+      "path": "images\\states\\H17-source-card.png",
+      "sources": [
+        ".claude\\scratch\\figcraft-gallery\\assets\\state\\full\\h17.png"
+      ],
+      "size": [
+        400,
+        1480
+      ],
+      "sha256": "92389c2711f129c6eacd1f98d451f760aced690ac1599145d75f0f238d306d4b",
+      "operation": "unchanged copy"
+    },
+    {
+      "path": "images\\states\\H10.png",
+      "sources": [
+        ".claude\\scratch\\figcraft-gallery\\assets\\full\\05-home-24-states.png"
+      ],
+      "size": [
+        360,
+        1208
+      ],
+      "operation": "exact full-resolution state-root crop from HTML source page",
+      "crop": [
+        1348,
+        7440,
+        1708,
+        8648
+      ],
+      "nodeId": 6665
+    },
+    {
+      "path": "images\\states\\H10-source-card.png",
+      "sources": [
+        ".claude\\scratch\\figcraft-gallery\\assets\\state\\full\\h10.png"
+      ],
+      "size": [
+        400,
+        1480
+      ],
+      "sha256": "bf287a8cb3dd65e8340b12200037aecd8c96d2ef859ba52e3fd035e98635ef48",
+      "operation": "unchanged copy"
+    },
+    {
+      "path": "images\\states\\H18.png",
+      "sources": [
+        ".claude\\scratch\\figcraft-gallery\\assets\\full\\05-home-24-states.png"
+      ],
+      "size": [
+        360,
+        1204
+      ],
+      "operation": "exact full-resolution state-root crop from HTML source page",
+      "crop": [
+        52,
+        9040,
+        412,
+        10244
+      ],
+      "nodeId": 6823
+    },
+    {
+      "path": "images\\states\\H18-source-card.png",
+      "sources": [
+        ".claude\\scratch\\figcraft-gallery\\assets\\state\\full\\h18.png"
+      ],
+      "size": [
+        400,
+        1480
+      ],
+      "sha256": "3d45e74de08cfd0acaebe2a6c7f5cd26b1b7c3fe53500739b472749b82465a20",
+      "operation": "unchanged copy"
+    },
+    {
+      "path": "images\\states\\H22.png",
+      "sources": [
+        ".claude\\scratch\\figcraft-gallery\\assets\\full\\05-home-24-states.png"
+      ],
+      "size": [
+        360,
+        1148
+      ],
+      "operation": "exact full-resolution state-root crop from HTML source page",
+      "crop": [
+        484,
+        9040,
+        844,
+        10188
+      ],
+      "nodeId": 6980
+    },
+    {
+      "path": "images\\states\\H22-source-card.png",
+      "sources": [
+        ".claude\\scratch\\figcraft-gallery\\assets\\state\\full\\h22.png"
+      ],
+      "size": [
+        400,
+        1480
+      ],
+      "sha256": "beab6528996c262307b5822ebf567b8243138a4066de38ccd229c4817e5c8635",
+      "operation": "unchanged copy"
+    },
+    {
+      "path": "images\\states\\H23.png",
+      "sources": [
+        ".claude\\scratch\\figcraft-gallery\\assets\\full\\05-home-24-states.png"
+      ],
+      "size": [
+        360,
+        1148
+      ],
+      "operation": "exact full-resolution state-root crop from HTML source page",
+      "crop": [
+        916,
+        9040,
+        1276,
+        10188
+      ],
+      "nodeId": 7130
+    },
+    {
+      "path": "images\\states\\H23-source-card.png",
+      "sources": [
+        ".claude\\scratch\\figcraft-gallery\\assets\\state\\full\\h23.png"
+      ],
+      "size": [
+        400,
+        1480
+      ],
+      "sha256": "e7a96597611875cddc5cbe8dbd293f1a134e84a049e330fa1172f4edeba741c1",
+      "operation": "unchanged copy"
+    },
+    {
+      "path": "images\\states\\H24.png",
+      "sources": [
+        ".claude\\scratch\\figcraft-gallery\\assets\\full\\05-home-24-states.png"
+      ],
+      "size": [
+        360,
+        1148
+      ],
+      "operation": "exact full-resolution state-root crop from HTML source page",
+      "crop": [
+        1348,
+        9040,
+        1708,
+        10188
+      ],
+      "nodeId": 7280
+    },
+    {
+      "path": "images\\states\\H24-source-card.png",
+      "sources": [
+        ".claude\\scratch\\figcraft-gallery\\assets\\state\\full\\h24.png"
+      ],
+      "size": [
+        400,
+        1480
+      ],
+      "sha256": "67d21580ff3c0c950503fe5d4e4efcb7efca5fe677e55701fbc2212ca0abf0bb",
+      "operation": "unchanged copy"
+    },
+    {
+      "path": "images\\groups\\01-connect.png",
+      "sources": [
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-设计稿图解\\images\\states\\H01.png",
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-设计稿图解\\images\\states\\H20.png",
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-设计稿图解\\images\\states\\H02.png",
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-设计稿图解\\images\\states\\H21.png"
+      ],
+      "size": [
+        1144,
+        969
+      ],
+      "operation": "labeled original-screen contact sheet, scaled for overview"
+    },
+    {
+      "path": "images\\groups\\02-start.png",
+      "sources": [
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-设计稿图解\\images\\states\\H03.png",
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-设计稿图解\\images\\states\\H06.png",
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-设计稿图解\\images\\states\\H12.png",
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-设计稿图解\\images\\states\\H04.png"
+      ],
+      "size": [
+        1144,
+        953
+      ],
+      "operation": "labeled original-screen contact sheet, scaled for overview"
+    },
+    {
+      "path": "images\\groups\\03-first-data.png",
+      "sources": [
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-设计稿图解\\images\\states\\H07.png",
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-设计稿图解\\images\\states\\H13.png",
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-设计稿图解\\images\\states\\H16.png",
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-设计稿图解\\images\\states\\H05.png"
+      ],
+      "size": [
+        1144,
+        953
+      ],
+      "operation": "labeled original-screen contact sheet, scaled for overview"
+    },
+    {
+      "path": "images\\groups\\04-refresh.png",
+      "sources": [
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-设计稿图解\\images\\states\\H08.png",
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-设计稿图解\\images\\states\\H14.png",
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-设计稿图解\\images\\states\\H15.png",
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-设计稿图解\\images\\states\\H11.png"
+      ],
+      "size": [
+        1144,
+        953
+      ],
+      "operation": "labeled original-screen contact sheet, scaled for overview"
+    },
+    {
+      "path": "images\\groups\\05-maintenance.png",
+      "sources": [
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-设计稿图解\\images\\states\\H09.png",
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-设计稿图解\\images\\states\\H19.png",
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-设计稿图解\\images\\states\\H17.png",
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-设计稿图解\\images\\states\\H10.png"
+      ],
+      "size": [
+        1144,
+        969
+      ],
+      "operation": "labeled original-screen contact sheet, scaled for overview"
+    },
+    {
+      "path": "images\\groups\\06-history.png",
+      "sources": [
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-设计稿图解\\images\\states\\H18.png",
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-设计稿图解\\images\\states\\H22.png",
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-设计稿图解\\images\\states\\H23.png",
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-设计稿图解\\images\\states\\H24.png"
+      ],
+      "size": [
+        1144,
+        969
+      ],
+      "operation": "labeled original-screen contact sheet, scaled for overview"
+    },
+    {
+      "path": "images\\groups\\compare-first-refresh.png",
+      "sources": [
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-设计稿图解\\images\\states\\H07.png",
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-设计稿图解\\images\\states\\H08.png",
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-设计稿图解\\images\\states\\H13.png",
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-设计稿图解\\images\\states\\H14.png"
+      ],
+      "size": [
+        1144,
+        953
+      ],
+      "operation": "labeled original-screen contact sheet, scaled for overview"
+    },
+    {
+      "path": "images\\explain\\home-layout.png",
+      "sources": [
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-设计稿图解\\images\\states\\H05.png"
+      ],
+      "size": [
+        920,
+        1250
+      ],
+      "operation": "original H05 unchanged; numbered callouts added outside original screenshot"
+    },
+    {
+      "path": "images\\flows\\F8648.png",
+      "sources": [
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\screens\\F8648.png"
+      ],
+      "size": [
+        360,
+        800
+      ],
+      "sha256": "e291b9b40bcc93231087c8e0c09e679351f1134ba0665a3abdd25b6c680015b2",
+      "operation": "unchanged copy"
+    },
+    {
+      "path": "images\\flows\\F8651.png",
+      "sources": [
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\screens\\F8651.png"
+      ],
+      "size": [
+        360,
+        800
+      ],
+      "sha256": "54b43d7bf56565e8d85874926f0154afe007fae583cf895c585467a418f88627",
+      "operation": "unchanged copy"
+    },
+    {
+      "path": "images\\flows\\F8687.png",
+      "sources": [
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\screens\\F8687.png"
+      ],
+      "size": [
+        360,
+        800
+      ],
+      "sha256": "9d5cd880d08e7761534f4800a9103f953040f42967432e44586202153cb77875",
+      "operation": "unchanged copy"
+    },
+    {
+      "path": "images\\flows\\F8909.png",
+      "sources": [
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\screens\\F8909.png"
+      ],
+      "size": [
+        360,
+        800
+      ],
+      "sha256": "73e5d7f030e59d17a043ecfcb45b45bdc8c2ded1eaf97318145e7825d380077c",
+      "operation": "unchanged copy"
+    },
+    {
+      "path": "images\\flows\\F8725.png",
+      "sources": [
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\screens\\F8725.png"
+      ],
+      "size": [
+        360,
+        800
+      ],
+      "sha256": "74a183f569fe04116db04db240ef92aff2bccbb5f7d3db7a9e5c79f6293cfa3b",
+      "operation": "unchanged copy"
+    },
+    {
+      "path": "images\\flows\\F8740.png",
+      "sources": [
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\screens\\F8740.png"
+      ],
+      "size": [
+        360,
+        800
+      ],
+      "sha256": "787a56de6a1d15a94b61f0a876d315dc9a4fbc0b0095ba587ef61442f4121f0a",
+      "operation": "unchanged copy"
+    },
+    {
+      "path": "images\\flows\\F8776.png",
+      "sources": [
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\screens\\F8776.png"
+      ],
+      "size": [
+        360,
+        800
+      ],
+      "sha256": "eda0982003a50ca6c1becd69e6c39575d782a808a37a6dfcac1eeb64272a2bb0",
+      "operation": "unchanged copy"
+    },
+    {
+      "path": "images\\flows\\F8868.png",
+      "sources": [
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\screens\\F8868.png"
+      ],
+      "size": [
+        360,
+        800
+      ],
+      "sha256": "14a924528c92d36df5d9c4d966d51706b856de2af0549b17f9a8e29e2239b08c",
+      "operation": "unchanged copy"
+    },
+    {
+      "path": "images\\flows\\F8815.png",
+      "sources": [
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\screens\\F8815.png"
+      ],
+      "size": [
+        360,
+        800
+      ],
+      "sha256": "3640c9c138f7f839b42c2a8b45051b69164425fed0597c276fe3bca52199ef47",
+      "operation": "unchanged copy"
+    },
+    {
+      "path": "images\\flows\\F8980.png",
+      "sources": [
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\screens\\F8980.png"
+      ],
+      "size": [
+        360,
+        800
+      ],
+      "sha256": "d8c842e905d0f1527da3d35b2faaf890537adc71a8c7a273cc8b11cfa3227865",
+      "operation": "unchanged copy"
+    },
+    {
+      "path": "images\\flows\\F9058.png",
+      "sources": [
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\screens\\F9058.png"
+      ],
+      "size": [
+        360,
+        800
+      ],
+      "sha256": "2f23ef1bde1ead4544489883ad9f5219449cb2ec1c557aae61e2c382e371312e",
+      "operation": "unchanged copy"
+    },
+    {
+      "path": "images\\flows\\F9302.png",
+      "sources": [
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\screens\\F9302.png"
+      ],
+      "size": [
+        360,
+        800
+      ],
+      "sha256": "7516957abd53c33483452d8e19e04df8ef651503e851c9ff6c97633e66c479fd",
+      "operation": "unchanged copy"
+    },
+    {
+      "path": "images\\flows\\F9103.png",
+      "sources": [
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\screens\\F9103.png"
+      ],
+      "size": [
+        360,
+        800
+      ],
+      "sha256": "5083120d01dd81d4e965a680ee8a112d3a0b2b27afc8f66f1245170944befb41",
+      "operation": "unchanged copy"
+    },
+    {
+      "path": "images\\flows\\F9143.png",
+      "sources": [
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\screens\\F9143.png"
+      ],
+      "size": [
+        360,
+        800
+      ],
+      "sha256": "d06bec8f15377111741479a32cb404f4088cedae7786efcf39129bc0433e8aac",
+      "operation": "unchanged copy"
+    },
+    {
+      "path": "images\\flows\\F11154.png",
+      "sources": [
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\screens\\F11154.png"
+      ],
+      "size": [
+        360,
+        800
+      ],
+      "sha256": "feabaf60b67040131cc22e8c955212f6ffdb423b597a4bdc68b97bf868283dd9",
+      "operation": "unchanged copy"
+    },
+    {
+      "path": "images\\flows\\F9219.png",
+      "sources": [
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\screens\\F9219.png"
+      ],
+      "size": [
+        360,
+        800
+      ],
+      "sha256": "3646686e893134990cf5e658d52927107610bdf74cd866c10a635e50c16c7302",
+      "operation": "unchanged copy"
+    },
+    {
+      "path": "images\\flows\\F10273.png",
+      "sources": [
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\screens\\F10273.png"
+      ],
+      "size": [
+        360,
+        1148
+      ],
+      "sha256": "c49f1b6259401190f893f5d2dcb84593ef8ece9c40e7da0f2ebb5d470e2f3e7c",
+      "operation": "unchanged copy"
+    },
+    {
+      "path": "images\\flows\\F10399.png",
+      "sources": [
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\screens\\F10399.png"
+      ],
+      "size": [
+        360,
+        1148
+      ],
+      "sha256": "9c686e87f48f056ec38e77e0c4bbd90fbcc562084cfc3a86fa63b368ae3e994a",
+      "operation": "unchanged copy"
+    },
+    {
+      "path": "images\\flows\\F10549.png",
+      "sources": [
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\screens\\F10549.png"
+      ],
+      "size": [
+        360,
+        1148
+      ],
+      "sha256": "f827fa5c677e4f035e3c16d0f06dea6fdbdb8e6041437eb4aef76e704b301bf7",
+      "operation": "unchanged copy"
+    },
+    {
+      "path": "images\\flows\\F10699.png",
+      "sources": [
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\screens\\F10699.png"
+      ],
+      "size": [
+        360,
+        1148
+      ],
+      "sha256": "0a0d59144dd12ab62db1bd942fd49734d3633af95c2e1ef9f25925ad735893cc",
+      "operation": "unchanged copy"
+    },
+    {
+      "path": "images\\flows\\F10849.png",
+      "sources": [
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\screens\\F10849.png"
+      ],
+      "size": [
+        360,
+        1148
+      ],
+      "sha256": "a89be069b6b89548ac663594ff1e725d5a0def8d1a8515b2377f5a928b52575c",
+      "operation": "unchanged copy"
+    },
+    {
+      "path": "images\\groups\\flow-01-entry.png",
+      "sources": [
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\screens\\F8648.png",
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\screens\\F8651.png",
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\screens\\F8687.png",
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\screens\\F8909.png"
+      ],
+      "size": [
+        1144,
+        702
+      ],
+      "operation": "labeled original-screen contact sheet, scaled for overview"
+    },
+    {
+      "path": "images\\groups\\flow-02-account.png",
+      "sources": [
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\screens\\F8725.png",
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\screens\\F8740.png",
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\screens\\F8776.png",
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\screens\\F8868.png"
+      ],
+      "size": [
+        1144,
+        702
+      ],
+      "operation": "labeled original-screen contact sheet, scaled for overview"
+    },
+    {
+      "path": "images\\groups\\flow-03-settings.png",
+      "sources": [
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\screens\\F8815.png",
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\screens\\F8980.png",
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\screens\\F9058.png",
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\screens\\F9302.png"
+      ],
+      "size": [
+        1144,
+        702
+      ],
+      "operation": "labeled original-screen contact sheet, scaled for overview"
+    },
+    {
+      "path": "images\\groups\\flow-04-device.png",
+      "sources": [
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\screens\\F9103.png",
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\screens\\F9143.png",
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\screens\\F11154.png",
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\screens\\F9219.png"
+      ],
+      "size": [
+        1144,
+        702
+      ],
+      "operation": "labeled original-screen contact sheet, scaled for overview"
+    },
+    {
+      "path": "images\\groups\\flow-05-home.png",
+      "sources": [
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\screens\\F10273.png",
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\screens\\F10399.png",
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\screens\\F10549.png",
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\screens\\F10699.png",
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\screens\\F10849.png"
+      ],
+      "size": [
+        1424,
+        953
+      ],
+      "operation": "labeled original-screen contact sheet, scaled for overview"
+    },
+    {
+      "path": "images\\groups\\icons.png",
+      "sources": [
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\components\\1078.png",
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\components\\1081.png",
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\components\\1084.png",
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\components\\1089.png",
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\components\\1091.png",
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\components\\1093.png",
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\components\\1098.png",
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\components\\1102.png",
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\components\\1103.png",
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\components\\1107.png",
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\components\\1109.png",
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\components\\1111.png",
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\components\\8583.png",
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\components\\8584.png",
+        "docs\\02-支持信息\\UI组件资产\\血糖APP-前端开发交付-2026-11-09\\血糖APP-前端开发交付-2026-11-09\\previews\\components\\8585.png"
+      ],
+      "size": [
+        1050,
+        800
+      ],
+      "operation": "labeled icon contact sheet, original icon pixels enlarged"
+    }
+  ],
+  "counts": {
+    "pages": 12,
+    "componentFamilies": 37,
+    "componentVariantsAndStandalone": 97,
+    "homeStates": 24,
+    "flowAndHomeCompositionScreens": 21,
+    "allNodeRecords": 8837,
+    "pageNodes": 12,
+    "tokens": 222,
+    "styles": 23
+  },
+  "designSHA256": "77d256c43096af8a7b15b87f98ac3db27741c46efffb44c005e21ed7a6150c54"
+}
