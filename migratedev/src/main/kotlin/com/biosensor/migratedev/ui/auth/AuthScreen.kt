@@ -1,39 +1,54 @@
 package com.biosensor.migratedev.ui.auth
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
+import android.app.Activity
+import android.content.Context
+import android.content.ContextWrapper
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
 import com.biosensor.migratedev.translation.auth.AuthUiState
+import com.biosensor.migratedev.ui.design.outline.PolicyScreen
+
+private const val AUTH_PREFS = "auth_onboarding"
+private const val KEY_PRIVACY = "privacy_accepted_v1"
+private const val KEY_INTRO = "intro_seen_v1"
 
 /**
- * 纯呈现:只描述页面结构,不涉及任何业务。
- * 结构 = 欢迎标题 + 状态区 + 表单区。
+ * 入口顺序：首启协议 → 产品介绍 → 登录/注册。
+ * 协议与介绍各记一个本地标记，已通过的账号重新登录时直接进入表单。
  */
 @Composable
 fun AuthScreen(
     state: AuthUiState,
     onLogin: (String, String) -> Unit,
     onRegister: (String, String, String) -> Unit,
-    onRetrySession: () -> Unit
+    onRetrySession: () -> Unit,
 ) {
-    // 登录/注册模式影响状态区文案与表单按钮,由骨架持有并分发给两个子组件
+    val context = LocalContext.current
+    val prefs = remember(context) {
+        context.getSharedPreferences(AUTH_PREFS, Context.MODE_PRIVATE)
+    }
+    var privacyAccepted by rememberSaveable {
+        mutableStateOf(prefs.getBoolean(KEY_PRIVACY, false))
+    }
+    var introSeen by rememberSaveable {
+        mutableStateOf(prefs.getBoolean(KEY_INTRO, false))
+    }
+    var showPolicy by rememberSaveable { mutableStateOf(false) }
+    var showIntro by rememberSaveable { mutableStateOf(!introSeen) }
+    var showAuth by rememberSaveable { mutableStateOf(introSeen) }
     var registerMode by rememberSaveable { mutableStateOf(false) }
+    val activity = context.findActivity()
 
     LaunchedEffect(state) {
         if (state is AuthUiState.Registered) {
@@ -41,40 +56,79 @@ fun AuthScreen(
         }
     }
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState())
-            .padding(24.dp),
-        verticalArrangement = Arrangement.Center
-    ) {
-        Text("欢迎", style = MaterialTheme.typography.headlineMedium)
-        Spacer(Modifier.height(16.dp))
-        AuthStatusArea(
-            state = state,
-            registerMode = registerMode,
-            onRetrySession = onRetrySession
-        )
-        Spacer(Modifier.height(12.dp))
-        AuthForm(
-            state = state,
-            registerMode = registerMode,
-            onRegisterModeChange = { registerMode = it },
-            onLogin = onLogin,
-            onRegister = onRegister
-        )
+    fun leaveIntro(register: Boolean) {
+        prefs.edit().putBoolean(KEY_INTRO, true).apply()
+        introSeen = true
+        showIntro = false
+        showAuth = true
+        registerMode = register
+    }
+
+    Box(modifier = Modifier.fillMaxSize()) {
+        when {
+            !privacyAccepted -> PrivacyGate(
+                onAccepted = {
+                    prefs.edit().putBoolean(KEY_PRIVACY, true).apply()
+                    privacyAccepted = true
+                    if (introSeen) {
+                        showAuth = true
+                    } else {
+                        showIntro = true
+                        showAuth = false
+                    }
+                },
+                onExit = { activity?.finishAffinity() },
+                onOpenPolicy = { showPolicy = true },
+            )
+
+            showIntro && !showAuth -> AuthIntroPage(
+                onLogin = { leaveIntro(register = false) },
+                onCreateAccount = { leaveIntro(register = true) },
+            )
+
+            else -> AuthForm(
+                state = state,
+                registerMode = registerMode,
+                onBack = {
+                    showAuth = false
+                    showIntro = true
+                },
+                onModeChange = { registerMode = it },
+                onLogin = onLogin,
+                onRegister = onRegister,
+                onRetrySession = onRetrySession,
+                onOpenPolicy = { showPolicy = true },
+            )
+        }
+
+        if (showPolicy) {
+            PolicyScreen(onBack = { showPolicy = false })
+        }
+    }
+
+    BackHandler(enabled = showPolicy || (privacyAccepted && showAuth)) {
+        if (showPolicy) {
+            showPolicy = false
+        } else {
+            showAuth = false
+            showIntro = true
+        }
     }
 }
 
-@Preview(showBackground = true)
+private tailrec fun Context.findActivity(): Activity? = when (this) {
+    is Activity -> this
+    is ContextWrapper -> baseContext.findActivity()
+    else -> null
+}
+
+@Preview(showBackground = true, backgroundColor = 0xFFFFFFFF, widthDp = 360, heightDp = 800)
 @Composable
 private fun AuthScreenPreview() {
-    MaterialTheme {
-        AuthScreen(
-            state = AuthUiState.Idle,
-            onLogin = { _, _ -> },
-            onRegister = { _, _, _ -> },
-            onRetrySession = {}
-        )
-    }
+    AuthScreen(
+        state = AuthUiState.Idle,
+        onLogin = { _, _ -> },
+        onRegister = { _, _, _ -> },
+        onRetrySession = {},
+    )
 }

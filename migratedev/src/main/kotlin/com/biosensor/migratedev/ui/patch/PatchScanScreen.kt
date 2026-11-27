@@ -1,5 +1,8 @@
 package com.biosensor.migratedev.ui.patch
 
+import android.app.Activity
+import android.content.Context
+import android.content.ContextWrapper
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -17,6 +20,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -27,9 +31,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
+import androidx.core.view.WindowCompat
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.biosensor.scanner.ScannerView
 import com.biosensor.scanner.api.BarcodeFormat
@@ -38,6 +46,7 @@ import com.biosensor.scanner.api.ScannerConfig
 import com.biosensor.scanner.api.ScannerError
 import com.biosensor.scanner.api.ScannerListener
 
+@Suppress("DEPRECATION")
 @Composable
 fun PatchScanScreen(
     message: String?,
@@ -50,6 +59,31 @@ fun PatchScanScreen(
         onPermissionDenied = { onClose(PERMISSION_DENIED) },
     )
     if (!accessReady) return
+
+    val view = LocalView.current
+    val activity = LocalContext.current.findActivity()
+    DisposableEffect(activity, view) {
+        val window = activity?.window
+        val oldStatus = window?.statusBarColor
+        val oldNav = window?.navigationBarColor
+        val controller = window?.let { WindowCompat.getInsetsController(it, view) }
+        val oldLightStatus = controller?.isAppearanceLightStatusBars ?: true
+        val oldLightNav = controller?.isAppearanceLightNavigationBars ?: true
+        if (window != null) {
+            window.statusBarColor = Color.Black.toArgb()
+            window.navigationBarColor = Color.Black.toArgb()
+            controller?.isAppearanceLightStatusBars = false
+            controller?.isAppearanceLightNavigationBars = false
+        }
+        onDispose {
+            if (window != null && oldStatus != null) {
+                window.statusBarColor = oldStatus
+                window.navigationBarColor = oldNav ?: oldStatus
+                controller?.isAppearanceLightStatusBars = oldLightStatus
+                controller?.isAppearanceLightNavigationBars = oldLightNav
+            }
+        }
+    }
 
     BackHandler(onBack = { onClose(null) })
 
@@ -177,3 +211,9 @@ private fun ScanFooter(
 private const val PERMISSION_DENIED = "没有相机权限,无法扫码"
 
 private const val MAX_CODES_ON_SCREEN = 6
+
+private tailrec fun Context.findActivity(): Activity? = when (this) {
+    is Activity -> this
+    is ContextWrapper -> baseContext.findActivity()
+    else -> null
+}

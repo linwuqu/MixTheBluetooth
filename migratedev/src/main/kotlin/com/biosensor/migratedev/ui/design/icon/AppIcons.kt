@@ -90,6 +90,28 @@ object AppIcons {
     val GlucoseArrowLow: ImageVector = icon("GlucoseArrowLow", 24f) {
         stroke("M4 4 L20 20 M10 20 L20 20 L20 10", 1.5f)
     }
+
+    val ChevronLeft: ImageVector = icon("ChevronLeft", 12f) {
+        stroke("M8 2 L4 6 L8 10", 1.2f)
+    }
+
+    val Bluetooth: ImageVector = icon("Bluetooth", 24f) {
+        stroke("M7 7 L17 17 L12 21 L12 3 L17 7 L7 17", 1.8f)
+    }
+
+    val Refresh: ImageVector = icon("Refresh", 24f) {
+        stroke("M20 11a8 8 0 1 0-2.3 6.5", 1.8f)
+        stroke("M20 5v6h-6", 1.8f)
+    }
+
+    val Check: ImageVector = icon("Check", 24f) {
+        stroke("M4.5 12.5 L9.5 17.5 L19.5 6.5", 2.2f)
+    }
+
+    val Chart: ImageVector = icon("Chart", 24f) {
+        stroke("M5 4v15h15", 1.6f)
+        stroke("M7.5 14.5l4-5 3 3 4-6", 1.6f)
+    }
 }
 
 private fun icon(

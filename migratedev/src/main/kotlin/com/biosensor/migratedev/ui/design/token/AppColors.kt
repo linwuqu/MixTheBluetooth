@@ -44,5 +44,13 @@ object AppColors {
     val statisticsEmpty = Color(0xFFE4EEF0)
     val placeholder = Color(0xFF9AA5AB)
 
+    val disabledSurface = Color(0xFFE6E6E6)
+    val disabledText = Color(0xFFA9A9A9)
+
+    val fieldBorder = Color(0xFFC9DEE2)
+    val fieldPlaceholder = Color(0xFFB9C9CD)
+    val checkBorder = Color(0xFFC9C9C9)
+    val errorSoft = Color(0xFFFDECEE)
+
     val scrim = Color(0xFF071519).copy(alpha = 0.40f)
 }

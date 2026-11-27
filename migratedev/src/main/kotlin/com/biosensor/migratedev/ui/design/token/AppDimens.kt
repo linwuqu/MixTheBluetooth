@@ -11,6 +11,7 @@ object AppDimens {
     val space10 = 10.dp
     val space12 = 12.dp
     val space16 = 16.dp
+    val space18 = 18.dp
     val space20 = 20.dp
     val space24 = 24.dp
     val space32 = 32.dp
@@ -25,6 +26,7 @@ object AppDimens {
     val radius18 = 18.dp
     val radius20 = 20.dp
     val radius22 = 22.dp
+    val radius24 = 24.dp
     val radius28 = 28.dp
     val radius30 = 30.dp
 

@@ -70,4 +70,29 @@ object AppTypography {
         fontSize = 18.sp,
         lineHeight = 28.sp,
     )
+
+    val authTitle = TextStyle(
+        fontFamily = family,
+        fontWeight = medium,
+        fontSize = 17.sp,
+        lineHeight = 26.sp,
+    )
+    val authBody = TextStyle(
+        fontFamily = family,
+        fontWeight = regular,
+        fontSize = 13.sp,
+        lineHeight = 21.sp,
+    )
+    val authHint = TextStyle(
+        fontFamily = family,
+        fontWeight = regular,
+        fontSize = 12.sp,
+        lineHeight = 18.sp,
+    )
+    val authField = TextStyle(
+        fontFamily = family,
+        fontWeight = regular,
+        fontSize = 13.5.sp,
+        lineHeight = 20.sp,
+    )
 }

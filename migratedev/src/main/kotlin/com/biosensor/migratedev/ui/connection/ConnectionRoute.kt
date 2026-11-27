@@ -1,8 +1,13 @@
 package com.biosensor.migratedev.ui.connection
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
@@ -17,6 +22,11 @@ fun ConnectionRoute(translation: ConnectionTranslation) {
     val state by translation.uiState.collectAsStateWithLifecycle()
     val lifecycleOwner = LocalLifecycleOwner.current
     val activity = LocalContext.current.findActivity()
+    var pendingDeviceId by rememberSaveable { mutableStateOf<String?>(null) }
+
+    LaunchedEffect(state.phase) {
+        if (state.phase != ConnectionPhase.Connecting) pendingDeviceId = null
+    }
 
     if (state.phase == ConnectionPhase.AwaitingBluetoothAccess) {
         BluetoothAccessGate(
@@ -40,7 +50,14 @@ fun ConnectionRoute(translation: ConnectionTranslation) {
 
     ConnectionScreen(
         state = state,
+        pendingDeviceId = pendingDeviceId,
         onRefresh = { translation.submit(ConnectionIntent.Refresh) },
-        onDeviceSelected = { translation.submit(ConnectionIntent.SelectDevice(it)) },
-        onLogout = { translation.submit(ConnectionIntent.Logout) })
+        onDeviceSelected = { deviceId ->
+            pendingDeviceId = deviceId
+            translation.submit(ConnectionIntent.SelectDevice(deviceId))
+        },
+        onBack = { activity?.finish() },
+    )
+
+    BackHandler { activity?.finish() }
 }
