@@ -121,9 +121,9 @@ class ConnectionTranslationTest {
             }
         }
 
-    /** 扫描到上次连接的那台也不能替用户做主:多台 BT24 时自动连接正是连错设备的来源。 */
+    /** 绑定记忆后,扫描到上次设备即自动连接;不再让用户从列表里再选一次。 */
     @Test
-    fun `binding and scan streams never auto connect`() =
+    fun `binding and scan streams auto connect the remembered device`() =
         runTest {
             Dispatchers.setMain(
                 StandardTestDispatcher(testScheduler)
@@ -156,17 +156,52 @@ class ConnectionTranslationTest {
                 port.binding.value = BindingSnapshot.Found(device.id)
                 advanceTimeBy(200)
 
-                assertEquals(emptyList<ConnectionEffect>(), port.commands)
-                assertEquals(
-                    ConnectionPhase.Scanning,
-                    translation.uiState.value.phase
-                )
-
-                // 用户点选后才下发连接
-                translation.submit(ConnectionIntent.SelectDevice(device.id))
-                advanceTimeBy(200)
                 assertEquals(
                     listOf(ConnectionEffect.ConnectDevice(device.id)),
+                    port.commands
+                )
+                assertEquals(
+                    ConnectionPhase.Connecting,
+                    translation.uiState.value.phase
+                )
+            } finally {
+                store.clear()
+                advanceTimeBy(200)
+                Dispatchers.resetMain()
+            }
+        }
+
+    @Test
+    fun `auto connect waits for the remembered device, not the first BT24`() =
+        runTest {
+            Dispatchers.setMain(StandardTestDispatcher(testScheduler))
+            val store = ViewModelStore()
+            val port = RecordingConnectionPort()
+            val remembered = BluetoothDeviceInfo(
+                id = "AA:BB:CC:DD:EE:FF", name = "BT24-S", isBle = true, rssi = -40
+            )
+            val other = BluetoothDeviceInfo(
+                id = "11:22:33:44:55:66", name = "BT24-M", isBle = true, rssi = -30
+            )
+            try {
+                val translation = ViewModelProvider(
+                    store,
+                    ConnectionTranslation.factory(userId = "user-1", port = port)
+                )[ConnectionTranslation::class.java]
+                translation.submit(ConnectionIntent.BecameVisible)
+                translation.submit(ConnectionIntent.BluetoothAccessGranted)
+                advanceTimeBy(200)
+                port.binding.value = BindingSnapshot.Found(remembered.id)
+                advanceTimeBy(200)
+
+                port.devices.emit(other)
+                advanceTimeBy(200)
+                assertEquals(emptyList<ConnectionEffect>(), port.commands)
+
+                port.devices.emit(remembered)
+                advanceTimeBy(200)
+                assertEquals(
+                    listOf(ConnectionEffect.ConnectDevice(remembered.id)),
                     port.commands
                 )
             } finally {
@@ -211,7 +246,10 @@ class ConnectionTranslationTest {
             )
             assertEquals(true, devices[0].isRemembered)
             assertEquals(false, devices[1].isRemembered)
-            assertEquals(emptyList<ConnectionEffect>(), port.commands)
+            assertEquals(
+                listOf(ConnectionEffect.ConnectDevice(remembered.id)),
+                port.commands
+            )
         } finally {
             store.clear()
             advanceTimeBy(200)
@@ -303,10 +341,8 @@ class ConnectionTranslationTest {
                 translation.submit(ConnectionIntent.BecameVisible)
                 advanceTimeBy(200)
                 assertEquals(2, port.scanCollections)
-                assertEquals(
-                    emptyList<DeviceItemUi>(),
-                    translation.uiState.value.devices
-                )
+                // 回前台补扫时保留上一轮设备,避免列表闪烁/选中项丢失
+                assertEquals(1, translation.uiState.value.devices.size)
             } finally {
                 store.clear()
                 advanceTimeBy(200)
@@ -478,7 +514,7 @@ class ConnectionTranslationTest {
     }
 
     @Test
-    fun `scan expires devices updates rssi and restarts only on refresh after fifteen seconds`() =
+    fun `scan keeps devices across refreshes and expires them after thirty seconds`() =
         runTest {
             Dispatchers.setMain(StandardTestDispatcher(testScheduler))
             val store = ViewModelStore()
@@ -506,19 +542,23 @@ class ConnectionTranslationTest {
                 assertEquals(1, port.scanCollections)
 
                 advanceTimeBy(6_000)
-                assertTrue(translation.uiState.value.devices.isEmpty())
+                assertEquals(first.id, translation.uiState.value.devices.single().id)
                 port.devices.emit(late)
                 advanceTimeBy(200)
-                assertEquals(late.id, translation.uiState.value.devices.single().id)
+                assertEquals(
+                    setOf(first.id, late.id),
+                    translation.uiState.value.devices.map { it.id }.toSet()
+                )
 
-                advanceTimeBy(7_400)
-                port.devices.emit(late)
-                advanceTimeBy(1_000)
+                advanceTimeBy(8_800)
                 runCurrent()
-                assertEquals(15_000L, testScheduler.currentTime)
+                assertTrue(testScheduler.currentTime >= 15_000L)
                 assertEquals(false, translation.uiState.value.isRefreshing)
                 assertEquals(1, port.scanStops)
-                assertEquals(late.id, translation.uiState.value.devices.single().id)
+                assertEquals(
+                    setOf(first.id, late.id),
+                    translation.uiState.value.devices.map { it.id }.toSet()
+                )
 
                 advanceTimeBy(10_000)
                 assertEquals(1, port.scanCollections)
@@ -526,7 +566,14 @@ class ConnectionTranslationTest {
                 runCurrent()
                 assertEquals(2, port.scanCollections)
                 assertTrue(translation.uiState.value.isRefreshing)
-                assertTrue(translation.uiState.value.devices.isEmpty())
+                assertEquals(
+                    "补扫不能清空已展示的设备",
+                    setOf(first.id, late.id),
+                    translation.uiState.value.devices.map { it.id }.toSet()
+                )
+
+                advanceTimeBy(6_000)
+                assertEquals("超过 30s 未见应移除", late.id, translation.uiState.value.devices.single().id)
             } finally {
                 store.clear()
                 runCurrent()

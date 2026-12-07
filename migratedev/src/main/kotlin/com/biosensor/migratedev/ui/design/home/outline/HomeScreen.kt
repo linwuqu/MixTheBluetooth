@@ -13,6 +13,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.biosensor.migratedev.ui.design.component.item.feedback.ConnectionBanner
+import com.biosensor.migratedev.ui.design.component.item.feedback.GuideBanner
 import com.biosensor.migratedev.ui.design.component.item.feedback.PatchBanner
 import com.biosensor.migratedev.ui.design.component.item.feedback.PermissionBanner
 import com.biosensor.migratedev.ui.design.home.fixture.HomeFixtures
@@ -119,20 +120,26 @@ fun HomeScreen(
 }
 
 @Composable
-private fun HomeBannerItem(banner: HomeBannerUi, onAction: () -> Unit) {
+private fun HomeBannerItem(banner: HomeBannerUi, onAction: (HomeBannerUi) -> Unit) {
     when (banner) {
         is HomeBannerUi.Permission -> PermissionBanner(
             text = banner.text,
             actionLabel = banner.actionLabel,
-            onAction = onAction,
+            onAction = { onAction(banner) },
         )
 
         is HomeBannerUi.Connection -> ConnectionBanner(text = banner.text)
 
+        is HomeBannerUi.Guide -> GuideBanner(
+            text = banner.text,
+            actionLabel = banner.actionLabel,
+            onAction = { onAction(banner) },
+        )
+
         is HomeBannerUi.Patch -> PatchBanner(
             state = banner.state,
             text = banner.text,
-            onClick = onAction,
+            onClick = { onAction(banner) },
         )
     }
 }

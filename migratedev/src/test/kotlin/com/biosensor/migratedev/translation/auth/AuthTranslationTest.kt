@@ -103,6 +103,31 @@ class AuthTranslationTest {
         }
     }
 
+    @Test
+    fun `missing session leaves the auto login splash for the form`() = runTest {
+        Dispatchers.setMain(StandardTestDispatcher(testScheduler))
+        val store = ViewModelStore()
+        val port = object : AuthPort {
+            override fun execute(effect: AuthEffect): Flow<AuthEvent> = when (effect) {
+                is AuthEffect.ReadSession -> flowOf(AuthEvent.SessionMissing)
+                else -> emptyFlow()
+            }
+        }
+        try {
+            val translation = ViewModelProvider(
+                store,
+                AuthTranslation.factory(port)
+            )[AuthTranslation::class.java]
+
+            advanceUntilIdle()
+
+            assertEquals(AuthUiState.Idle, translation.uiState.value)
+        } finally {
+            store.clear()
+            Dispatchers.resetMain()
+        }
+    }
+
     private object EmptyAuthPort : AuthPort {
         override fun execute(
             effect: AuthEffect

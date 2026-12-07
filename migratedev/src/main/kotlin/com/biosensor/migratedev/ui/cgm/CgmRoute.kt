@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -23,6 +24,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.biosensor.migratedev.translation.cgm.CgmIntent
 import com.biosensor.migratedev.translation.cgm.CgmTranslation
@@ -41,13 +45,28 @@ import com.biosensor.migratedev.ui.design.token.AppTypography
 import com.biosensor.migratedev.ui.patch.PatchScanScreen
 
 @Composable
-fun CgmRoute(cgm: CgmTranslation, patch: PatchTranslation) {
+fun CgmRoute(
+    cgm: CgmTranslation,
+    patch: PatchTranslation,
+    onChangeDevice: () -> Unit = {},
+) {
     val state by cgm.uiState.collectAsStateWithLifecycle()
     val patchState by patch.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
+    val lifecycleOwner = LocalLifecycleOwner.current
     var showDebug by rememberSaveable { mutableStateOf(false) }
     var showSettings by rememberSaveable { mutableStateOf(false) }
     var showPolicy by rememberSaveable { mutableStateOf(false) }
+
+    DisposableEffect(lifecycleOwner, cgm) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_START) {
+                cgm.submit(CgmIntent.HomeEntered)
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
 
     Box(modifier = Modifier.fillMaxSize()) {
         when {
@@ -86,6 +105,7 @@ fun CgmRoute(cgm: CgmTranslation, patch: PatchTranslation) {
                 cgm = cgm,
                 patch = patch,
                 onOpenSettings = { showSettings = true },
+                onChangeDevice = onChangeDevice,
             )
         }
 

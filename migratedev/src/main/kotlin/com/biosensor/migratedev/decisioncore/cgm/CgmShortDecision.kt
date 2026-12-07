@@ -37,6 +37,7 @@ object CgmShortDecision : DecisionCore<CgmShortState, CgmShortEvent, CgmShortEff
             else -> Transition(current)
         }
 
+        is CgmShortEvent.CommandRejected -> current.fail(event.sessionId, event.reason)
         is CgmShortEvent.CommandTimeout -> current.fail(event.sessionId, "命令超时")
         is CgmShortEvent.DeviceDisconnected -> current.fail(event.sessionId, "设备断开")
     }

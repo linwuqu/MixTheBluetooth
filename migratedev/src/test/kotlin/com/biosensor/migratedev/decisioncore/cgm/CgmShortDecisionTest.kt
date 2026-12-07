@@ -131,6 +131,19 @@ class CgmShortDecisionTest {
     }
 
     @Test
+    fun `firmware rejection carries its reason into failed`() {
+        val reason = "Error! Use: TIME,YYYY,MM,DD,HH,MM,SS / ALL"
+        val result = reduce(
+            CgmShortState.WaitingAck(session, CgmCommandPurpose.SYNC_TIME),
+            CgmShortEvent.CommandRejected(session.id, reason)
+        )
+        assertEquals(
+            CgmShortState.Failed(session, reason, CgmCommandPurpose.SYNC_TIME),
+            result.newState
+        )
+    }
+
+    @Test
     fun `disconnect while active fails`() {
         for (active in listOf(
             CgmShortState.Sending(session, CgmCommandPurpose.SYNC_TIME),
@@ -159,6 +172,7 @@ class CgmShortDecisionTest {
             CgmShortEvent.ShortRequested(session.id, session.deviceId, CgmCommandPurpose.SYNC_TIME),
             CgmShortEvent.CommandAccepted(session.id),
             CgmShortEvent.AckReceived(session.id, CgmCommandPurpose.SYNC_TIME),
+            CgmShortEvent.CommandRejected(session.id, "Error"),
             CgmShortEvent.CommandTimeout(session.id),
             CgmShortEvent.DeviceDisconnected(session.id)
         )

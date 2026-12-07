@@ -48,6 +48,9 @@ sealed interface CgmIntent {
     data object Reconnect : CgmIntent
     data object DeviceReconnected : CgmIntent
     data object DeviceReconnectFailed : CgmIntent
+
+    /** 回到首页/前台:对时后的“等待测量”闸门在下一次进入时放开。 */
+    data object HomeEntered : CgmIntent
 }
 
 enum class CgmConnectionStatus { Connected, Reconnecting, Disconnected }
@@ -74,7 +77,9 @@ data class CgmUiState(
     val deviceId: String? = null,
     val uploadPhase: UploadPhase = UploadPhase.IDLE,
     val uploadMessage: String? = null,
-    val result: CgmResult? = null
+    val result: CgmResult? = null,
+    /** 首次对时成功后的等待测量阶段;下一次进入首页才放开读缓存。 */
+    val awaitingMeasurement: Boolean = false,
 )
 
 sealed interface CgmOutput {
@@ -101,6 +106,8 @@ class CgmTranslation private constructor(
     private val patchGate: PatchGate,
     private val report: (CgmOutput) -> Unit,
     private val userId: String = "",
+    /** 生产包读缓存校验通过后自动 DELETE;开发包保留设备缓存供调试。 */
+    private val autoDeleteAfterRead: Boolean = false,
 ) : ViewModel(), Translation<CgmIntent, CgmUiState> {
 
     private val readOrchestrator = WorkflowOrchestrator(
@@ -131,7 +138,9 @@ class CgmTranslation private constructor(
 
     private val hint = MutableStateFlow<String?>(null)
     private val reconnectInProgress = MutableStateFlow(false)
+    private val awaitingMeasurement = MutableStateFlow(false)
     private var uploadAfterRead = false
+    private var autoDeleteRequested = false
 
     private val connectionState = port.observeConnectionState().stateIn(
         viewModelScope,
@@ -163,16 +172,26 @@ class CgmTranslation private constructor(
         }
     }
 
+    private data class ReadBundle(
+        val read: CgmReadState,
+        val short: CgmShortState,
+        val upload: UploadState,
+    )
+
+    private val readBundle = combine(
+        readOrchestrator.state, shortOrchestrator.state, uploadOrchestrator.state
+    ) { read, short, upload -> ReadBundle(read, short, upload) }
+
     override val uiState: StateFlow<CgmUiState> =
         combine(
-            readOrchestrator.state, shortOrchestrator.state, uploadOrchestrator.state,
-            hint, connectionStatus
-        ) { read, short, upload, hint, status ->
-            read.toUi(short, upload, hint, status)
+            readBundle, hint, connectionStatus, awaitingMeasurement
+        ) { bundle, hint, status, awaiting ->
+            bundle.read.toUi(bundle.short, bundle.upload, hint, status, awaiting)
         }.stateIn(
             viewModelScope, SharingStarted.Eagerly,
             CgmReadState().toUi(
-                CgmShortState.Idle, UploadState.Idle, null, CgmConnectionStatus.Connected)
+                CgmShortState.Idle, UploadState.Idle, null,
+                CgmConnectionStatus.Connected, awaiting = false)
         )
 
     override fun submit(intent: CgmIntent) {
@@ -198,6 +217,7 @@ class CgmTranslation private constructor(
                         CgmReadEvent.DeviceReconnectFailed(it.id, "重连失败"))
                 }
             }
+            CgmIntent.HomeEntered -> awaitingMeasurement.value = false
         }
     }
 
@@ -227,6 +247,7 @@ class CgmTranslation private constructor(
         val short = shortOrchestrator.state.value
         val upload = uploadOrchestrator.state.value
         connectionBlockHint()?.let { return blocked(it) }
+        if (awaitingMeasurement.value) return blocked(MEASUREMENT_WAIT_HINT)
         if (short.isActive()) return blocked(short.hint())
         if (upload.phase.running) return blocked(upload.hint())
         if (read.phase.running) return blocked(read.hint())
@@ -294,6 +315,22 @@ class CgmTranslation private constructor(
                 newSessionId(), deviceId, purpose, userId, patchId))
     }
 
+    /** 读缓存校验并落盘完成后,生产包清空设备缓存,避免 EEPROM 被撑满。 */
+    private fun autoDeleteCacheIfNeeded() {
+        if (!autoDeleteAfterRead) return
+        if (readOrchestrator.state.value.phase.running) return
+        if (shortOrchestrator.state.value.isActive()) return
+        if (reconnectInProgress.value ||
+            connectionState.value != BluetoothConnectionState.CONNECTED
+        ) return
+        val snapshot = patchGate.snapshot() ?: return
+        if (!snapshot.active || !snapshot.synced) return
+        autoDeleteRequested = true
+        shortOrchestrator.dispatch(
+            CgmShortEvent.ShortRequested(
+                newSessionId(), deviceId, CgmCommandPurpose.DELETE, userId, snapshot.patchId))
+    }
+
     private fun blocked(hintText: String) {
         hint.value = hintText
         report(CgmOutput.Blocked(hintText))
@@ -329,6 +366,7 @@ class CgmTranslation private constructor(
                     uploadAfterRead = false
                     startUpload()
                 }
+                autoDeleteCacheIfNeeded()
             }
             current.phase == CgmReadPhase.FAILED -> {
                 uploadAfterRead = false
@@ -374,10 +412,26 @@ class CgmTranslation private constructor(
     ) {
         if (previous == current) return
         when (current) {
-            is CgmShortState.Done ->
+            is CgmShortState.Done -> {
+                if (current.purpose == CgmCommandPurpose.SYNC_TIME) {
+                    awaitingMeasurement.value = true
+                }
+                if (current.purpose == CgmCommandPurpose.DELETE) {
+                    autoDeleteRequested = false
+                }
                 report(CgmOutput.ShortDone(
                     current.purpose, current.atMillis, current.session.patchId))
-            is CgmShortState.Failed -> report(CgmOutput.Failed(current.reason))
+            }
+
+            is CgmShortState.Failed -> {
+                if (current.purpose == CgmCommandPurpose.DELETE && autoDeleteRequested) {
+                    // 自动删除失败不覆盖本次读取/上传结果
+                    autoDeleteRequested = false
+                    return
+                }
+                report(CgmOutput.Failed(current.reason))
+            }
+
             else -> Unit
         }
     }
@@ -385,6 +439,9 @@ class CgmTranslation private constructor(
     private fun newSessionId(): String = UUID.randomUUID().toString()
 
     companion object {
+        private const val MEASUREMENT_WAIT_HINT =
+            "对时完成，请等待贴片产生测量数据后再读缓存"
+
         fun factory(
             deviceId: String,
             port: CgmPort,
@@ -392,11 +449,15 @@ class CgmTranslation private constructor(
             patchGate: PatchGate,
             report: (CgmOutput) -> Unit = {},
             userId: String = "",
+            autoDeleteAfterRead: Boolean = false,
         ): ViewModelProvider.Factory = object : ViewModelProvider.Factory {
             @Suppress("UNCHECKED_CAST")
             override fun <T : ViewModel> create(modelClass: Class<T>): T {
                 require(modelClass.isAssignableFrom(CgmTranslation::class.java))
-                return CgmTranslation(deviceId, port, uploadPort, patchGate, report, userId) as T
+                return CgmTranslation(
+                    deviceId, port, uploadPort, patchGate, report, userId,
+                    autoDeleteAfterRead
+                ) as T
             }
         }
     }
@@ -406,7 +467,8 @@ private fun CgmReadState.toUi(
     short: CgmShortState,
     upload: UploadState,
     hint: String?,
-    connectionStatus: CgmConnectionStatus
+    connectionStatus: CgmConnectionStatus,
+    awaiting: Boolean,
 ): CgmUiState {
     val shown = displayRecords
     val summary = summarizeRecords(shown)
@@ -428,7 +490,8 @@ private fun CgmReadState.toUi(
         deviceId = session?.deviceId,
         uploadPhase = upload.phase,
         uploadMessage = upload.message(),
-        result = (upload as? UploadState.Done)?.result
+        result = (upload as? UploadState.Done)?.result,
+        awaitingMeasurement = awaiting,
     )
 }
 

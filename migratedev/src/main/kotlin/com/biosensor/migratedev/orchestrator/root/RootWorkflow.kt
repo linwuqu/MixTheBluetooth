@@ -72,6 +72,10 @@ class RootWorkflow(
 
     fun patchOrNull(): PatchTranslation? = patch
 
+    fun changeDevice() {
+        orchestrator.dispatch(RootEvent.ChangeDeviceRequestedEvent)
+    }
+
     private fun execute(effect: RootEffect): Flow<RootEvent> = flow {
         when (effect) {
             RootEffect.StartAuthEffect -> {
@@ -91,6 +95,11 @@ class RootWorkflow(
 
             RootEffect.ClearAuthSessionEffect -> requireNotNull(auth)
                 .submit(AuthIntent.Logout)
+
+            RootEffect.ReleaseCgmEffect -> {
+                releaseCgm()
+                connection?.submit(ConnectionIntent.ChangeDevice)
+            }
 
             RootEffect.ReleaseConnectionEffect -> {
                 releaseConnection()
@@ -127,6 +136,15 @@ class RootWorkflow(
         connection = null
     }
 
+    private fun releaseCgm() {
+        cgmStore?.clear()
+        patchStore?.clear()
+        cgmStore = null
+        patchStore = null
+        cgm = null
+        patch = null
+    }
+
     private fun startCgm(userId: String, deviceId: String) {
         check(cgm == null) {
             "CgmTranslation 已存在"
@@ -155,6 +173,8 @@ class RootWorkflow(
                 patchGate = requireNotNull(patch),
                 report = ::report,
                 userId = userId,
+                autoDeleteAfterRead =
+                    com.biosensor.migratedev.BuildConfig.AUTO_DELETE_AFTER_READ,
             )
         )[CgmTranslation::class.java]
     }

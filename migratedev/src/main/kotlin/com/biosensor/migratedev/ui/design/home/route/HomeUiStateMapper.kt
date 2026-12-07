@@ -1,5 +1,6 @@
 package com.biosensor.migratedev.ui.design.home.route
 
+import com.biosensor.migratedev.decisioncore.cgm.CgmCommandPurpose
 import com.biosensor.migratedev.decisioncore.cgm.CgmReadPhase
 import com.biosensor.migratedev.decisioncore.patch.PatchUseSnapshot
 import com.biosensor.migratedev.decisioncore.upload.ResultPoint
@@ -19,8 +20,10 @@ import com.biosensor.migratedev.ui.design.home.model.HomeBannerUi
 import com.biosensor.migratedev.ui.design.home.model.HomeDeviceUi
 import com.biosensor.migratedev.ui.design.home.model.HomeDialogUi
 import com.biosensor.migratedev.ui.design.home.model.HomeGlucoseRange
+import com.biosensor.migratedev.ui.design.home.model.HomeGuideAction
 import com.biosensor.migratedev.ui.design.home.model.HomeHeaderContent
 import com.biosensor.migratedev.ui.design.home.model.HomePatchUi
+import com.biosensor.migratedev.ui.design.home.model.HomePermissionKind
 import com.biosensor.migratedev.ui.design.home.model.HomeStatisticsUi
 import com.biosensor.migratedev.ui.design.home.model.HomeTrendUi
 import com.biosensor.migratedev.ui.design.home.model.HomeUiState
@@ -58,10 +61,14 @@ object HomeUiStateMapper {
         patch: PatchUiState,
         nowMillis: Long = System.currentTimeMillis(),
         today: LocalDate = LocalDate.now(),
+        cameraPermissionGranted: Boolean = true,
     ): HomeUiState {
         val activeUse = patch.activeUse
         val snapshot = patch.snapshot
         val patchBound = activeUse != null || snapshot != null
+        val patchLoaded = patch.loaded
+        val synced = snapshot?.synced == true
+        val awaiting = cgm.awaitingMeasurement
         val reconnecting = cgm.connectionStatus == CgmConnectionStatus.Reconnecting
         val connected = cgm.connectionStatus == CgmConnectionStatus.Connected
         val running = cgm.readPhase.running || cgm.uploadPhase.running || cgm.shortRunning
@@ -88,9 +95,29 @@ object HomeUiStateMapper {
                 description = "重新连接后继续更新数据",
             )
 
+            !patchLoaded -> HomeHeaderContent.Stage(
+                title = "正在准备",
+                description = "正在读取贴片信息",
+            )
+
             !patchBound -> HomeHeaderContent.Stage(
                 title = "设备已连接",
                 description = "扫描贴片二维码，完成检测准备",
+            )
+
+            awaiting -> HomeHeaderContent.Stage(
+                title = "对时完成",
+                description = "等待贴片产生测量数据，稍后回到首页读取",
+            )
+
+            !synced && cgm.shortRunning -> HomeHeaderContent.Stage(
+                title = "正在开始检测",
+                description = "正在向设备写入对时与贴片编号",
+            )
+
+            !synced -> HomeHeaderContent.Stage(
+                title = "准备就绪",
+                description = "点击开始检测，向贴片写入对时与编号",
             )
 
             running -> HomeHeaderContent.Stage(
@@ -113,9 +140,34 @@ object HomeUiStateMapper {
             )
 
             !connected -> action("重新连接", HomeActionKind.Reconnect)
+            !patchLoaded -> action(
+                "准备中…",
+                HomeActionKind.None,
+                state = ActionButtonState.Loading,
+            )
+
             !patchBound -> action(
                 "扫描贴片二维码",
                 HomeActionKind.ScanPatch,
+                ActionButtonEmphasis.Primary,
+            )
+
+            awaiting -> action(
+                "等待测量",
+                HomeActionKind.None,
+                state = ActionButtonState.Disabled,
+            )
+
+            !synced && cgm.shortRunning -> action(
+                "开始中…",
+                HomeActionKind.SyncTime,
+                emphasis = ActionButtonEmphasis.Primary,
+                state = ActionButtonState.Loading,
+            )
+
+            !synced -> action(
+                "开始检测",
+                HomeActionKind.SyncTime,
                 ActionButtonEmphasis.Primary,
             )
 
@@ -139,6 +191,25 @@ object HomeUiStateMapper {
                         }
                     )
                 )
+            }
+            if (connected && patchLoaded && !patchBound) {
+                if (!cameraPermissionGranted) {
+                    add(
+                        HomeBannerUi.Permission(
+                            "未开启相机权限，无法扫描贴片",
+                            "去开启",
+                            HomePermissionKind.Camera,
+                        )
+                    )
+                } else {
+                    add(
+                        HomeBannerUi.Guide(
+                            "设备已连接 · 请扫描贴片二维码完成绑定",
+                            "去扫描",
+                            HomeGuideAction.ScanPatch,
+                        )
+                    )
+                }
             }
             if (patchExpired) {
                 add(
@@ -168,7 +239,10 @@ object HomeUiStateMapper {
                 latest = reading?.dayPoints?.lastOrNull(),
                 reconnecting = reconnecting,
                 connected = connected,
+                patchLoaded = patchLoaded,
                 patchBound = patchBound,
+                synced = synced,
+                awaiting = awaiting,
                 running = running,
                 today = today,
             ),
@@ -182,7 +256,7 @@ object HomeUiStateMapper {
                     ?: "尚未连接设备",
             ),
             banners = banners,
-            dialog = failureDialog(cgm) ?: cgm.hint
+            dialog = failureDialog(cgm) ?: syncFailureDialog(cgm) ?: cgm.hint
                 ?.takeIf { it.isNotBlank() }
                 ?.let { HomeDialogUi(title = "操作未完成", body = it, primaryLabel = "知道了") },
         )
@@ -199,7 +273,10 @@ object HomeUiStateMapper {
         latest: MappedPoint?,
         reconnecting: Boolean,
         connected: Boolean,
+        patchLoaded: Boolean,
         patchBound: Boolean,
+        synced: Boolean,
+        awaiting: Boolean,
         running: Boolean,
         today: LocalDate,
     ): String {
@@ -210,7 +287,10 @@ object HomeUiStateMapper {
         return when {
             reconnecting -> "正在重新连接"
             !connected -> "设备已断开"
-            !patchBound -> "尚未开始检测"
+            !patchLoaded -> "正在读取贴片信息"
+            !patchBound -> "尚未扫描贴片"
+            awaiting -> "对时完成 · 等待测量"
+            !synced -> "尚未开始检测"
             running -> "尚未获取读数"
             else -> "尚未获取读数"
         }
@@ -308,6 +388,32 @@ object HomeUiStateMapper {
                 ?: "剩余时间 —",
         )
     }
+
+    private fun syncFailureDialog(cgm: CgmUiState): HomeDialogUi? {
+        val result = cgm.shortResult ?: return null
+        if (result.purpose != CgmCommandPurpose.SYNC_TIME || result.ok) return null
+        val legacyFirmware = isLegacyTimeRejection(result.message)
+        return HomeDialogUi(
+            title = "开始检测失败",
+            body = buildString {
+                append("对时未完成。\n")
+                append(if (legacyFirmware) LEGACY_TIME_MESSAGE else result.message.ifBlank {
+                    "请检查连接后重试。"
+                })
+            },
+            primaryLabel = if (legacyFirmware) "知道了" else "重新对时",
+            secondaryLabel = if (legacyFirmware) null else "稍后",
+        )
+    }
+
+    /** 设备回的是帮助文本(Error! Use: TIME,... / ALL / ...),不能原样当成命令展示。 */
+    private fun isLegacyTimeRejection(message: String): Boolean =
+        message.contains("Error", ignoreCase = true) &&
+            message.contains("TIME", ignoreCase = true) &&
+            (message.contains("Use:", ignoreCase = true) || message.contains("年"))
+
+    private const val LEGACY_TIME_MESSAGE =
+        "设备固件不支持带贴片编号的对时（旧固件）。\n请升级固件后再试。"
 
     private fun failureDialog(cgm: CgmUiState): HomeDialogUi? {
         val uploadFailed = cgm.uploadPhase == UploadPhase.FAILED

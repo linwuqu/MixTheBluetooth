@@ -1,6 +1,10 @@
 package com.biosensor.migratedev.ui
 
 import android.net.Uri
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.CircularProgressIndicator
@@ -23,6 +27,7 @@ import com.biosensor.migratedev.decisioncore.root.screen
 import com.biosensor.migratedev.ui.auth.AuthRoute
 import com.biosensor.migratedev.ui.cgm.CgmRoute
 import com.biosensor.migratedev.ui.connection.ConnectionRoute
+import com.biosensor.migratedev.ui.design.token.AppColors
 
 private const val SESSION_GRAPH = "session"
 private const val AUTH_ROUTE = "auth"
@@ -56,7 +61,12 @@ fun AppMain(graph: AppGraph) {
     RootNavigationEffect(navController, rootState)
 
     NavHost(
-        navController = navController, startDestination = SESSION_GRAPH
+        navController = navController,
+        startDestination = SESSION_GRAPH,
+        modifier = Modifier.fillMaxSize(),
+        // 开屏 → 首页做交叉淡入淡出,切换期间底下的品牌窗口色不露出白
+        enterTransition = { fadeIn(tween(220)) },
+        exitTransition = { fadeOut(tween(220)) },
     ) {
         navigation(
             route = SESSION_GRAPH, startDestination = AUTH_ROUTE
@@ -76,7 +86,9 @@ fun AppMain(graph: AppGraph) {
                 if (connection == null) {
                     AppLoading()
                 } else {
-                    ConnectionRoute(connection)
+                    val openPicker =
+                        (rootState.screen() as? RootScreen.Connection)?.openDevicePicker == true
+                    ConnectionRoute(connection, startWithDeviceList = openPicker)
                 }
             }
 
@@ -87,7 +99,7 @@ fun AppMain(graph: AppGraph) {
                 if (cgm == null || patch == null) {
                     AppLoading()
                 } else {
-                    CgmRoute(cgm, patch)
+                    CgmRoute(cgm, patch, onChangeDevice = root::changeDevice)
                 }
             }
         }
@@ -140,8 +152,11 @@ private fun RootNavigationEffect(
 @Composable
 private fun AppLoading() {
     Box(
-        modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center
+        modifier = Modifier
+            .fillMaxSize()
+            .background(AppColors.brand),
+        contentAlignment = Alignment.Center,
     ) {
-        CircularProgressIndicator()
+        CircularProgressIndicator(color = AppColors.white)
     }
 }

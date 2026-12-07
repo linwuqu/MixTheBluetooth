@@ -1,5 +1,6 @@
 package com.biosensor.migratedev.ui.design.home.route
 
+import com.biosensor.migratedev.decisioncore.cgm.CgmCommandPurpose
 import com.biosensor.migratedev.decisioncore.cgm.CgmReadPhase
 import com.biosensor.migratedev.decisioncore.patch.PatchInfo
 import com.biosensor.migratedev.decisioncore.patch.PatchUse
@@ -9,6 +10,7 @@ import com.biosensor.migratedev.decisioncore.upload.ResultPoint
 import com.biosensor.migratedev.decisioncore.upload.ResultUnit
 import com.biosensor.migratedev.decisioncore.upload.UploadPhase
 import com.biosensor.migratedev.translation.cgm.CgmConnectionStatus
+import com.biosensor.migratedev.translation.cgm.CgmShortResult
 import com.biosensor.migratedev.translation.cgm.CgmUiState
 import com.biosensor.migratedev.translation.patch.PatchUiState
 import com.biosensor.migratedev.ui.design.component.item.button.ActionButtonState
@@ -17,6 +19,7 @@ import com.biosensor.migratedev.ui.design.home.model.DeviceState
 import com.biosensor.migratedev.ui.design.home.model.HomeActionKind
 import com.biosensor.migratedev.ui.design.home.model.HomeBannerUi
 import com.biosensor.migratedev.ui.design.home.model.HomeHeaderContent
+import com.biosensor.migratedev.ui.design.home.model.HomePermissionKind
 import com.biosensor.migratedev.ui.design.home.model.PatchProgressState
 import java.time.LocalDate
 import org.junit.Assert.assertEquals
@@ -36,6 +39,8 @@ class HomeUiStateMapperTest {
         readPhase: CgmReadPhase = CgmReadPhase.IDLE,
         uploadPhase: UploadPhase = UploadPhase.IDLE,
         result: CgmResult? = null,
+        shortRunning: Boolean = false,
+        awaitingMeasurement: Boolean = false,
     ) = CgmUiState(
         readPhase = readPhase,
         readMessage = null,
@@ -43,10 +48,12 @@ class HomeUiStateMapperTest {
         roundCount = 0,
         dataLines = emptyList(),
         shortResult = null,
+        shortRunning = shortRunning,
         connectionStatus = status,
         uploadPhase = uploadPhase,
         result = result,
         deviceId = "HIB592NU5415",
+        awaitingMeasurement = awaitingMeasurement,
     )
 
     private fun patch(
@@ -207,6 +214,91 @@ class HomeUiStateMapperTest {
                 it is HomeBannerUi.Patch && it.state == PatchBannerState.Expired
             }
         )
+    }
+
+    @Test
+    fun unsyncedPatchShowsTimeSyncAsTheStartAction() {
+        val state = HomeUiStateMapper.map(
+            cgm = cgm(),
+            patch = patch(firstSyncAtMillis = null),
+            nowMillis = noon,
+            today = today,
+        )
+
+        assertEquals(HomeActionKind.SyncTime, state.action.kind)
+        assertEquals("开始检测", state.action.label)
+        assertEquals("准备就绪", (state.header as HomeHeaderContent.Stage).title)
+        assertEquals("尚未开始检测", state.timeText)
+    }
+
+    @Test
+    fun afterTimeSyncWaitsForMeasurementBeforeReadingCache() {
+        val state = HomeUiStateMapper.map(
+            cgm = cgm(awaitingMeasurement = true),
+            patch = patch(),
+            nowMillis = noon,
+            today = today,
+        )
+
+        assertEquals(HomeActionKind.None, state.action.kind)
+        assertEquals("等待测量", state.action.label)
+        assertEquals(ActionButtonState.Disabled, state.action.state)
+        assertEquals("对时完成", (state.header as HomeHeaderContent.Stage).title)
+        assertEquals("对时完成 · 等待测量", state.timeText)
+    }
+
+    @Test
+    fun failedTimeSyncOffersRetryInsteadOfSilentNothing() {
+        val state = HomeUiStateMapper.map(
+            cgm = cgm().copy(
+                shortResult = CgmShortResult(
+                    CgmCommandPurpose.SYNC_TIME, ok = false, message = "命令超时"
+                )
+            ),
+            patch = patch(firstSyncAtMillis = null),
+            nowMillis = noon,
+            today = today,
+        )
+
+        assertEquals("开始检测失败", state.dialog?.title)
+        assertEquals("重新对时", state.dialog?.primaryLabel)
+    }
+
+    @Test
+    fun firmwareHelpTextIsNotShownAsIfItWereOurCommand() {
+        val state = HomeUiStateMapper.map(
+            cgm = cgm().copy(
+                shortResult = CgmShortResult(
+                    CgmCommandPurpose.SYNC_TIME,
+                    ok = false,
+                    message = "Error! Use: TIME,年,月,日,时,分,秒 / ALL / EIS / EIS2 / CA / SUMMARY / DELETE",
+                )
+            ),
+            patch = patch(firstSyncAtMillis = null),
+            nowMillis = noon,
+            today = today,
+        )
+
+        val body = state.dialog?.body.orEmpty()
+        assertTrue(body.contains("旧固件"))
+        assertTrue("不能把设备帮助文本当命令展示", !body.contains("/ ALL"))
+        assertEquals("知道了", state.dialog?.primaryLabel)
+        assertNull(state.dialog?.secondaryLabel)
+    }
+
+    @Test
+    fun missingCameraPermissionBecomesAnActionableBanner() {
+        val state = HomeUiStateMapper.map(
+            cgm = cgm(),
+            patch = PatchUiState(loaded = true),
+            nowMillis = noon,
+            today = today,
+            cameraPermissionGranted = false,
+        )
+
+        val banner = state.banners.filterIsInstance<HomeBannerUi.Permission>().single()
+        assertEquals(HomePermissionKind.Camera, banner.kind)
+        assertEquals("去开启", banner.actionLabel)
     }
 
     @Test

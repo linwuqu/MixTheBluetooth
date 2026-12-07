@@ -10,10 +10,13 @@ import com.biosensor.migratedev.decisioncore.auth.User
 import com.biosensor.migratedev.orchestrator.WorkflowOrchestrator
 import com.biosensor.migratedev.port.auth.AuthPort
 import com.biosensor.migratedev.translation.Translation
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
 
 sealed interface AuthIntent {
     data class SubmitLogin(
@@ -68,9 +71,15 @@ class AuthTranslation private constructor(
         onTransition = ::reportRootOutput
     )
 
+    // 启动阶段先给开屏自动登录页,避免登录表单闪一下再跳走
+    private val autoLoginActive = MutableStateFlow(true)
+    private val bootStartedNanos = System.nanoTime()
+
     override val uiState: StateFlow<AuthUiState> =
-        orchestrator.state.map(AuthState::toUiState).stateIn(
-            viewModelScope, SharingStarted.Eagerly, AuthState.Idle.toUiState()
+        combine(orchestrator.state, autoLoginActive) { state, autoLogin ->
+            if (autoLogin) AuthUiState.RestoringSession else state.toUiState()
+        }.stateIn(
+            viewModelScope, SharingStarted.Eagerly, AuthUiState.RestoringSession
         )
 
     init {
@@ -91,7 +100,10 @@ class AuthTranslation private constructor(
                     avatarUrl = intent.avatarUrl
                 )
 
-                AuthIntent.RetrySession -> AuthEvent.AuthCreated
+                AuthIntent.RetrySession -> {
+                    autoLoginActive.value = true
+                    AuthEvent.AuthCreated
+                }
 
                 AuthIntent.Logout -> AuthEvent.Logout
                 AuthIntent.Reset -> AuthEvent.Reset
@@ -106,8 +118,22 @@ class AuthTranslation private constructor(
     private fun reportRootOutput(
         previous: AuthState, event: AuthEvent, current: AuthState
     ) {
+        if (event !is AuthEvent.AuthCreated && event !is AuthEvent.SessionFound) {
+            autoLoginActive.value = false
+        }
         if (current is AuthState.Authenticated && previous !is AuthState.Authenticated) {
-            report(AuthOutput.Authenticated(current.session.user.id))
+            val userId = current.session.user.id
+            if (event is AuthEvent.SessionVerified) {
+                // 自动登录至少让开屏页停留 1 秒,避免一闪而过
+                val elapsedMillis = (System.nanoTime() - bootStartedNanos) / 1_000_000
+                val remaining = (SPLASH_MIN_MILLIS - elapsedMillis).coerceAtLeast(0)
+                viewModelScope.launch {
+                    if (remaining > 0) delay(remaining)
+                    report(AuthOutput.Authenticated(userId))
+                }
+            } else {
+                report(AuthOutput.Authenticated(userId))
+            }
         }
         if (event == AuthEvent.SessionCleared) {
             report(AuthOutput.SessionCleared)
@@ -115,6 +141,8 @@ class AuthTranslation private constructor(
     }
 
     companion object {
+        private const val SPLASH_MIN_MILLIS = 3_000L
+
         fun factory(
             port: AuthPort, report: (AuthOutput) -> Unit = {}
         ): ViewModelProvider.Factory = object : ViewModelProvider.Factory {

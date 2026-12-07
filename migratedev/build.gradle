@@ -23,7 +23,13 @@ android {
     }
 
     buildTypes {
+        debug {
+            // 开发包保留设备缓存,方便反复读缓存联调
+            buildConfigField "boolean", "AUTO_DELETE_AFTER_READ", "false"
+        }
         release {
+            // 生产包读缓存校验通过后清空设备缓存,避免 EEPROM 被撑满
+            buildConfigField "boolean", "AUTO_DELETE_AFTER_READ", "true"
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }

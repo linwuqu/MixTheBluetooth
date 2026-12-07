@@ -37,6 +37,12 @@ sealed interface ConnectionIntent {
     data object BecameHidden : ConnectionIntent
     data object Logout : ConnectionIntent
     data object Reconnect : ConnectionIntent
+
+    /** 从首页更换设备:断开当前设备并回到手动选择。 */
+    data object ChangeDevice : ConnectionIntent
+
+    /** 打开设备列表:停止自动连接,只认用户点选。 */
+    data object OpenDeviceList : ConnectionIntent
 }
 
 enum class ConnectionPhase {
@@ -51,6 +57,9 @@ data class ConnectionUiState(
     val phase: ConnectionPhase,
     val devices: List<DeviceItemUi>,
     val rememberedDeviceId: String?,
+    val bindingLoaded: Boolean = true,
+    val autoConnect: Boolean = true,
+    val failedDeviceId: String? = null,
     val isRefreshing: Boolean,
     val message: String?
 )
@@ -81,6 +90,9 @@ class ConnectionTranslation private constructor(
     private var reconnecting = false
     private var reconnectAttempt = 0
     private var reconnectRetryJob: Job? = null
+    private val autoConnectEnabled = MutableStateFlow(true)
+    private var autoConnectAttemptedFor: String? = null
+    private var lastAutoConnectAtMillis = 0L
 
     private val orchestrator = WorkflowOrchestrator(
         initialState = ConnectionState.Idle,
@@ -92,9 +104,9 @@ class ConnectionTranslation private constructor(
     )
 
     override val uiState: StateFlow<ConnectionUiState> = combine(
-        orchestrator.state, binding, devices, scanActive
-    ) { state, currentBinding, currentDevices, scanning ->
-        state.toUiState(currentBinding, currentDevices, scanning)
+        orchestrator.state, binding, devices, scanActive, autoConnectEnabled
+    ) { state, currentBinding, currentDevices, scanning, autoConnect ->
+        state.toUiState(currentBinding, currentDevices, scanning, autoConnect)
     }.stateIn(
         viewModelScope,
         SharingStarted.Eagerly,
@@ -124,6 +136,26 @@ class ConnectionTranslation private constructor(
         }
     }
 
+    // 记住上次设备后自动连接;用户手动选设备/更换设备时退出手动模式
+    private val autoConnectCollection: Job = viewModelScope.launch {
+        combine(
+            binding, devices, orchestrator.state
+        ) { currentBinding, currentDevices, state ->
+            Triple(currentBinding, currentDevices, state)
+        }.collect { (currentBinding, currentDevices, state) ->
+            if (!autoConnectEnabled.value || state !is ConnectionState.Scanning) return@collect
+            val target = (currentBinding as? BindingSnapshot.Found)?.deviceId ?: return@collect
+            if (autoConnectAttemptedFor == target) return@collect
+            if (currentDevices.none { it.id == target }) return@collect
+            autoConnectAttemptedFor = target
+            lastAutoConnectAtMillis = monotonicMillis()
+            // 自动连接只试一次;失败后停在页面上由用户手动重试,不循环轰炸
+            reconnecting = false
+            reconnectAttempt = 0
+            orchestrator.dispatch(ConnectionEvent.ConnectRequested(target))
+        }
+    }
+
     init {
         orchestrator.dispatch(ConnectionEvent.ConnectionCreated(userId))
     }
@@ -132,19 +164,28 @@ class ConnectionTranslation private constructor(
         when (intent) {
             ConnectionIntent.BluetoothAccessGranted -> {
                 bluetoothAccessGranted.value = true
+                maybeResetAutoConnect()
                 orchestrator.dispatch(ConnectionEvent.BluetoothAccessGranted)
             }
 
             ConnectionIntent.Refresh -> {
+                autoConnectAttemptedFor = null
                 if (!scanActive.value) {
                     orchestrator.dispatch(ConnectionEvent.RefreshRequested)
                     scanRestart.value += 1
                 }
             }
 
-            is ConnectionIntent.SelectDevice -> requestConnection(intent.deviceId)
+            is ConnectionIntent.SelectDevice -> {
+                autoConnectEnabled.value = false
+                autoConnectAttemptedFor = null
+                requestConnection(intent.deviceId)
+            }
 
-            ConnectionIntent.BecameVisible -> visible.value = true
+            ConnectionIntent.BecameVisible -> {
+                visible.value = true
+                maybeResetAutoConnect()
+            }
             ConnectionIntent.BecameHidden -> visible.value = false
             ConnectionIntent.Logout -> beginLogout()
 
@@ -165,19 +206,38 @@ class ConnectionTranslation private constructor(
                     else -> Unit
                 }
             }
+
+            ConnectionIntent.ChangeDevice -> {
+                autoConnectEnabled.value = false
+                autoConnectAttemptedFor = null
+                reconnecting = false
+                reconnectAttempt = 0
+                reconnectRetryJob?.cancel()
+                orchestrator.dispatch(ConnectionEvent.ChangeDeviceRequested)
+            }
+
+            ConnectionIntent.OpenDeviceList -> {
+                autoConnectEnabled.value = false
+                autoConnectAttemptedFor = null
+                // 进入设备页立即补一轮扫描(上一轮 15s 窗口可能已经结束)
+                if (!scanActive.value) {
+                    orchestrator.dispatch(ConnectionEvent.RefreshRequested)
+                    scanRestart.value += 1
+                }
+            }
         }
     }
 
     override fun onCleared() {
         bindingCollection.cancel()
         scanCollection.cancel()
+        autoConnectCollection.cancel()
         reconnectRetryJob?.cancel()
         orchestrator.close()
     }
 
     private suspend fun scanWindow() {
-        discovered.clear()
-        devices.value = emptyList()
+        // 保留上一轮结果直到本轮刷新,避免选中设备在补扫瞬间消失
         scanActive.value = true
         try {
             withTimeoutOrNull(SCAN_WINDOW_MILLIS) {
@@ -271,6 +331,14 @@ class ConnectionTranslation private constructor(
         }
     }
 
+    private fun maybeResetAutoConnect() {
+        if (!autoConnectEnabled.value) return
+        val elapsed = monotonicMillis() - lastAutoConnectAtMillis
+        if (lastAutoConnectAtMillis == 0L || elapsed >= AUTO_RECONNECT_INTERVAL_MILLIS) {
+            autoConnectAttemptedFor = null
+        }
+    }
+
     private fun requestReconnect(deviceId: String) {
         if (!reconnecting || logoutStarted) return
         reconnectAttempt += 1
@@ -288,9 +356,10 @@ class ConnectionTranslation private constructor(
     companion object {
         private const val RECONNECT_ATTEMPT_LIMIT = 3
         private const val RECONNECT_RETRY_DELAY_MILLIS = 1_500L
+        private const val AUTO_RECONNECT_INTERVAL_MILLIS = 30_000L
 
         private const val SCAN_WINDOW_MILLIS = 15_000L
-        private const val DEVICE_STALE_MILLIS = 5_000L
+        private const val DEVICE_STALE_MILLIS = 30_000L
         private const val SCAN_UI_REFRESH_INTERVAL_MILLIS = 150L
 
         private const val RECONNECT_CONNECT_TIMEOUT_MILLIS = 5_000L
@@ -317,7 +386,10 @@ class ConnectionTranslation private constructor(
 }
 
 private fun ConnectionState.toUiState(
-    binding: BindingSnapshot, scannedDevices: List<BluetoothDeviceInfo>, scanning: Boolean = false,
+    binding: BindingSnapshot,
+    scannedDevices: List<BluetoothDeviceInfo>,
+    scanning: Boolean = false,
+    autoConnect: Boolean = true,
 ): ConnectionUiState {
     val remembered = (binding as? BindingSnapshot.Found)?.deviceId
     val visibleDevices = when (this) {
@@ -355,6 +427,9 @@ private fun ConnectionState.toUiState(
             )
         },
         rememberedDeviceId = remembered,
+        bindingLoaded = binding !is BindingSnapshot.Loading,
+        autoConnect = autoConnect,
+        failedDeviceId = (this as? ConnectionState.ConnectionFailed)?.deviceId,
         isRefreshing = this is ConnectionState.Scanning && scanning,
         message = stateMessage ?: bindingMessage
     )

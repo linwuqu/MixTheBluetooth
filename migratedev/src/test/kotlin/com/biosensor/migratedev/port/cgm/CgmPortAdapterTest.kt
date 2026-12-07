@@ -390,6 +390,28 @@ class CgmPortAdapterTest {
     }
 
     @Test
+    fun `sync time reports an explicit firmware rejection instead of fake success`() = runTest {
+        val payload = "TIME,2026,07,21,04,00,00,${session.patchId}\n\r".encodeToByteArray()
+        val error = "Error! Use: TIME,YYYY,MM,DD,HH,MM,SS / ALL / DELETE"
+        bluetooth.results = flowOf(
+            BluetoothEvent.DataSentAck(payload.size),
+            BluetoothEvent.DataReceived(error.toByteArray(Charsets.ISO_8859_1)),
+        )
+
+        val events = port.execute(
+            CgmShortEffect.SendCommand(session, CgmCommandPurpose.SYNC_TIME)
+        ).toList()
+
+        assertEquals(
+            listOf(
+                CgmShortEvent.CommandAccepted(session.id),
+                CgmShortEvent.CommandRejected(session.id, error),
+            ),
+            events
+        )
+    }
+
+    @Test
     fun `short command times out when device silent`() = runTest {
         bluetooth.results = flow { awaitCancellation() }
 

@@ -94,7 +94,7 @@ fun HomeStatisticsCard(
                 append(if (hasData) statistics.totalDurationText else "—")
             },
             modifier = Modifier
-                .offset(y = 192.dp)
+                .offset(x = AppDimens.space16, y = 192.dp)
                 .width(160.dp),
             style = AppTypography.caption,
             color = AppColors.textPrimary.copy(alpha = AppDimens.secondaryTextAlpha),

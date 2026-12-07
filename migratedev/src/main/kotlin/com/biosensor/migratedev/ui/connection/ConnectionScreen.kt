@@ -22,6 +22,11 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -53,7 +58,27 @@ fun ConnectionScreen(
         state.phase == ConnectionPhase.Connecting
     val canSelect = state.phase == ConnectionPhase.Scanning ||
         state.phase == ConnectionPhase.Failed
-    val pendingName = state.devices.firstOrNull { it.id == pendingDeviceId }?.name
+    var selectedId by rememberSaveable { mutableStateOf<String?>(null) }
+    val devices = remember(state.devices, state.rememberedDeviceId) {
+        buildList {
+            if (state.rememberedDeviceId != null &&
+                state.devices.none { it.id == state.rememberedDeviceId }
+            ) {
+                add(
+                    DeviceItemUi(
+                        id = state.rememberedDeviceId,
+                        name = "我的设备",
+                        rssi = null,
+                        isRemembered = true,
+                    )
+                )
+            }
+            addAll(state.devices)
+        }.distinctBy { it.id }
+    }
+    val selected = devices.firstOrNull { it.id == selectedId }
+    val selectedScanned = selected != null && state.devices.any { it.id == selected.id }
+    val pendingName = devices.firstOrNull { it.id == pendingDeviceId }?.name
     SystemBarsEffect(
         statusBarColor = AppColors.page,
         lightStatusBarIcons = true,
@@ -121,7 +146,7 @@ fun ConnectionScreen(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
-                    text = "附近设备",
+                    text = "设备列表",
                     modifier = Modifier.weight(1f),
                     style = AppTypography.body,
                     color = AppColors.textPrimary,
@@ -142,33 +167,60 @@ fun ConnectionScreen(
                     .padding(horizontal = AppDimens.space16),
                 verticalArrangement = Arrangement.spacedBy(AppDimens.space10),
             ) {
-                if (state.devices.isEmpty()) {
+                if (devices.isEmpty()) {
                     EmptyDevices(scanning)
                 } else {
-                    state.devices.forEach { device ->
+                    devices.forEach { device ->
                         val connecting = state.phase == ConnectionPhase.Connecting &&
-                            device.id == pendingDeviceId
+                            device.id == (pendingDeviceId ?: selectedId)
                         val connected = state.phase == ConnectionPhase.Connected &&
                             device.id == state.rememberedDeviceId
+                        val discovered = state.devices.any { it.id == device.id }
+                        val failed = state.phase == ConnectionPhase.Failed &&
+                            state.failedDeviceId == device.id
                         DeviceRow(
                             device = device,
                             connecting = connecting,
                             connected = connected,
-                            canSelect = canSelect && !connecting,
-                            onClick = { onDeviceSelected(device.id) },
+                            discovered = discovered,
+                            failed = failed,
+                            selected = device.id == selectedId,
+                            canSelect = canSelect,
+                            onClick = {
+                                if (device.isRemembered && discovered) {
+                                    onDeviceSelected(device.id)
+                                } else {
+                                    selectedId = device.id
+                                }
+                            },
                         )
                     }
                 }
             }
             Spacer(Modifier.height(AppDimens.space24))
-            Text(
-                text = "连接成功后进入首页 · 本机一次只连接一台设备",
-                modifier = Modifier.padding(horizontal = AppDimens.space24),
-                style = AppTypography.caption,
-                color = AppColors.textMuted,
-            )
-            Spacer(Modifier.height(AppDimens.space24))
         }
+
+        PrimaryWideButton(
+            label = connectionButtonLabel(
+                state = state,
+                selected = selected,
+                selectedScanned = selectedScanned,
+                canSelect = canSelect,
+            ),
+            enabled = selected != null && canSelect,
+            onClick = {
+                val target = selected ?: return@PrimaryWideButton
+                if (!selectedScanned) onRefresh() else onDeviceSelected(target.id)
+            },
+        )
+        Text(
+            text = "连接成功后进入首页 · 本机一次只连接一台设备",
+            modifier = Modifier
+                .align(Alignment.CenterHorizontally)
+                .padding(top = AppDimens.space8, bottom = AppDimens.space16),
+            style = AppTypography.caption,
+            color = AppColors.textMuted,
+        )
     }
 }
 
@@ -214,6 +266,9 @@ private fun DeviceRow(
     device: DeviceItemUi,
     connecting: Boolean,
     connected: Boolean,
+    discovered: Boolean,
+    failed: Boolean,
+    selected: Boolean,
     canSelect: Boolean,
     onClick: () -> Unit,
 ) {
@@ -222,8 +277,14 @@ private fun DeviceRow(
             .fillMaxWidth()
             .height(65.dp)
             .clip(RoundedCornerShape(AppDimens.radius12))
-            .background(AppColors.white)
-            .padding(start = AppDimens.space16, end = AppDimens.space12),
+            .background(if (selected) AppColors.control else AppColors.white)
+            .border(
+                width = if (selected) 1.dp else 0.dp,
+                color = if (selected) AppColors.brand else AppColors.white,
+                shape = RoundedCornerShape(AppDimens.radius12),
+            )
+            .clickable(enabled = canSelect, onClick = onClick)
+            .padding(start = AppDimens.space16, end = AppDimens.space16),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(modifier = Modifier.weight(1f)) {
@@ -235,62 +296,90 @@ private fun DeviceRow(
                 overflow = TextOverflow.Ellipsis,
             )
             Text(
-                text = signalText(device.rssi),
+                text = when {
+                    connecting -> "正在连接…"
+                    connected -> "已连接"
+                    failed -> "连接失败，可重试"
+                    discovered -> signalText(device.rssi)
+                    device.isRemembered -> "未发现，正在重连"
+                    else -> "未发现"
+                },
                 style = AppTypography.caption,
                 color = AppColors.textMuted,
                 maxLines = 1,
             )
         }
-        ConnectButton(
-            connecting = connecting,
-            connected = connected,
-            enabled = canSelect,
-            onClick = onClick,
-        )
+        when {
+            connecting -> CircularProgressIndicator(
+                modifier = Modifier.size(14.dp),
+                strokeWidth = 1.5.dp,
+                color = AppColors.brand,
+            )
+
+            connected -> Text(
+                text = "当前设备",
+                style = AppTypography.captionStrong,
+                color = AppColors.brand,
+            )
+
+            failed -> Text(
+                text = "重试",
+                style = AppTypography.captionStrong,
+                color = AppColors.notificationAlert,
+            )
+
+            selected -> Text(
+                text = "已选择",
+                style = AppTypography.captionStrong,
+                color = AppColors.textAction,
+            )
+
+            device.isRemembered -> Text(
+                text = "上次连接",
+                style = AppTypography.caption,
+                color = AppColors.textMuted,
+            )
+        }
     }
 }
 
 @Composable
-private fun ConnectButton(
-    connecting: Boolean,
-    connected: Boolean,
+private fun PrimaryWideButton(
+    label: String,
     enabled: Boolean,
     onClick: () -> Unit,
 ) {
-    val active = connecting || connected
     Box(
         modifier = Modifier
-            .width(82.dp)
-            .height(32.dp)
-            .clip(RoundedCornerShape(AppDimens.radius16))
-            .background(
-                if (active || enabled) AppColors.brand else AppColors.disabledSurface
-            )
-            .clickable(enabled = enabled && !active, onClick = onClick),
+            .fillMaxWidth()
+            .padding(horizontal = AppDimens.space16)
+            .height(48.dp)
+            .clip(RoundedCornerShape(AppDimens.radius24))
+            .background(if (enabled) AppColors.brand else AppColors.disabledSurface)
+            .clickable(enabled = enabled, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
-        when {
-            connecting -> Row(verticalAlignment = Alignment.CenterVertically) {
-                CircularProgressIndicator(
-                    modifier = Modifier.size(11.dp),
-                    strokeWidth = 1.5.dp,
-                    color = AppColors.white,
-                )
-                Spacer(Modifier.width(4.dp))
-                Text(
-                    text = "连接中",
-                    style = AppTypography.caption,
-                    color = AppColors.white,
-                )
-            }
-
-            else -> Text(
-                text = if (connected) "已连接" else "连接",
-                style = AppTypography.caption,
-                color = if (active || enabled) AppColors.white else AppColors.disabledText,
-            )
-        }
+        Text(
+            text = label,
+            style = AppTypography.action,
+            color = if (enabled) AppColors.white else AppColors.disabledText,
+        )
     }
+}
+
+private fun connectionButtonLabel(
+    state: ConnectionUiState,
+    selected: DeviceItemUi?,
+    selectedScanned: Boolean,
+    canSelect: Boolean,
+): String = when {
+    state.phase == ConnectionPhase.Connected -> "已连接"
+    state.phase == ConnectionPhase.Connecting -> "连接中…"
+    selected == null -> "请选择设备"
+    !canSelect -> "请稍候…"
+    !selectedScanned -> "重新扫描"
+    selected.isRemembered -> "连接"
+    else -> "绑定并连接"
 }
 
 @Composable
@@ -354,7 +443,8 @@ private fun statusDescription(state: ConnectionUiState, pendingName: String?): S
     when (state.phase) {
         ConnectionPhase.AwaitingBluetoothAccess -> "请在系统弹窗中允许蓝牙"
         ConnectionPhase.Scanning -> "请确保设备已开启并靠近手机"
-        ConnectionPhase.Connecting -> "正在连接 ${pendingName ?: "设备"}…"
+        ConnectionPhase.Connecting ->
+            "正在连接 ${pendingName ?: state.rememberedDeviceId ?: "设备"}…"
         ConnectionPhase.Connected -> "当前设备 ${state.rememberedDeviceId ?: pendingName ?: ""}"
         ConnectionPhase.Failed -> state.message ?: "请检查蓝牙后重试"
         ConnectionPhase.EndingSession, ConnectionPhase.LogoutReady -> "请稍候"
@@ -379,6 +469,8 @@ private fun ConnectionScreenPreview() {
                 DeviceItemUi("CC:03", "HUYL9268K85", -75, isRemembered = false),
             ),
             rememberedDeviceId = "AA:01",
+            bindingLoaded = true,
+            autoConnect = true,
             isRefreshing = false,
             message = null,
         ),

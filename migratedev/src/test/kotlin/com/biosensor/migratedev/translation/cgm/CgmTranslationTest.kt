@@ -156,10 +156,12 @@ class CgmTranslationTest {
         report: (CgmOutput) -> Unit,
         uploadPort: FakeUploadPort = FakeUploadPort(),
         gate: FakePatchGate = FakePatchGate(),
+        autoDeleteAfterRead: Boolean = false,
     ): CgmTranslation = ViewModelProvider(
         store,
         CgmTranslation.factory(
-            deviceId, port, uploadPort, gate, report, userId = "user-1"
+            deviceId, port, uploadPort, gate, report, userId = "user-1",
+            autoDeleteAfterRead = autoDeleteAfterRead,
         )
     )[CgmTranslation::class.java]
 
@@ -758,6 +760,102 @@ class CgmTranslationTest {
             assertEquals(emptyList<CgmShortEffect>(), port.shortEffects)
             assertEquals(emptyList<UploadEffect>(), uploadPort.effects)
             assertEquals(List(4) { CgmOutput.Blocked("请先扫描贴片") }, outputs)
+        } finally {
+            store.clear()
+            Dispatchers.resetMain()
+        }
+    }
+
+    @Test
+    fun `sync time waits for measurement before the next read`() = runTest {
+        Dispatchers.setMain(StandardTestDispatcher(testScheduler))
+        val store = ViewModelStore()
+        val gate = FakePatchGate().apply {
+            snapshotValue = requireNotNull(snapshotValue).copy(firstSyncAtMillis = null)
+        }
+        val port = FakeCgmPort().apply {
+            shortResults = { effect ->
+                when (effect) {
+                    is CgmShortEffect.SendCommand -> flowOf(
+                        CgmShortEvent.CommandAccepted(effect.session.id),
+                        CgmShortEvent.AckReceived(effect.session.id, effect.purpose)
+                    )
+                }
+            }
+        }
+        val outputs = mutableListOf<CgmOutput>()
+        try {
+            val translation = newTranslation(store, port, outputs::add, gate = gate)
+
+            translation.submit(CgmIntent.SyncTime)
+            advanceUntilIdle()
+            assertTrue(translation.uiState.value.awaitingMeasurement)
+
+            gate.snapshotValue = requireNotNull(gate.snapshotValue).copy(
+                firstSyncAtMillis = 2_000L
+            )
+            translation.submit(CgmIntent.Refresh)
+            advanceUntilIdle()
+            assertEquals(emptyList<CgmReadEffect>(), port.readEffects)
+
+            translation.submit(CgmIntent.HomeEntered)
+            port.completeReadFlow()
+            translation.submit(CgmIntent.Refresh)
+            advanceUntilIdle()
+            assertTrue(port.readEffects.any { it is CgmReadEffect.StartRead })
+        } finally {
+            store.clear()
+            Dispatchers.resetMain()
+        }
+    }
+
+    @Test
+    fun `production build auto deletes device cache after a validated read`() = runTest {
+        Dispatchers.setMain(StandardTestDispatcher(testScheduler))
+        val store = ViewModelStore()
+        val port = FakeCgmPort().apply {
+            completeReadFlow()
+            shortResults = { effect ->
+                when (effect) {
+                    is CgmShortEffect.SendCommand -> flowOf(
+                        CgmShortEvent.CommandAccepted(effect.session.id),
+                        CgmShortEvent.AckReceived(effect.session.id, effect.purpose)
+                    )
+                }
+            }
+        }
+        val outputs = mutableListOf<CgmOutput>()
+        try {
+            val translation = newTranslation(
+                store, port, outputs::add, autoDeleteAfterRead = true
+            )
+
+            translation.submit(CgmIntent.ReadCache)
+            advanceUntilIdle()
+
+            val delete = port.shortEffects.filterIsInstance<CgmShortEffect.SendCommand>()
+                .single()
+            assertEquals(CgmCommandPurpose.DELETE, delete.purpose)
+            assertTrue(outputs.any { it is CgmOutput.ReadCompleted })
+            assertTrue(outputs.none { it is CgmOutput.Failed })
+        } finally {
+            store.clear()
+            Dispatchers.resetMain()
+        }
+    }
+
+    @Test
+    fun `development build keeps device cache after a validated read`() = runTest {
+        Dispatchers.setMain(StandardTestDispatcher(testScheduler))
+        val store = ViewModelStore()
+        val port = FakeCgmPort().apply { completeReadFlow() }
+        try {
+            val translation = newTranslation(store, port, {})
+
+            translation.submit(CgmIntent.ReadCache)
+            advanceUntilIdle()
+
+            assertEquals(emptyList<CgmShortEffect>(), port.shortEffects)
         } finally {
             store.clear()
             Dispatchers.resetMain()

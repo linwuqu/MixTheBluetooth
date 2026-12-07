@@ -66,6 +66,9 @@ fun AuthScreen(
 
     Box(modifier = Modifier.fillMaxSize()) {
         when {
+            privacyAccepted && (state is AuthUiState.RestoringSession ||
+                state is AuthUiState.Authenticated) -> AutoLoginPage()
+
             !privacyAccepted -> PrivacyGate(
                 onAccepted = {
                     prefs.edit().putBoolean(KEY_PRIVACY, true).apply()

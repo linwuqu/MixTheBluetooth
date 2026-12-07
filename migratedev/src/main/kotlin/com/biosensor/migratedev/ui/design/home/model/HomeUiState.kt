@@ -8,11 +8,26 @@ import com.biosensor.migratedev.ui.design.component.item.feedback.PatchBannerSta
 enum class HomeActionKind {
     Connect,
     ScanPatch,
+    /** 首次对时: TIME,时间,uuid */
+    SyncTime,
     Start,
     Update,
     Reconnect,
     ScanNewPatch,
     None,
+}
+
+enum class HomeGuideAction {
+    ScanPatch,
+    SyncTime,
+    RetryConnect,
+    OpenDeviceList,
+}
+
+enum class HomePermissionKind {
+    Bluetooth,
+    Camera,
+    Notification,
 }
 
 data class HomeActionUi(
@@ -28,10 +43,17 @@ sealed interface HomeBannerUi {
     data class Permission(
         override val text: String,
         val actionLabel: String,
+        val kind: HomePermissionKind = HomePermissionKind.Bluetooth,
     ) : HomeBannerUi
 
     data class Connection(
         override val text: String,
+    ) : HomeBannerUi
+
+    data class Guide(
+        override val text: String,
+        val actionLabel: String,
+        val action: HomeGuideAction,
     ) : HomeBannerUi
 
     data class Patch(
@@ -80,7 +102,7 @@ class HomeActions(
     val onDateClick: () -> Unit = {},
     val onPatchClick: () -> Unit = {},
     val onDeviceClick: () -> Unit = {},
-    val onBannerAction: () -> Unit = {},
+    val onBannerAction: (HomeBannerUi) -> Unit = { _ -> },
     val onDismissOverlay: () -> Unit = {},
     val onDialogPrimary: () -> Unit = {},
     val onDialogSecondary: () -> Unit = {},

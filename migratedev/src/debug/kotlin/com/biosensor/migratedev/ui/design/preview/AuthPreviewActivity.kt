@@ -9,6 +9,7 @@ import androidx.compose.ui.Modifier
 import com.biosensor.migratedev.translation.auth.AuthUiState
 import com.biosensor.migratedev.ui.auth.AuthForm
 import com.biosensor.migratedev.ui.auth.AuthIntroPage
+import com.biosensor.migratedev.ui.auth.AutoLoginPage
 import com.biosensor.migratedev.ui.auth.PrivacyGate
 import com.biosensor.migratedev.ui.design.token.MigrateDevTheme
 
@@ -21,6 +22,7 @@ class AuthPreviewActivity : ComponentActivity() {
             MigrateDevTheme {
                 Box(Modifier.fillMaxSize()) {
                     when (screen) {
+                        "autologin" -> AutoLoginPage()
                         "intro" -> AuthIntroPage(onLogin = {}, onCreateAccount = {})
                         "login" -> AuthForm(
                             state = AuthUiState.Idle,

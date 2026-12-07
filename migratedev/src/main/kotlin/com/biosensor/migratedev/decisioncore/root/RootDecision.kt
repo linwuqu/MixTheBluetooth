@@ -8,7 +8,11 @@ sealed interface RootState {
     data object StartingAuth : RootState
     data object Authenticating : RootState
     data class PreparingConnection(val userId: String) : RootState
-    data class RunningConnection(val userId: String) : RootState
+    data class RunningConnection(
+        val userId: String,
+        /** 从首页“更换设备”回来时直接打开设备列表,不停在连接首页。 */
+        val openDevicePicker: Boolean = false,
+    ) : RootState
     data class RunningCgm(val userId: String, val deviceId: String) : RootState
     data class EndingConnection(val userId: String) : RootState
     data class ClearingSession(val userId: String) : RootState
@@ -26,6 +30,7 @@ sealed interface RootEvent {
     data class CgmCompletedEvent(val path: String) : RootEvent
     data class CgmFailedEvent(val message: String) : RootEvent
     data object LogoutRequestedEvent : RootEvent
+    data object ChangeDeviceRequestedEvent : RootEvent
     data object ConnectionStoppedEvent : RootEvent
     data object AuthSessionClearedEvent : RootEvent
     data object ConnectionReleasedEvent : RootEvent
@@ -37,12 +42,17 @@ sealed interface RootEffect {
     /** 带 userId:贴片绑定按账号隔离,子域建起来时就要(架构 13 §D2)。 */
     data class StartCgmEffect(val userId: String, val deviceId: String) : RootEffect
     data object ClearAuthSessionEffect : RootEffect
+    data object ReleaseCgmEffect : RootEffect
     data object ReleaseConnectionEffect : RootEffect
 }
 
 sealed interface RootScreen {
     data object Auth : RootScreen
-    data class Connection(val userId: String) : RootScreen
+    data class Connection(
+        val userId: String,
+        val openDevicePicker: Boolean = false,
+    ) : RootScreen
+
     data class Cgm(val deviceId: String) : RootScreen
 }
 
@@ -53,7 +63,7 @@ fun RootState.screen(): RootScreen = when (this) {
     is RootState.PreparingConnection -> RootScreen.Auth
 
     is RootState.RunningConnection ->
-        RootScreen.Connection(userId)
+        RootScreen.Connection(userId, openDevicePicker)
 
     is RootState.RunningCgm ->
         RootScreen.Cgm(deviceId)
@@ -134,6 +144,17 @@ object RootDecisionCore : DecisionCore<RootState, RootEvent, RootEffect> {
         RootEvent.LogoutRequestedEvent -> when (currentState) {
             is RootState.RunningConnection -> Transition(
                 RootState.EndingConnection(currentState.userId)
+            )
+
+            else -> unchanged(currentState)
+        }
+
+        RootEvent.ChangeDeviceRequestedEvent -> when (currentState) {
+            is RootState.RunningCgm -> Transition(
+                RootState.RunningConnection(
+                    currentState.userId, openDevicePicker = true
+                ),
+                listOf(RootEffect.ReleaseCgmEffect)
             )
 
             else -> unchanged(currentState)

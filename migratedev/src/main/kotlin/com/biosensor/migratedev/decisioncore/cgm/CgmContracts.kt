@@ -166,6 +166,9 @@ sealed interface CgmShortEvent {
         val purpose: CgmCommandPurpose,
         val atMillis: Long = 0L,
     ) : CgmShortEvent
+
+    /** 设备明确回 Error(例如固件不接受当前 TIME 格式)。 */
+    data class CommandRejected(val sessionId: String, val reason: String) : CgmShortEvent
     data class CommandTimeout(val sessionId: String) : CgmShortEvent
     data class DeviceDisconnected(val sessionId: String) : CgmShortEvent
 }

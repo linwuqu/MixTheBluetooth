@@ -7,7 +7,13 @@
         <item name="colorSecondary">#147F8C</item>
         <item name="colorSecondaryVariant">#147F8C</item>
         <item name="colorOnSecondary">#FFFFFF</item>
-        <item name="android:windowBackground">#F4FBFB</item>
+        <!-- 启动/页面切换时露出的是品牌色,避免白色闪屏 -->
+        <item name="android:windowBackground">#27C4CA</item>
+        <!-- 系统启动页只保留品牌底色,不显示默认 Android 图标/缩放动画 -->
+        <item name="android:windowSplashScreenBackground">#27C4CA</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/splash_transparent</item>
+        <item name="android:windowSplashScreenAnimationDuration">0</item>
+        <item name="android:windowDisablePreview">true</item>
         <item name="android:statusBarColor">#27C4CA</item>
         <item name="android:windowLightStatusBar">false</item>
         <item name="android:navigationBarColor">#F4FBFB</item>

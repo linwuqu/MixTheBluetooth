@@ -70,6 +70,9 @@ sealed interface ConnectionEvent {
     ) : ConnectionEvent
 
     data object LogoutRequested : ConnectionEvent
+
+    /** 断开当前设备并回到扫描,等待用户手动选择新设备。 */
+    data object ChangeDeviceRequested : ConnectionEvent
 }
 
 sealed interface ConnectionEffect {
@@ -131,6 +134,8 @@ object ConnectionDecisionCore : DecisionCore<ConnectionState, ConnectionEvent, C
         )
 
         ConnectionEvent.LogoutRequested -> onLogout(currentState)
+
+        ConnectionEvent.ChangeDeviceRequested -> onChangeDevice(currentState)
     }
 
     private fun onCreated(
@@ -238,6 +243,22 @@ object ConnectionDecisionCore : DecisionCore<ConnectionState, ConnectionEvent, C
         Transition(state.copy(bindingMessage = message))
     } else {
         Transition(state)
+    }
+
+    private fun onChangeDevice(
+        state: ConnectionState
+    ): Transition<ConnectionState, ConnectionEffect> = when (state) {
+        is ConnectionState.Connected -> Transition(
+            ConnectionState.Scanning(state.userId, message = null),
+            listOf(ConnectionEffect.DisconnectDevice)
+        )
+
+        is ConnectionState.ConnectionFailed -> Transition(
+            ConnectionState.Scanning(state.userId, message = null)
+        )
+
+        is ConnectionState.Scanning -> Transition(state.copy(message = null))
+        else -> Transition(state)
     }
 
     private fun onLogout(

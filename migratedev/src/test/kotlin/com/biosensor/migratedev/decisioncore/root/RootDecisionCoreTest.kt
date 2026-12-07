@@ -193,6 +193,24 @@ class RootDecisionCoreTest {
     }
 
     @Test
+    fun `changing device releases cgm and returns to the connection page`() {
+        val result = RootDecisionCore.reduce(
+            RootState.RunningCgm("user-1", "AA:01"),
+            RootEvent.ChangeDeviceRequestedEvent
+        )
+
+        assertEquals(
+            RootState.RunningConnection("user-1", openDevicePicker = true),
+            result.newState
+        )
+        assertEquals(
+            RootScreen.Connection("user-1", openDevicePicker = true),
+            result.newState.screen()
+        )
+        assertEquals(listOf(RootEffect.ReleaseCgmEffect), result.effects)
+    }
+
+    @Test
     fun `cgm completed and failed only recorded not switching page`() {
         val completed = RootDecisionCore.reduce(
             RootState.RunningCgm("user-1", "AA:01"),

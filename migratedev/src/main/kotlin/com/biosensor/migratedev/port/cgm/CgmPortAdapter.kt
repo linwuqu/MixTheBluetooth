@@ -197,10 +197,15 @@ class CgmPortAdapter(
                         }
 
                         is BluetoothEvent.DataReceived -> {
+                            val text = String(event.data, Charset.forName("GBK")).trim()
                             Timber.tag(CGM_TAG).i(
-                                "短命令回包 purpose=%s text=%s", purpose,
-                                String(event.data, Charset.forName("GBK"))
+                                "短命令回包 purpose=%s text=%s", purpose, text
                             )
+                            if (text.contains("Error", ignoreCase = true)) {
+                                settled = true
+                                emit(CgmShortEvent.CommandRejected(session.id, text))
+                                throw SessionEnded
+                            }
                             replySeen = true
                             if (!accepted) return@collect
                             settled = true

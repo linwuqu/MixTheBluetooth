@@ -23,6 +23,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
@@ -50,6 +51,37 @@ fun PermissionBanner(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         StatusDot()
+        Spacer(Modifier.width(AppDimens.space12))
+        Text(
+            text = text,
+            modifier = Modifier.weight(1f),
+            style = AppTypography.caption,
+            color = AppColors.textPrimary,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+        Spacer(Modifier.width(AppDimens.space8))
+        BannerActionButton(actionLabel, onAction)
+    }
+}
+
+@Composable
+fun GuideBanner(
+    text: String,
+    actionLabel: String,
+    onAction: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Row(
+        modifier = modifier
+            .width(AppDimens.cardWidth)
+            .height(56.dp)
+            .clip(RoundedCornerShape(AppDimens.radius12))
+            .background(AppColors.white)
+            .padding(horizontal = AppDimens.space12),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        StatusDot(AppColors.brand)
         Spacer(Modifier.width(AppDimens.space12))
         Text(
             text = text,
@@ -162,12 +194,12 @@ fun PatchBanner(
 }
 
 @Composable
-private fun StatusDot() {
+private fun StatusDot(color: Color = AppColors.notificationAlert) {
     Box(
         modifier = Modifier
             .size(AppDimens.icon12)
             .clip(CircleShape)
-            .background(AppColors.notificationAlert),
+            .background(color),
     )
 }
 

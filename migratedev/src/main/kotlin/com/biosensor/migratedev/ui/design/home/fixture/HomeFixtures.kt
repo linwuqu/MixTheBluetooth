@@ -218,7 +218,7 @@ private val connectedNoPatchState = state(
 
 private val readyState = state(
     header = stageReady,
-    action = action("开始检测", HomeActionKind.Start, ActionButtonEmphasis.Primary),
+    action = action("开始检测", HomeActionKind.SyncTime, ActionButtonEmphasis.Primary),
     timeText = NOT_STARTED,
     trend = trendEmpty("贴片1"),
     statistics = emptyStatistics(),
@@ -264,7 +264,7 @@ object HomeFixtures {
         ),
         action = action(
             "开始中…",
-            HomeActionKind.Start,
+            HomeActionKind.SyncTime,
             ActionButtonEmphasis.Primary,
             ActionButtonState.Loading,
         ),
